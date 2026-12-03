@@ -10,6 +10,7 @@ import {
   loadCommonWords,
   answerCommonQuestion,
   type CommonAnswer,
+  type PracticeBank,
   CommonWordsError,
   type CommonWordQuestion,
 } from '@/services/common-words';
@@ -141,18 +142,21 @@ function Action({
 }
 
 export function CommonWordPractice({
+  bank = 'common',
   active,
   savedWords,
   onSaved,
   onBackToVocab,
   onStepChange,
 }: {
+  bank?: PracticeBank;
   active: boolean;
   savedWords: readonly string[];
   onSaved: (word: string) => void;
   onBackToVocab: () => void;
   onStepChange?: () => void;
 }) {
+  const bankLabel = bank === 'pte' ? 'PTE' : 'Common';
   const [questions, setQuestions] = useState<
     readonly CommonWordQuestion[] | null
   >(null);
@@ -187,7 +191,7 @@ export function CommonWordPractice({
       setLoadError('');
       let cancelled = false;
       const controller = new AbortController();
-      loadCommonWords(controller.signal).then(
+      loadCommonWords(controller.signal, bank).then(
         (items) => {
           if (!cancelled) {
             setLoadError('');
@@ -210,7 +214,7 @@ export function CommonWordPractice({
         cancelled = true;
         controller.abort();
       };
-    }, [active, questions, loadAttempt]),
+    }, [active, questions, loadAttempt, bank]),
   );
 
   const next = useCallback(() => {
@@ -244,7 +248,7 @@ export function CommonWordPractice({
     setSaving(true);
     setSaveError('');
     try {
-      const result = await answerCommonQuestion(question.id, choice);
+      const result = await answerCommonQuestion(question.id, choice, bank);
       if (!mounted.current) return;
       setAnswer(result);
       if (result.result === 'correct') {
@@ -361,7 +365,7 @@ export function CommonWordPractice({
         </View>
       ) : questions === null ? (
         <View
-          accessibilityLabel="Loading common words"
+          accessibilityLabel={`Loading ${bankLabel.toLowerCase()} words`}
           accessibilityState={{ busy: true }}
           style={styles.loadingStatus}
         >
@@ -382,10 +386,10 @@ export function CommonWordPractice({
       ) : questions.length === 0 ? (
         <View style={styles.card}>
           <ThemedText accessibilityRole="header" style={styles.heading}>
-            All Common words learned
+            All {bankLabel} words learned
           </ThemedText>
           <ThemedText style={styles.body}>
-            You have learned every word in the Common bank. You can keep
+            You have learned every word in the {bankLabel} bank. You can keep
             practising saved words in Review.
           </ThemedText>
           <Action label="Try again" onPress={restart} />
@@ -404,7 +408,8 @@ export function CommonWordPractice({
               A little practice. Big progress.
             </ThemedText>
             <ThemedText style={[styles.body, styles.center]}>
-              You explored {questions.length} everyday{' '}
+              You explored {questions.length}{' '}
+              {bank === 'pte' ? 'PTE' : 'everyday'}{' '}
               {questions.length === 1 ? 'word' : 'words'}.
             </ThemedText>
             <ThemedText
@@ -426,7 +431,9 @@ export function CommonWordPractice({
       ) : question ? (
         <>
           <View style={styles.progressRow}>
-            <ThemedText style={styles.eyebrow}>EVERYDAY ENGLISH</ThemedText>
+            <ThemedText style={styles.eyebrow}>
+              {bank === 'pte' ? 'PTE ENGLISH' : 'EVERYDAY ENGLISH'}
+            </ThemedText>
             <View style={styles.progressDetails}>
               <ThemedText
                 accessibilityLiveRegion="polite"
@@ -442,7 +449,7 @@ export function CommonWordPractice({
           </View>
           <View
             accessibilityRole="progressbar"
-            accessibilityLabel="Common word progress"
+            accessibilityLabel={`${bankLabel} word progress`}
             accessibilityValue={{
               min: 0,
               max: questions.length,

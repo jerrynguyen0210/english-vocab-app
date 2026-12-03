@@ -13,6 +13,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    pte_database_url: str | None = None
     database_url: str
     secret_key: SecretStr
     app_environment: Literal["development", "test", "preview", "production"] = (

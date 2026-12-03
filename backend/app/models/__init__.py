@@ -6,6 +6,9 @@ from app.models.common_word import (
     UserCommonWordProgress,
 )
 from app.models.prompt_job import PromptJob
+from app.models.pte_batch import PtePracticeBatch
+from app.models.pte_practice import PtePracticeQuestion, UserPteWordProgress
+from app.models.pte_word import PteWord
 from app.models.review_attempt import ReviewAttempt
 from app.models.review_state import ReviewState
 from app.models.user import User
@@ -18,9 +21,13 @@ __all__ = [
     "CommonPracticeQuestion",
     "CommonWord",
     "PromptJob",
+    "PtePracticeBatch",
+    "PtePracticeQuestion",
+    "PteWord",
     "ReviewAttempt",
     "ReviewState",
     "User",
     "UserCommonWordProgress",
+    "UserPteWordProgress",
     "Word",
 ]

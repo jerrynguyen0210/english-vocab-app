@@ -58,11 +58,11 @@ PY
 }
 
 build_backend() {
-    compose build api prompt-worker embedding-worker common-worker
+    compose build api prompt-worker embedding-worker common-worker pte-worker
 }
 
 rebuild_backend() {
-    compose build --no-cache --pull api prompt-worker embedding-worker common-worker
+    compose build --no-cache --pull api prompt-worker embedding-worker common-worker pte-worker
 }
 
 wait_for_api() {
@@ -96,18 +96,18 @@ start_backend() {
     fi
     printf 'Building the API and background workers from the current backend source.\n'
     build_backend || return
-    compose up -d --wait --wait-timeout 120 db || return
+    compose up -d --wait --wait-timeout 120 db pte-db || return
     # Stop old worker code before applying new schema changes. Always recreate
     # all application containers, including when only bind-mounted code changed.
-    compose stop prompt-worker embedding-worker common-worker || return
+    compose stop prompt-worker embedding-worker common-worker pte-worker || return
     printf 'Starting the API; its entrypoint applies guarded forward migrations.\n'
     compose up -d --no-deps --force-recreate --wait --wait-timeout 120 api || return
     if ! wait_for_api; then
         printf 'Background workers remain stopped. Fix API startup, then run Start / update again.\n' >&2
         return 1
     fi
-    compose up -d --no-deps --force-recreate --wait --wait-timeout 120 prompt-worker embedding-worker common-worker || return
-    compose ps db api prompt-worker embedding-worker common-worker
+    compose up -d --no-deps --force-recreate --wait --wait-timeout 120 prompt-worker embedding-worker common-worker pte-worker || return
+    compose ps db pte-db api prompt-worker embedding-worker common-worker pte-worker
 }
 
 clean_backend() {
@@ -134,8 +134,11 @@ run_action() {
         5|clean) clean_backend ;;
         6|configure) configure_backend ;;
         7|status) compose ps ;;
-        8|logs) compose logs --tail 100 --follow api prompt-worker embedding-worker common-worker ;;
-        9|migrate) compose exec api python -m app.migrate ;;
+        8|logs) compose logs --tail 100 --follow api prompt-worker embedding-worker common-worker pte-worker ;;
+        9|migrate)
+            compose exec api python -m app.migrate &&
+                compose exec api python -m app.migrate --pte
+            ;;
         10|queue-status) compose exec -T api python -m app.prompt_jobs status ;;
         -h|--help) usage ;;
         *) printf 'Unknown operation: %s\n' "$1" >&2; usage >&2; return 2 ;;

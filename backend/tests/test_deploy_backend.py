@@ -69,7 +69,14 @@ if operation[0] == failure or (failure == "up:api" and operation[0] == "up" and 
     [
         (
             "build",
-            ["build", "api", "prompt-worker", "embedding-worker", "common-worker"],
+            [
+                "build",
+                "api",
+                "prompt-worker",
+                "embedding-worker",
+                "common-worker",
+                "pte-worker",
+            ],
         ),
         (
             "rebuild",
@@ -81,6 +88,7 @@ if operation[0] == failure or (failure == "up:api" and operation[0] == "up" and 
                 "prompt-worker",
                 "embedding-worker",
                 "common-worker",
+                "pte-worker",
             ],
         ),
         (
@@ -94,6 +102,7 @@ if operation[0] == failure or (failure == "up:api" and operation[0] == "up" and 
                 "prompt-worker",
                 "embedding-worker",
                 "common-worker",
+                "pte-worker",
             ],
         ),
         (
@@ -112,9 +121,16 @@ def test_start_builds_both_and_waits_for_migrations_before_starting_worker(deplo
     result, calls = deployment("start")
     assert result.returncode == 0, result.stderr
     assert calls == [
-        ["build", "api", "prompt-worker", "embedding-worker", "common-worker"],
-        ["up", "-d", "--wait", "--wait-timeout", "120", "db"],
-        ["stop", "prompt-worker", "embedding-worker", "common-worker"],
+        [
+            "build",
+            "api",
+            "prompt-worker",
+            "embedding-worker",
+            "common-worker",
+            "pte-worker",
+        ],
+        ["up", "-d", "--wait", "--wait-timeout", "120", "db", "pte-db"],
+        ["stop", "prompt-worker", "embedding-worker", "common-worker", "pte-worker"],
         [
             "up",
             "-d",
@@ -137,8 +153,18 @@ def test_start_builds_both_and_waits_for_migrations_before_starting_worker(deplo
             "prompt-worker",
             "embedding-worker",
             "common-worker",
+            "pte-worker",
         ],
-        ["ps", "db", "api", "prompt-worker", "embedding-worker", "common-worker"],
+        [
+            "ps",
+            "db",
+            "pte-db",
+            "api",
+            "prompt-worker",
+            "embedding-worker",
+            "common-worker",
+            "pte-worker",
+        ],
     ]
 
 
@@ -149,7 +175,14 @@ def test_start_never_starts_worker_after_build_or_api_failure(deployment, failur
     assert not any(call[0] == "up" and "embedding-worker" in call for call in calls)
     if failure == "build":
         assert calls == [
-            ["build", "api", "prompt-worker", "embedding-worker", "common-worker"]
+            [
+                "build",
+                "api",
+                "prompt-worker",
+                "embedding-worker",
+                "common-worker",
+                "pte-worker",
+            ]
         ]
     if failure == "exec":
         assert "Background workers remain stopped" in result.stderr

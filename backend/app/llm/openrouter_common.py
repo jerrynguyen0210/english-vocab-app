@@ -95,6 +95,7 @@ def generate_common_questions(
     api_key: str,
     base_url: str = "https://openrouter.ai/api/v1",
     timeout: float = 300,
+    system_prompt: str = SYSTEM_PROMPT,
 ) -> list[GeneratedCommonQuestion]:
     if (
         not 1 <= len(words) <= 10
@@ -111,7 +112,7 @@ def generate_common_questions(
         "model": model,
         "stream": False,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt},
             {
                 "role": "user",
                 "content": json.dumps(
@@ -261,22 +262,26 @@ def request_common_json(
                 remove_schema_enforcement(payload)
                 continue
             raise ReviewError(
-                "Common question provider request failed.", "provider_http",
+                "Common question provider request failed.",
+                "provider_http",
                 diagnostic=f"Provider request failed with HTTP {exc.code}.",
             ) from None
         except TimeoutError:
             raise ReviewError(
-                "Common generation timed out.", "provider_connection",
+                "Common generation timed out.",
+                "provider_connection",
                 diagnostic="The provider request timed out.",
             ) from None
         except (URLError, OSError):
             raise ReviewError(
-                "Common question provider unavailable.", "provider_connection",
+                "Common question provider unavailable.",
+                "provider_connection",
                 diagnostic="Could not connect to the provider or read its response.",
             ) from None
         except (ValueError, TypeError, KeyError, IndexError):
             raise ReviewError(
-                "Invalid Common question batch.", "invalid_response",
+                "Invalid Common question batch.",
+                "invalid_response",
                 diagnostic="The provider returned an invalid response envelope or JSON.",
             ) from None
     raise ReviewError("Common question generation failed.")

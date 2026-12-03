@@ -15,6 +15,39 @@ const question = {
   question: 'What does reliable mean?',
   choices: ['Trusted', 'Slow', 'Broken', 'Expensive'],
 };
+
+test('PTE starts and polls its own batch and submits answers to its own API', async () => {
+  const calls = [];
+  const api = services(async (path, options) => {
+    calls.push([path, options]);
+    if (path.endsWith('/answer'))
+      return Response.json({
+        result: 'correct',
+        correctIndex: 0,
+        explanation: 'Able to be trusted.',
+      });
+    return Response.json({
+      id: batchId,
+      status: calls.length === 1 ? 'pending' : 'ready',
+      questions: calls.length === 1 ? [] : [question],
+    });
+  });
+  const pending = api.loadCommonWords(undefined, 'pte');
+  await api.poll();
+  assert.deepEqual(await pending, [question]);
+  await api.answerCommonQuestion('q1', 0, 'pte');
+  assert.deepEqual(
+    calls.map(([path]) => path),
+    [
+      '/pte-words/batches',
+      `/pte-words/batches/${batchId}`,
+      '/pte-words/questions/q1/answer',
+    ],
+  );
+  assert.equal(calls[0][1].method, 'POST');
+  assert.equal(calls[2][1].method, 'POST');
+  assert.deepEqual(JSON.parse(calls[2][1].body), { selected_index: 0 });
+});
 function services(fetch) {
   const exports = {};
   const timers = new Map();

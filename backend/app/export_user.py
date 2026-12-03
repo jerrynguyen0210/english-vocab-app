@@ -17,10 +17,13 @@ from app.models import (
     CommonPracticeBatch,
     CommonPracticeQuestion,
     CommonWord,
+    PtePracticeBatch,
+    PtePracticeQuestion,
     ReviewAttempt,
     ReviewState,
     User,
     UserCommonWordProgress,
+    UserPteWordProgress,
     Word,
 )
 
@@ -140,6 +143,30 @@ def collect_user_data(db: Session, user_id: UUID) -> dict[str, object]:
                 select(CommonPracticeQuestion.__table__)
                 .where(CommonPracticeQuestion.user_id == user_id)
                 .order_by(CommonPracticeQuestion.created_at, CommonPracticeQuestion.id)
+            ).mappings()
+        ],
+        "pte_word_progress": [
+            dict(row)
+            for row in db.execute(
+                select(UserPteWordProgress.__table__).where(
+                    UserPteWordProgress.user_id == user_id
+                )
+            ).mappings()
+        ],
+        "pte_practice_batches": [
+            dict(row)
+            for row in db.execute(
+                select(PtePracticeBatch.__table__).where(
+                    PtePracticeBatch.user_id == user_id
+                )
+            ).mappings()
+        ],
+        "pte_practice_questions": [
+            dict(row)
+            for row in db.execute(
+                select(PtePracticeQuestion.__table__).where(
+                    PtePracticeQuestion.user_id == user_id
+                )
             ).mappings()
         ],
         "excluded": [

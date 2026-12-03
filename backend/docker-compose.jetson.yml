@@ -16,6 +16,21 @@ services:
       timeout: 5s
       retries: 24
 
+  pte-db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vocab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the existing database password in backend/.env}
+      POSTGRES_DB: ${PTE_POSTGRES_DB:-vocab_pte}
+    volumes:
+      - pte_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
   api:
     image: english-vocab-backend:jetson
     build: .
@@ -23,6 +38,7 @@ services:
     env_file: .env
     environment: &backend-environment
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-vocab}:${POSTGRES_PASSWORD_URLENCODED:-${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}}@db:5432/${POSTGRES_DB:-vocab}
+      PTE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-vocab}:${POSTGRES_PASSWORD_URLENCODED:-${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}}@pte-db:5432/${PTE_POSTGRES_DB:-vocab_pte}
       SECRET_KEY: ${SECRET_KEY:?Set a generated SECRET_KEY in backend/.env}
       APP_ENVIRONMENT: production
       AUTH_COOKIE_SECURE: "true"
@@ -38,6 +54,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      pte-db:
+        condition: service_healthy
     # No reload and no source mounts. Only the loopback Nginx origin is public.
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
 
@@ -51,6 +69,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      pte-db:
+        condition: service_healthy
 
   embedding-worker:
     image: english-vocab-backend:jetson
@@ -61,6 +81,8 @@ services:
     entrypoint: ["python", "-m", "app.embedding_worker"]
     depends_on:
       db:
+        condition: service_healthy
+      pte-db:
         condition: service_healthy
 
   common-worker:
@@ -73,7 +95,25 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      pte-db:
+        condition: service_healthy
+
+  pte-worker:
+    image: english-vocab-backend:jetson
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment: *backend-environment
+    entrypoint: ["python", "-m", "app.pte_worker"]
+    depends_on:
+      db:
+        condition: service_healthy
+      pte-db:
+        condition: service_healthy
 
 volumes:
   postgres_data:
     name: ${POSTGRES_VOLUME_NAME:-${COMPOSE_PROJECT_NAME:-backend}_postgres_data}
+
+  pte_postgres_data:
+    name: ${PTE_POSTGRES_VOLUME_NAME:-${COMPOSE_PROJECT_NAME:-backend}_pte_postgres_data}

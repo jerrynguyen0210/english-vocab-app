@@ -116,6 +116,31 @@ test('Common button triggers loading; Vocab stays default and inputs persist acr
   expect(screen.getByDisplayValue('create')).toBeOnTheScreen();
 });
 
+test('PTE shares the practice flow with separate APIs and independent tab progress', async () => {
+  await render(<AddWordScreen />);
+  await fireEvent.press(screen.getByRole('tab', { name: 'PTE' }));
+  expect(loadMock).toHaveBeenLastCalledWith(expect.any(AbortSignal), 'pte');
+  expect(screen.getByText('PTE ENGLISH')).toBeOnTheScreen();
+  await choose('A. Easy to forget');
+  expect(fetchMock).toHaveBeenCalledWith(
+    '/pte-words/questions/reliable/answer',
+    expect.objectContaining({ method: 'POST' }),
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Save word' }));
+  expect(fetchMock).toHaveBeenCalledWith(
+    '/words',
+    expect.objectContaining({ method: 'POST' }),
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Next word' }));
+  expect(screen.getByText('Word 2 of 2')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('tab', { name: 'Common' }));
+  expect(loadMock).toHaveBeenLastCalledWith(expect.any(AbortSignal), 'common');
+  expect(screen.getByText('Word 1 of 2')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('tab', { name: 'PTE' }));
+  expect(screen.getByText('Word 2 of 2')).toBeOnTheScreen();
+  expect(loadMock).toHaveBeenCalledTimes(2);
+});
+
 test('shows the word and IPA without revealing the explanation before answering', async () => {
   await render(practice());
   expect(screen.getByText('reliable')).toBeOnTheScreen();

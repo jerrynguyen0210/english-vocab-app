@@ -177,6 +177,7 @@ def test_jetson_uses_production_backend_and_preserves_site_until_ready(
         "prompt-worker",
         "embedding-worker",
         "common-worker",
+        "pte-worker",
     ] in operations
     if build_fails:
         assert result.returncode != 0
@@ -186,6 +187,7 @@ def test_jetson_uses_production_backend_and_preserves_site_until_ready(
             "prompt-worker",
             "embedding-worker",
             "common-worker",
+            "pte-worker",
         ] not in operations
     else:
         assert result.returncode == 0, result.stderr
@@ -201,6 +203,7 @@ def test_jetson_uses_production_backend_and_preserves_site_until_ready(
             "prompt-worker",
             "embedding-worker",
             "common-worker",
+            "pte-worker",
         ] in operations
 
 

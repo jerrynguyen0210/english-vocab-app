@@ -531,6 +531,75 @@ WordNet data retains its bundled Princeton license in the installed corpus; see
 [WordNet’s license](https://wordnet.princeton.edu/license-and-commercial-use).
 
 
+### PTE word bank and practice
+
+PTE vocabulary is stored in a physically separate PostgreSQL database. Both
+Compose definitions provide a `pte-db` service with its own persistent
+`pte_postgres_data` volume, plus a `pte-worker` for question preparation.
+The development database is available on loopback port 5433 by default; production
+keeps it private. `./devops/deploy_backend.sh start` starts both databases,
+migrates them before serving, and starts all workers.
+
+For a backend run outside Docker, create a separate database and set
+`PTE_DATABASE_URL` in the private backend environment. See the sanitized
+`backend/.env.example`. There is no fallback to the account database. Apply both
+forward-only migration histories, then generate the desired number of new words:
+
+```bash
+cd backend
+.venv/bin/python -m app.migrate
+.venv/bin/python -m app.migrate --pte
+.venv/bin/python -m app.generate_pte_words --count 1000
+```
+
+Omit `--count` for an interactive count prompt; use `--batch-size 20` to control
+batch size (1–50). Existing normalized words are excluded, completed batches are
+kept after failure, and retries report the remaining count. Generation uses the
+configured private OpenRouter key, model and provider settings. The LLM acts as a
+PTE Academic vocabulary expert, selecting academic/formal vocabulary with original
+examples, clear meanings, parts of speech and British IPA. The bank is generated
+learning material, not an official Pearson word list.
+
+For Docker, after starting the stack:
+
+```bash
+cd backend
+docker compose exec api python -m app.generate_pte_words --count 1000
+```
+
+Manage the PTE bank with the interactive backend menu:
+
+```bash
+./devops/manage_pte_words.sh
+```
+
+The menu supports counts, latest words, browsing/search, details, LLM generation,
+confirmed deletion/clearing, quality inspection and LLM repair. Set the model and
+providers with `--model MODEL_ID --providers SLUG,SLUG` (or `--providers auto`),
+or change them for the current session with option 9. It uses `PTE_DATABASE_URL`
+for vocabulary and `DATABASE_URL` for PTE practice counts and deletion cleanup.
+Common vocabulary and saved recall words are preserved. Deletion commits practice
+cleanup before the separate bank transaction; a bank commit failure can leave
+practice history cleared while retaining vocabulary, so retry the confirmed deletion.
+Inside Docker, run `python -m app.manage_pte_words` in the API container instead.
+
+Use the same Compose file/environment as deployment. Production migrations retain
+the existing verified-backup requirement for each database. Historical migrations
+are unchanged; `0026` adds application practice state and the independent
+`pte_migrations/` history creates the bank.
+
+PTE uses the same client workflow and response contracts as Common through
+`POST /api/v1/pte-words/batches`, `GET /api/v1/pte-words/batches/{batch_id}` and
+`POST /api/v1/pte-words/questions/{question_id}/answer`. Practice reads existing
+PTE words; it never populates the bank. Start `python -m app.pte_worker` alongside
+the API when running outside Docker. Correct answers mark PTE learning separately
+from Common; explicit saves use the shared personal word bank and Review.
+
+Only shared vocabulary is in the PTE database. Account-owned questions, batches
+and progress stay in the application database, with account locking and ownership
+checks. They are included in user exports and erased with the account. UUIDs link
+practice state to the separate bank without cross-database foreign keys.
+
 ### Common word practice
 
 Click Common on Add a word to request a practice batch. The backend reads the

@@ -10,10 +10,13 @@ from app.models import (
     AuthSession,
     CommonPracticeBatch,
     CommonPracticeQuestion,
+    PtePracticeBatch,
+    PtePracticeQuestion,
     ReviewAttempt,
     ReviewState,
     User,
     UserCommonWordProgress,
+    UserPteWordProgress,
     Word,
 )
 from app.schemas.account import AccountUpdate
@@ -52,6 +55,13 @@ def delete_account(db: Session, user: User) -> None:
     db.flush()
     db.execute(
         delete(CommonPracticeBatch).where(CommonPracticeBatch.user_id == user.id)
+    )
+    db.execute(delete(PtePracticeBatch).where(PtePracticeBatch.user_id == user.id))
+    db.execute(
+        delete(PtePracticeQuestion).where(PtePracticeQuestion.user_id == user.id)
+    )
+    db.execute(
+        delete(UserPteWordProgress).where(UserPteWordProgress.user_id == user.id)
     )
     word_ids = select(Word.id).where(Word.user_id == user.id)
     db.execute(

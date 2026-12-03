@@ -71,7 +71,7 @@ function CheckFilter({
 }
 
 export default function AddWordScreen() {
-  const [tab, setTab] = useState<'Vocab' | 'Common'>('Vocab');
+  const [tab, setTab] = useState<'Vocab' | 'Common' | 'PTE'>('Vocab');
   const [word, setWord] = useState('');
   const [includeFamily, setIncludeFamily] = useState(true);
   const [selectedParts, setSelectedParts] = useState<string[]>([
@@ -227,7 +227,7 @@ export default function AddWordScreen() {
       scrollRef={scroll}
       onContentSizeChange={() => {
         // Wait for the new question/feedback layout before using its full height.
-        if (tab === 'Common') scroll.current?.scrollToEnd({ animated: false });
+        if (tab !== 'Vocab') scroll.current?.scrollToEnd({ animated: false });
       }}
     >
       <View style={styles.content}>
@@ -238,14 +238,14 @@ export default function AddWordScreen() {
           Find a word. Make it part of your everyday.
         </ThemedText>
         <View accessibilityRole="tablist" style={styles.tabs}>
-          {(['Vocab', 'Common'] as const).map((label) => (
+          {(['Vocab', 'Common', 'PTE'] as const).map((label) => (
             <Pressable
               key={label}
               accessibilityRole="tab"
               accessibilityState={{ selected: tab === label }}
               onPress={() => {
                 setTab(label);
-                if (label === 'Common') {
+                if (label !== 'Vocab') {
                   scroll.current?.scrollToEnd({ animated: false });
                 } else {
                   scroll.current?.scrollTo({ y: 0, animated: false });
@@ -503,28 +503,32 @@ export default function AddWordScreen() {
             </View>
           )}
         </View>
-        <View
-          style={tab !== 'Common' && styles.hidden}
-          accessibilityElementsHidden={tab !== 'Common'}
-          importantForAccessibility={
-            tab === 'Common' ? 'auto' : 'no-hide-descendants'
-          }
-        >
-          <CommonWordPractice
-            active={tab === 'Common'}
-            savedWords={saved}
-            onSaved={(savedWord) =>
-              setSaved((current) => [...new Set([...current, savedWord])])
+        {(['Common', 'PTE'] as const).map((practiceTab) => (
+          <View
+            key={practiceTab}
+            style={tab !== practiceTab && styles.hidden}
+            accessibilityElementsHidden={tab !== practiceTab}
+            importantForAccessibility={
+              tab === practiceTab ? 'auto' : 'no-hide-descendants'
             }
-            onBackToVocab={() => {
-              setTab('Vocab');
-              scroll.current?.scrollTo({ y: 0, animated: false });
-            }}
-            onStepChange={() =>
-              scroll.current?.scrollToEnd({ animated: false })
-            }
-          />
-        </View>
+          >
+            <CommonWordPractice
+              bank={practiceTab === 'PTE' ? 'pte' : 'common'}
+              active={tab === practiceTab}
+              savedWords={saved}
+              onSaved={(savedWord) =>
+                setSaved((current) => [...new Set([...current, savedWord])])
+              }
+              onBackToVocab={() => {
+                setTab('Vocab');
+                scroll.current?.scrollTo({ y: 0, animated: false });
+              }}
+              onStepChange={() =>
+                scroll.current?.scrollToEnd({ animated: false })
+              }
+            />
+          </View>
+        ))}
       </View>
     </AppScreen>
   );

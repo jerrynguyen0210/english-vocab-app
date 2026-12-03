@@ -1,5 +1,7 @@
 import { authenticatedFetch } from '@/services/auth';
 
+export type PracticeBank = 'common' | 'pte';
+
 // Only fixed client-owned messages may be shown directly in the UI.
 export class CommonWordsError extends Error {}
 
@@ -67,6 +69,7 @@ function waitForBatch(signal: AbortSignal): Promise<void> {
 /** Start/resume the account's batch, then read its status until ready. */
 export async function loadCommonWords(
   signal?: AbortSignal,
+  bank: PracticeBank = 'common',
 ): Promise<readonly CommonWordQuestion[]> {
   if (signal?.aborted) throw new Error('Request cancelled');
   const controller = new AbortController();
@@ -81,8 +84,8 @@ export async function loadCommonWords(
         while (!controller.signal.aborted) {
           const response = await authenticatedFetch(
             batchId
-              ? `/common-words/batches/${batchId}`
-              : '/common-words/batches',
+              ? `/${bank}-words/batches/${batchId}`
+              : `/${bank}-words/batches`,
             batchId
               ? { signal: controller.signal }
               : { method: 'POST', signal: controller.signal },
@@ -166,9 +169,10 @@ export async function loadCommonWords(
 export async function answerCommonQuestion(
   questionId: string,
   selectedIndex: number,
+  bank: PracticeBank = 'common',
 ): Promise<CommonAnswer> {
   const response = await authenticatedFetch(
-    `/common-words/questions/${questionId}/answer`,
+    `/${bank}-words/questions/${questionId}/answer`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

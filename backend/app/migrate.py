@@ -1,5 +1,6 @@
 """Forward-only deployment migrations, serialized across PostgreSQL replicas."""
 
+import argparse
 from pathlib import Path
 
 from alembic import command
@@ -15,11 +16,22 @@ from app.migration_backup import backup_before_migration
 MIGRATION_LOCK = 824671935102
 
 
-def upgrade_database() -> None:
+def upgrade_database(*, pte: bool = False) -> None:
     config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    settings = get_settings()
+    if pte:
+        from app.core.pte_database import get_pte_engine
+
+        get_pte_engine()  # Validate a separate, configured database.
+        settings = settings.model_copy(
+            update={"database_url": settings.pte_database_url}
+        )
+        config.set_main_option(
+            "script_location",
+            str(Path(__file__).resolve().parents[1] / "pte_migrations"),
+        )
     if len(ScriptDirectory.from_config(config).get_heads()) != 1:
         raise RuntimeError("Deployment requires exactly one migration head")
-    settings = get_settings()
     engine = create_engine(settings.database_url, poolclass=NullPool)
     try:
         with engine.connect() as connection:
@@ -47,4 +59,8 @@ def upgrade_database() -> None:
 
 
 if __name__ == "__main__":
-    upgrade_database()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--pte", action="store_true", help="Migrate the separate PTE bank database"
+    )
+    upgrade_database(pte=parser.parse_args().pte)
