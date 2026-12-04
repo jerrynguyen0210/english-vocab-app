@@ -26,7 +26,11 @@ export function ThemedText({
 
   return (
     <Text
-      style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]}
+      style={[
+        { color: theme[themeColor ?? 'text'], fontFamily: Fonts.sans },
+        styles[type],
+        style,
+      ]}
       {...rest}
     />
   );

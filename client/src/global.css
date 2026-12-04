@@ -1,7 +1,8 @@
 :root {
   --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji,
-    Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol,
+    Noto Color Emoji;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono,
     Courier New, monospace;
@@ -12,12 +13,12 @@
 }
 
 :where(a, button, [role='button'], [role='alert'], input):focus-visible {
-  outline: 2px solid #4058d9;
+  outline: 2px solid #215747;
   outline-offset: 3px;
 }
 
 input::placeholder {
-  color: #64758e;
+  color: #647269;
   opacity: 1;
 }
 
@@ -43,7 +44,7 @@ input::placeholder {
   padding: 12px 20px;
   border-radius: 8px;
   color: #ffffff;
-  background: #4058d9;
+  background: #215747;
   font:
     600 16px/24px system-ui,
     sans-serif;
@@ -56,4 +57,25 @@ input::placeholder {
 
 #main-content {
   scroll-margin-block: 24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  [role='button'],
+  [role='tab'],
+  [role='radio'] {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+}
+
+:where(input, textarea) {
+  accent-color: #215747;
+}
+::selection {
+  color: #173f35;
+  background: #ddf49a;
 }

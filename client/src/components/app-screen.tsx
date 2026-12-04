@@ -4,7 +4,7 @@ import {
   Animated,
   KeyboardAvoidingView,
   Platform,
-  type ScrollView,
+  ScrollView,
   StyleSheet,
   View,
   useWindowDimensions,
@@ -64,7 +64,7 @@ export function AppScreen({
   onContentSizeChange?: ScrollViewProps['onContentSizeChange'];
 }>) {
   const { width } = useWindowDimensions();
-  const desktop = Platform.OS === 'web' && width >= 900;
+  const desktop = Platform.OS === 'web' && width >= 1000;
   const [visibility] = useState(() => new Animated.Value(0));
   const [navigationHidden, setNavigationHidden] = useState(false);
   const [footerHeight, setFooterHeight] = useState(69);
@@ -120,6 +120,7 @@ export function AppScreen({
             styles.navItem,
             desktop && styles.desktopNavItem,
             label === selected && styles.navSelected,
+            desktop && label === selected && styles.desktopNavSelected,
           ]}
         >
           <Image
@@ -135,6 +136,9 @@ export function AppScreen({
                       : icon
             }
             style={styles.icon}
+            tintColor={
+              desktop && label === selected ? colors.surface : undefined
+            }
             accessible={false}
           />
           <ThemedText
@@ -142,13 +146,31 @@ export function AppScreen({
               styles.navLabel,
               desktop && styles.desktopNavLabel,
               label === selected && styles.navLabelSelected,
+              desktop && label === selected && styles.desktopNavLabelSelected,
             ]}
           >
-            {label}
+            {desktop
+              ? {
+                  Home: 'Overview',
+                  Add: 'Build vocabulary',
+                  Review: 'Review words',
+                  PTE: 'PTE studio',
+                  Account: 'Your account',
+                }[label]
+              : label}
           </ThemedText>
         </NavigationLink>
       ))}
     </>
+  );
+
+  const brand = (
+    <View style={styles.brand} accessible accessibilityLabel="WordRecall">
+      <View style={styles.brandMark}>
+        <ThemedText style={styles.brandLetter}>W</ThemedText>
+      </View>
+      <ThemedText style={styles.brandName}>WordRecall</ThemedText>
+    </View>
   );
 
   return (
@@ -157,34 +179,77 @@ export function AppScreen({
       behavior="padding"
       enabled={Platform.OS === 'ios'}
     >
-      <SafeAreaView style={styles.page} edges={['top', 'left', 'right']}>
+      <SafeAreaView
+        style={[styles.page, desktop && styles.desktopPage]}
+        edges={['top', 'left', 'right']}
+      >
         {Platform.OS === 'web' && (
           <a className="skip-link" href="#main-content">
             Skip to learning content
           </a>
         )}
-        <View style={styles.header}>
-          <View style={[styles.headerContent, desktop && styles.desktopHeader]}>
-            <View
-              style={styles.brand}
-              accessible
-              accessibilityLabel="WordRecall"
-            >
-              <View style={styles.brandMark}>
-                <ThemedText style={styles.brandLetter}>W</ThemedText>
-              </View>
-              <ThemedText style={styles.brandName}>WordRecall</ThemedText>
+        {desktop && (
+          <ScrollView
+            style={styles.sidebar}
+            contentContainerStyle={styles.sidebarContent}
+          >
+            <View style={styles.sidebarBrand}>
+              {brand}
+              <ThemedText style={styles.brandTag}>
+                YOUR ENGLISH STUDIO
+              </ThemedText>
             </View>
-            {desktop && (
-              <View
-                role="navigation"
-                accessibilityLabel="Main navigation"
-                style={styles.desktopNavigation}
-              >
-                {navigationItems}
+            <ThemedText style={styles.navEyebrow}>LEARN & GROW</ThemedText>
+            <View
+              role="navigation"
+              accessibilityLabel="Main navigation"
+              style={styles.desktopNavigation}
+            >
+              {navigationItems}
+            </View>
+            <View style={styles.sidebarSpace} />
+            <View style={styles.sidebarNote}>
+              <View style={styles.noteMark}>
+                <ThemedText style={styles.noteLetter}>Aa</ThemedText>
               </View>
-            )}
-            {!desktop && (
+              <ThemedText style={styles.noteTitle}>
+                Little by little, a lot becomes possible.
+              </ThemedText>
+              <ThemedText style={styles.noteCopy}>
+                Make a little space for English today.
+              </ThemedText>
+            </View>
+            <ThemedText style={styles.sidebarFooter}>
+              A word today. A world tomorrow.
+            </ThemedText>
+          </ScrollView>
+        )}
+        <View style={styles.workspace}>
+          <View style={styles.header}>
+            <View
+              style={[styles.headerContent, desktop && styles.desktopHeader]}
+            >
+              {desktop ? (
+                <View style={styles.breadcrumb}>
+                  <ThemedText style={styles.breadcrumbMuted}>
+                    My learning space
+                  </ThemedText>
+                  <ThemedText accessible={false} style={styles.breadcrumbMuted}>
+                    /
+                  </ThemedText>
+                  <ThemedText style={styles.breadcrumbCurrent}>
+                    {selected === 'Home'
+                      ? 'Overview'
+                      : selected === 'Add'
+                        ? 'Vocabulary'
+                        : selected === 'PTE'
+                          ? 'PTE studio'
+                          : selected}
+                  </ThemedText>
+                </View>
+              ) : (
+                brand
+              )}
               <NavigationLink
                 href="/account"
                 replace={selected === 'Account'}
@@ -199,102 +264,176 @@ export function AppScreen({
                   />
                 </View>
               </NavigationLink>
-            )}
+            </View>
           </View>
-        </View>
-        <KeyboardScrollView
-          testID="app-scroll"
-          ref={scrollRef}
-          bottomInset={navigationHidden ? 0 : bottomInset}
-          onContentSizeChange={onContentSizeChange}
-          onScroll={handleScroll}
-          scrollEventThrottle={16}
-          scrollIndicatorInsets={{ bottom: bottomInset }}
-          keyboardShouldPersistTaps="handled"
-          style={styles.scroll}
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom: bottomInset },
-          ]}
-        >
-          <View
-            style={styles.main}
-            {...(Platform.OS === 'web'
-              ? {
-                  role: 'main' as const,
-                  nativeID: 'main-content',
-                  tabIndex: -1,
-                }
-              : {})}
-          >
-            {children}
-          </View>
-        </KeyboardScrollView>
-        {!!toast && (
-          <View
-            pointerEvents="none"
-            style={[styles.toast, { marginBottom: bottomInset + 8 }]}
-          >
-            <ThemedText
-              accessibilityLiveRegion="polite"
-              style={styles.toastText}
-            >
-              {toast}
-            </ThemedText>
-          </View>
-        )}
-        {!desktop && (
-          <Animated.View
-            testID="app-navigation"
-            pointerEvents={navigationHidden ? 'none' : 'auto'}
-            accessibilityElementsHidden={navigationHidden}
-            importantForAccessibility={
-              navigationHidden ? 'no-hide-descendants' : 'auto'
-            }
-            onLayout={(event) =>
-              setFooterHeight(event.nativeEvent.layout.height)
-            }
-            style={[
-              styles.footerOverlay,
-              {
-                transform: [
-                  {
-                    translateY: visibility.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [0, footerHeight],
-                    }),
-                  },
-                ],
-              },
+          <KeyboardScrollView
+            testID="app-scroll"
+            ref={scrollRef}
+            bottomInset={navigationHidden ? 0 : bottomInset}
+            onContentSizeChange={onContentSizeChange}
+            onScroll={handleScroll}
+            scrollEventThrottle={16}
+            scrollIndicatorInsets={{ bottom: bottomInset }}
+            keyboardShouldPersistTaps="handled"
+            style={styles.scroll}
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingBottom: bottomInset },
             ]}
           >
-            <SafeAreaView edges={['bottom']} style={styles.footer}>
-              <View
-                style={styles.navigation}
-                {...(Platform.OS === 'web'
-                  ? {
-                      role: 'navigation' as const,
-                      accessibilityLabel: 'Main navigation',
-                    }
-                  : {})}
+            <View
+              style={styles.main}
+              {...(Platform.OS === 'web'
+                ? {
+                    role: 'main' as const,
+                    nativeID: 'main-content',
+                    tabIndex: -1,
+                  }
+                : {})}
+            >
+              {children}
+            </View>
+          </KeyboardScrollView>
+          {!!toast && (
+            <View
+              pointerEvents="none"
+              style={[styles.toast, { marginBottom: bottomInset + 8 }]}
+            >
+              <ThemedText
+                accessibilityLiveRegion="polite"
+                style={styles.toastText}
               >
-                {navigationItems}
-              </View>
-            </SafeAreaView>
-          </Animated.View>
-        )}
+                {toast}
+              </ThemedText>
+            </View>
+          )}
+          {!desktop && (
+            <Animated.View
+              testID="app-navigation"
+              pointerEvents={navigationHidden ? 'none' : 'auto'}
+              accessibilityElementsHidden={navigationHidden}
+              importantForAccessibility={
+                navigationHidden ? 'no-hide-descendants' : 'auto'
+              }
+              onLayout={(event) =>
+                setFooterHeight(event.nativeEvent.layout.height)
+              }
+              style={[
+                styles.footerOverlay,
+                {
+                  transform: [
+                    {
+                      translateY: visibility.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0, footerHeight],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            >
+              <SafeAreaView edges={['bottom']} style={styles.footer}>
+                <View
+                  style={styles.navigation}
+                  {...(Platform.OS === 'web'
+                    ? {
+                        role: 'navigation' as const,
+                        accessibilityLabel: 'Main navigation',
+                      }
+                    : {})}
+                >
+                  {navigationItems}
+                </View>
+              </SafeAreaView>
+            </Animated.View>
+          )}
+        </View>
       </SafeAreaView>
     </KeyboardAvoidingView>
   );
 }
 const fontFamily = Platform.select({
-  web: 'Arial, sans-serif',
+  web: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
   default: undefined,
 });
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
-  header: {
+  desktopPage: { flexDirection: 'row' },
+  workspace: { flex: 1, minWidth: 0 },
+  sidebar: {
+    width: 248,
+    minWidth: 248,
+    flexGrow: 0,
     backgroundColor: colors.surface,
+    borderRightWidth: 1,
+    borderRightColor: colors.border,
+  },
+  sidebarContent: { flexGrow: 1, padding: 24 },
+  sidebarBrand: { paddingVertical: 12, gap: 12, marginBottom: 44 },
+  brandTag: {
+    color: colors.secondary,
+    fontSize: 12,
+    lineHeight: 18,
+    letterSpacing: 1.8,
+    marginLeft: 0,
+  },
+  navEyebrow: {
+    color: colors.secondary,
+    fontSize: 12,
+    lineHeight: 18,
+    letterSpacing: 1.6,
+    fontWeight: '700',
+    marginBottom: 16,
+    paddingLeft: 16,
+  },
+  sidebarSpace: { flex: 1, minHeight: 32 },
+  sidebarNote: {
+    backgroundColor: colors.accentSoft,
+    padding: 20,
+    borderRadius: 20,
+    gap: 12,
+  },
+  noteMark: {
+    width: 44,
+    height: 44,
+    backgroundColor: colors.accent,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  noteLetter: {
+    color: colors.primary,
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '700',
+  },
+  noteTitle: {
+    color: colors.text,
+    fontSize: 18,
+    lineHeight: 26,
+    fontWeight: '700',
+    letterSpacing: -0.4,
+  },
+  noteCopy: { color: colors.secondary, fontSize: 13, lineHeight: 21 },
+  sidebarFooter: {
+    color: colors.secondary,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 24,
+    textAlign: 'center',
+  },
+  breadcrumb: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  breadcrumbMuted: { color: colors.secondary, fontSize: 13, lineHeight: 20 },
+  breadcrumbCurrent: {
+    color: colors.text,
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: '600',
+  },
+  desktopNavSelected: { backgroundColor: colors.primary },
+  desktopNavLabelSelected: { color: colors.surface },
+  header: {
+    backgroundColor: colors.background,
     borderBottomColor: colors.border,
     borderBottomWidth: 1,
   },
@@ -312,7 +451,7 @@ const styles = StyleSheet.create({
   brandMark: {
     height: 36,
     width: 36,
-    borderRadius: 11,
+    borderRadius: 12,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -348,19 +487,21 @@ const styles = StyleSheet.create({
   },
   icon: { width: 24, height: 24 },
   main: { flex: 1 },
-  desktopHeader: { maxWidth: 1160, minHeight: 88, paddingHorizontal: 32 },
-  desktopNavigation: { flexDirection: 'row', gap: 8 },
+  desktopHeader: { maxWidth: 1400, minHeight: 80, paddingHorizontal: 40 },
+  desktopNavigation: { gap: 8 },
   desktopNavItem: {
     flex: undefined,
     flexGrow: 0,
     flexShrink: 0,
     flexBasis: 'auto',
+    justifyContent: 'flex-start',
     flexDirection: 'row',
     gap: 8,
     paddingHorizontal: 16,
-    minHeight: 48,
+    minHeight: 54,
+    borderRadius: 16,
   },
-  desktopNavLabel: { fontSize: 14, lineHeight: 20 },
+  desktopNavLabel: { fontSize: 14, lineHeight: 22 },
   scroll: { flex: 1 },
   toast: {
     backgroundColor: colors.successBackground,

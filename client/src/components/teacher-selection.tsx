@@ -146,7 +146,7 @@ export function TeacherSelection() {
 }
 
 const fontFamily = Platform.select({
-  web: 'Arial, sans-serif',
+  web: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
   default: undefined,
 });
 const styles = StyleSheet.create({

@@ -3,8 +3,8 @@
 Extends the existing Home design across every route, including the sign-in and
 sign-up aliases, Add Word's Common/PTE tabs, and collocation Learn/Practice routes.
 
-- Study and account pages use the shared 800px reading container, 32px page
-  titles, 16px body text, 20px section headings, and 52px primary controls.
+- Study and account pages use the shared 900px reading container, 36px page
+  titles, 16px body text, 20px section headings, and 54px primary controls.
 - Shared styles live in `LearningStyles` in `src/constants/wordwell-theme.ts`.
   Local styles supply layout and semantic success/error colors.
 - Keep API content, grading, saved words, session state, and review schedules intact.

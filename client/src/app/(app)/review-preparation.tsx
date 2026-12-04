@@ -121,6 +121,9 @@ export default function ReviewPreparationScreen() {
     <AppScreen selected="Review">
       <View style={styles.content}>
         <View>
+          <ThemedText style={LearningStyles.eyebrow}>
+            MAKE IT SECOND NATURE
+          </ThemedText>
           <ThemedText accessibilityRole="header" style={styles.title}>
             Prepare your review
           </ThemedText>
@@ -399,9 +402,9 @@ const styles = StyleSheet.create({
     gap: 12,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 13,
+    borderRadius: 20,
     backgroundColor: colors.surface,
-    padding: 12,
+    padding: 18,
     minHeight: 73,
   },
   selected: {
@@ -416,7 +419,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  selectedIcon: { backgroundColor: '#DEE4FF' },
+  selectedIcon: { backgroundColor: colors.primarySoft },
   sourceIcon: { width: 26, height: 26 },
   topicPanel: { gap: 8 },
   topicSearch: {

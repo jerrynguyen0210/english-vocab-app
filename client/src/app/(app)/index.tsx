@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
+  Platform,
   StyleSheet,
   View,
   useWindowDimensions,
@@ -34,7 +35,9 @@ const paths = [
 
 export default function HomeScreen() {
   const { width } = useWindowDimensions();
-  const wide = width >= 900;
+  const availableWidth =
+    width - (Platform.OS === 'web' && width >= 1000 ? 248 : 0);
+  const wide = availableWidth >= 900;
   const [summary, setSummary] = useState<LearningSummary | null>(null);
   const [error, setError] = useState('');
   const request = useRef(0);
@@ -69,21 +72,28 @@ export default function HomeScreen() {
     <AppScreen selected="Home">
       <View style={[styles.content, wide && styles.wideContent]}>
         <View style={styles.intro}>
-          <ThemedText style={styles.eyebrow}>YOUR LEARNING SPACE</ThemedText>
+          <ThemedText style={styles.eyebrow}>
+            YOUR DAILY DOSE OF ENGLISH
+          </ThemedText>
           <ThemedText accessibilityRole="header" style={styles.title}>
-            A little practice. Lasting progress.
+            Make room for new words.
           </ThemedText>
           <ThemedText style={styles.description}>
-            Build your vocabulary, one word at a time.
+            A few words today. More confidence tomorrow.
           </ThemedText>
         </View>
         <View style={[styles.hero, wide && styles.heroWide]}>
           <View style={styles.heroCopy}>
-            <ThemedText style={styles.eyebrow}>MAKE IT STICK</ThemedText>
+            <View style={styles.heroBadge}>
+              <View style={styles.badgeDot} />
+              <ThemedText style={styles.heroEyebrow}>
+                A LITTLE PRACTICE GOES A LONG WAY
+              </ThemedText>
+            </View>
             <ThemedText accessibilityRole="header" style={styles.heroTitle}>
-              Turn familiar words into lasting knowledge.
+              Small steps. Bigger possibilities.
             </ThemedText>
-            <ThemedText style={styles.description}>
+            <ThemedText style={styles.heroDescription}>
               Revisit your saved words and practise recalling what you’ve
               learned.
             </ThemedText>
@@ -101,15 +111,13 @@ export default function HomeScreen() {
           {wide && (
             <View style={styles.heroAside}>
               <Image
-                source={require('@/assets/images/wordwell/review.svg')}
+                source={require('@/assets/images/wordwell/learning-studio.svg')}
+                contentFit="contain"
                 style={styles.heroIcon}
                 accessible={false}
               />
               <ThemedText style={styles.asideTitle}>
                 Learn. Recall. Repeat.
-              </ThemedText>
-              <ThemedText style={styles.asideDetail}>
-                Small steps build a stronger vocabulary.
               </ThemedText>
             </View>
           )}
@@ -140,8 +148,16 @@ export default function HomeScreen() {
                 value: summary.due_count,
                 detail: 'Ready for spaced recall',
               },
-            ].map(({ label, value, detail }) => (
-              <View key={label} style={styles.metric}>
+            ].map(({ label, value, detail }, index) => (
+              <View
+                key={label}
+                style={[
+                  styles.metric,
+                  [styles.metricGreen, styles.metricPeach, styles.metricLilac][
+                    index
+                  ],
+                ]}
+              >
                 <ThemedText style={styles.metricLabel}>{label}</ThemedText>
                 <ThemedText style={styles.metricValue}>{value}</ThemedText>
                 <ThemedText style={styles.metricDetail}>{detail}</ThemedText>
@@ -191,12 +207,12 @@ export default function HomeScreen() {
             <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
               Keep learning
             </ThemedText>
-            {paths.map(({ title, detail, href, icon }) => (
+            {paths.map(({ title, detail, href, icon }, index) => (
               <NavigationLink
                 key={href}
                 href={href}
                 label={title}
-                style={styles.path}
+                style={[styles.path, index === 1 && styles.pathPte]}
               >
                 <View style={styles.pathIcon}>
                   <Image source={icon} style={styles.icon} accessible={false} />
@@ -228,14 +244,14 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   content: {
     width: '100%',
-    maxWidth: 1120,
+    maxWidth: 1280,
     alignSelf: 'center',
     padding: 20,
     paddingTop: 28,
     paddingBottom: 40,
     gap: 24,
   },
-  wideContent: { padding: 32, paddingTop: 40, gap: 28 },
+  wideContent: { padding: 40, paddingTop: 36, gap: 28 },
   intro: { gap: 8 },
   eyebrow: {
     color: colors.primary,
@@ -246,8 +262,8 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.text,
-    fontSize: 32,
-    lineHeight: 40,
+    fontSize: 36,
+    lineHeight: 44,
     fontWeight: '800',
     letterSpacing: -0.8,
   },
@@ -255,24 +271,63 @@ const styles = StyleSheet.create({
   hero: {
     padding: 24,
     borderRadius: 24,
-    backgroundColor: colors.primarySoft,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.hero,
+    borderWidth: 0,
     gap: 32,
   },
-  heroWide: { flexDirection: 'row', padding: 36 },
-  heroCopy: { flex: 1, gap: 14 },
-  heroTitle: {
-    color: colors.text,
-    fontSize: 28,
-    lineHeight: 36,
+  heroWide: {
+    flexDirection: 'row',
+    padding: 36,
+    alignItems: 'center',
+    gap: 16,
+  },
+  heroCopy: { flex: 1, gap: 20 },
+  heroBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    alignSelf: 'flex-start',
+  },
+  badgeDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.accent,
+  },
+  heroEyebrow: {
+    color: colors.accent,
+    fontSize: 12,
+    lineHeight: 18,
     fontWeight: '700',
-    maxWidth: 460,
-    letterSpacing: -0.5,
+    letterSpacing: 1.1,
+    flexShrink: 1,
+  },
+  heroDescription: {
+    color: colors.heroMuted,
+    fontSize: 15,
+    lineHeight: 25,
+    maxWidth: 420,
+  },
+  metricGreen: { backgroundColor: colors.accentSoft },
+  metricPeach: { backgroundColor: colors.peach },
+  metricLilac: { backgroundColor: colors.lilac },
+  pathPte: { backgroundColor: colors.lilac },
+  heroTitle: {
+    color: colors.onHero,
+    fontFamily: Platform.select({
+      web: 'Georgia, serif',
+      ios: 'Georgia',
+      default: 'serif',
+    }),
+    fontSize: 42,
+    lineHeight: 48,
+    fontWeight: '400',
+    maxWidth: 480,
+    letterSpacing: -1.4,
   },
   primaryAction: {
-    backgroundColor: colors.primary,
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: 100,
     paddingHorizontal: 20,
     paddingVertical: 14,
     minHeight: 52,
@@ -283,22 +338,23 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   primaryText: {
-    color: colors.surface,
+    color: colors.hero,
     fontSize: 16,
     lineHeight: 24,
     fontWeight: '600',
   },
   heroAside: {
-    width: 240,
+    width: 260,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
-    borderLeftWidth: 1,
-    borderLeftColor: colors.border,
-    paddingLeft: 32,
   },
-  heroIcon: { width: 48, height: 48 },
-  asideTitle: { color: colors.text, fontWeight: '700', textAlign: 'center' },
+  heroIcon: { width: 280, height: 224 },
+  asideTitle: {
+    color: colors.heroMuted,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
   asideDetail: {
     color: colors.secondary,
     fontSize: 14,
@@ -324,17 +380,16 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 150,
     backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 20,
+    borderRadius: 20,
+    borderWidth: 0,
+    padding: 24,
     gap: 6,
   },
   metricLabel: { color: colors.secondary, fontSize: 14, lineHeight: 22 },
   metricValue: {
     color: colors.text,
-    fontSize: 36,
-    lineHeight: 44,
+    fontSize: 44,
+    lineHeight: 52,
     fontWeight: '700',
     letterSpacing: -1,
   },
@@ -384,7 +439,7 @@ const styles = StyleSheet.create({
   tip: {
     padding: 20,
     borderRadius: 16,
-    backgroundColor: colors.successBackground,
+    backgroundColor: colors.accentSoft,
     gap: 6,
   },
   tipTitle: {

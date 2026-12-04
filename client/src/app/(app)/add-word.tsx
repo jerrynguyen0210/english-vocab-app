@@ -234,6 +234,7 @@ export default function AddWordScreen() {
       }}
     >
       <View style={styles.content}>
+        <ThemedText style={LearningStyles.eyebrow}>THE WORD LAB</ThemedText>
         <ThemedText accessibilityRole="header" style={styles.title}>
           Add a word
         </ThemedText>
@@ -556,7 +557,7 @@ export default function AddWordScreen() {
   );
 }
 const fontFamily = Platform.select({
-  web: 'Arial, sans-serif',
+  web: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
   default: undefined,
 });
 const styles = StyleSheet.create({
@@ -566,14 +567,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: 4,
     marginTop: 18,
-    backgroundColor: colors.primarySoft,
-    borderRadius: 12,
+    backgroundColor: colors.border,
+    borderRadius: 100,
     gap: 4,
   },
   tab: {
     flex: 1,
     minHeight: 44,
-    borderRadius: 9,
+    borderRadius: 100,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -593,8 +594,10 @@ const styles = StyleSheet.create({
     ...LearningStyles.body,
   },
   card: {
-    marginTop: 18,
+    marginTop: 24,
     ...LearningStyles.panel,
+    borderTopWidth: 4,
+    borderTopColor: colors.primary,
   },
   label: {
     fontFamily,
@@ -611,7 +614,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
     ...LearningStyles.input,
   },
   focused: { borderColor: colors.primary },

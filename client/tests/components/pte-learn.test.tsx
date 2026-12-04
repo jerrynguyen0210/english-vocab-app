@@ -9,11 +9,18 @@ import {
   loadPteCollocations,
 } from '@/services/common-words';
 
+let mockFocused = true;
+
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
   useLocalSearchParams: jest.fn(),
   useFocusEffect: (callback: React.EffectCallback) =>
-    jest.requireActual('react').useEffect(callback, [callback]),
+    jest
+      .requireActual('react')
+      .useEffect(
+        () => (mockFocused ? callback() : undefined),
+        [callback, mockFocused],
+      ),
   Link: ({ children }: React.PropsWithChildren) => <>{children}</>,
 }));
 jest.mock('@/components/pronunciation-button', () => ({
@@ -58,6 +65,7 @@ const questions = [
 ];
 
 beforeEach(() => {
+  mockFocused = true;
   jest.useFakeTimers();
   jest.clearAllMocks();
   jest.mocked(useLocalSearchParams).mockReturnValue({ count: '2' });
@@ -117,7 +125,10 @@ test('answers show feedback, lock the score, and finish the requested session', 
   ).toBeDisabled();
   expect(answerPteCollocation).toHaveBeenCalledWith('q1', 1);
   expect(screen.getByText('Server explanation.')).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+  await act(async () => jest.advanceTimersByTime(799));
+  expect(screen.getByText('Collocation 1 of 2')).toBeTruthy();
+  await act(async () => jest.advanceTimersByTime(1));
   expect(screen.getByText('Collocation 2 of 2')).toBeTruthy();
   await fireEvent.press(
     screen.getByRole('button', { name: 'A. a school building' }),
@@ -125,10 +136,12 @@ test('answers show feedback, lock the score, and finish the requested session', 
   expect(
     screen.getByText('Correct answer: a working life in education.'),
   ).toBeTruthy();
+  await act(async () => jest.advanceTimersByTime(5000));
+  expect(screen.getByText('Collocation 2 of 2')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Finish' }));
-  expect(screen.getByText('1 of 2 correct · 00:22')).toBeTruthy();
+  expect(screen.getByText('1 of 2 correct · 00:27')).toBeTruthy();
   await act(async () => jest.advanceTimersByTime(3000));
-  expect(screen.getByText('1 of 2 correct · 00:22')).toBeTruthy();
+  expect(screen.getByText('1 of 2 correct · 00:27')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Learn again' }));
   expect(loadPteCollocations).toHaveBeenCalledTimes(2);
   expect(screen.getByText('Collocation 1 of 2')).toBeTruthy();
@@ -154,7 +167,7 @@ test('uses the returned bank count and passes Auto Speaking to pronunciation', a
   await fireEvent.press(
     screen.getByRole('button', { name: 'B. an idea without physical form' }),
   );
-  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  await act(async () => jest.advanceTimersByTime(800));
   expect(jest.mocked(PronunciationButton).mock.lastCall?.[0]).toEqual({
     word: 'academic career',
     active: true,
@@ -184,6 +197,8 @@ test('answer failure retries the same selected answer before allowing next', asy
     screen.getByRole('button', { name: 'B. an idea without physical form' }),
   );
   expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+  await act(async () => jest.advanceTimersByTime(3000));
+  expect(screen.getByText('Collocation 1 of 2')).toBeTruthy();
   expect(
     screen.getByRole('button', { name: 'A. a physical object' }),
   ).toBeDisabled();
@@ -202,4 +217,75 @@ test('pending generation shows loading and aborts on unmount', async () => {
   const signal = jest.mocked(loadPteCollocations).mock.calls[0][1]!;
   await view.unmount();
   expect(signal.aborted).toBe(true);
+});
+
+test('the final correct answer completes automatically and cancels pending timers on exit', async () => {
+  jest.mocked(loadPteCollocations).mockResolvedValueOnce([questions[0]]);
+  const view = await render(<PteLearnScreen />);
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'B. an idea without physical form' }),
+  );
+  expect(screen.getByText('Completing your session…')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull();
+  await act(async () => jest.advanceTimersByTime(800));
+  expect(screen.getByText('Session complete')).toBeTruthy();
+  expect(screen.getByText('1 of 1 correct · 00:00')).toBeTruthy();
+  await view.unmount();
+  const schedule = jest.spyOn(globalThis, 'setTimeout');
+  const cancel = jest.spyOn(globalThis, 'clearTimeout');
+  const again = await render(<PteLearnScreen />);
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'B. an idea without physical form' }),
+  );
+  const advanceTimerIndex = schedule.mock.calls.findIndex(
+    ([, delay]) => delay === 800,
+  );
+  expect(advanceTimerIndex).toBeGreaterThanOrEqual(0);
+  const timer = schedule.mock.results[advanceTimerIndex].value;
+  await again.unmount();
+  expect(cancel).toHaveBeenCalledWith(timer);
+  schedule.mockRestore();
+  cancel.mockRestore();
+});
+
+test('automatic progression pauses when the route loses focus and resumes on return', async () => {
+  const view = await render(<PteLearnScreen />);
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'B. an idea without physical form' }),
+  );
+  await act(async () => jest.advanceTimersByTime(400));
+  mockFocused = false;
+  await view.rerender(<PteLearnScreen />);
+  await act(async () => jest.advanceTimersByTime(5000));
+  expect(screen.getByText('Collocation 1 of 2')).toBeTruthy();
+  mockFocused = true;
+  await view.rerender(<PteLearnScreen />);
+  await act(async () => jest.advanceTimersByTime(800));
+  expect(screen.getByText('Collocation 2 of 2')).toBeTruthy();
+  expect(answerPteCollocation).toHaveBeenCalledTimes(1);
+});
+
+test('does not advance until the server confirms a correct answer', async () => {
+  let confirm!: (answer: {
+    result: 'correct';
+    correctIndex: number;
+    explanation: string;
+  }) => void;
+  jest.mocked(answerPteCollocation).mockReturnValueOnce(
+    new Promise((resolve) => {
+      confirm = resolve;
+    }),
+  );
+  await render(<PteLearnScreen />);
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'B. an idea without physical form' }),
+  );
+  await act(async () => jest.advanceTimersByTime(5000));
+  expect(screen.getByText('Checking your answer…')).toBeTruthy();
+  expect(screen.getByText('Collocation 1 of 2')).toBeTruthy();
+  await act(async () =>
+    confirm({ result: 'correct', correctIndex: 1, explanation: 'Confirmed.' }),
+  );
+  await act(async () => jest.advanceTimersByTime(800));
+  expect(screen.getByText('Collocation 2 of 2')).toBeTruthy();
 });

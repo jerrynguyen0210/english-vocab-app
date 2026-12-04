@@ -71,6 +71,9 @@ export default function AccountScreen() {
   return (
     <AppScreen selected="Account">
       <View style={styles.content}>
+        <ThemedText style={LearningStyles.eyebrow}>
+          MADE FOR YOUR LEARNING
+        </ThemedText>
         <ThemedText style={styles.title} accessibilityRole="header">
           Your account
         </ThemedText>
@@ -262,7 +265,7 @@ export default function AccountScreen() {
   );
 }
 const fontFamily = Platform.select({
-  web: 'Arial, sans-serif',
+  web: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
   default: undefined,
 });
 const styles = StyleSheet.create({
@@ -289,6 +292,7 @@ const styles = StyleSheet.create({
     minHeight: 209,
     marginTop: 24,
     ...LearningStyles.panel,
+    backgroundColor: colors.accentSoft,
   },
   profileRow: { flexDirection: 'row', gap: 17, alignItems: 'center' },
   avatar: {

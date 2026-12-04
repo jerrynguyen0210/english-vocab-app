@@ -5,12 +5,15 @@ recall with server-graded answers. The backend owns account preferences, learned
 content, question generation and spaced-repetition schedules.
 
 Home provides a review shortcut, vocabulary and due-word counts, and links to
-Add Word and PTE learning. The responsive web layout uses header navigation on
-desktop and persistent bottom navigation on smaller screens. Home displays a
-two-column chart: **Learned today** and **Total**. Today's count
+Add Word and PTE learning. The WordRecall Studio interface uses a persistent
+sidebar on desktop, a warm forest-and-lime visual identity, and bottom navigation
+on smaller screens. Home displays a two-column chart: **Learned today** and **Total**. Today's count
 uses the account's timezone and includes Common learning, PTE word learning,
 PTE collocations and first successful saved-word reviews. Repeated answers do not
 increase it. Total includes saved words and learned vocabulary across these modes.
+Collocation Learn and Practice advance automatically after a correct answer,
+with a brief confirmation. Incorrect answers stay on screen until Next or Finish
+is selected. Automatic progression pauses when leaving the page.
 The bottom navigation provides Home, Add, Review, PTE and Account; PTE stays
 selected throughout collocation learning and practice.
 

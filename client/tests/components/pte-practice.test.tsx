@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import PteScreen from '@/app/(app)/pte';
 import PtePracticeScreen from '@/app/(app)/pte-practice';
@@ -40,6 +40,7 @@ const question = {
   ] as const,
 };
 beforeEach(() => {
+  jest.useFakeTimers();
   jest.clearAllMocks();
   jest.mocked(useLocalSearchParams).mockReturnValue({ count: '2' });
   jest.mocked(loadLearnedPteCollocations).mockResolvedValue([question]);
@@ -49,6 +50,7 @@ beforeEach(() => {
     explanation: 'A learned explanation.',
   });
 });
+afterEach(() => jest.useRealTimers());
 test('Practice opens learned collocations independently of Learn settings', async () => {
   await render(<PteScreen />);
   expect(
@@ -95,7 +97,8 @@ test('Practice shares the Learn layout, loads learned data, grades answers and s
   expect(answerPteCollocation).toHaveBeenCalledWith('learned-question', 0);
   expect(screen.getByText('Correct!')).toBeTruthy();
   expect(screen.getByText('A learned explanation.')).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: 'Finish' }));
+  expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull();
+  await act(async () => jest.advanceTimersByTime(800));
   expect(screen.getByText('Session complete')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Practice again' }));
   expect(loadLearnedPteCollocations).toHaveBeenCalledTimes(2);

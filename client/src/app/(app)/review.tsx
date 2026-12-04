@@ -381,6 +381,9 @@ export default function ReviewScreen() {
   return (
     <AppScreen selected="Review" scrollRef={scroll}>
       <View style={styles.content}>
+        <ThemedText style={LearningStyles.eyebrow}>
+          A LITTLE RECALL, A LOT OF PROGRESS
+        </ThemedText>
         <ThemedText style={styles.title} accessibilityRole="header">
           {finished
             ? total
@@ -703,16 +706,16 @@ const styles = StyleSheet.create({
   },
   sentence: {
     color: colors.text,
-    fontSize: 18,
-    lineHeight: 29,
+    fontSize: 24,
+    lineHeight: 38,
     fontWeight: '600',
   },
   modeRow: {
     flexDirection: 'row',
     gap: 6,
     padding: 4,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
+    backgroundColor: colors.primarySoft,
+    borderRadius: 100,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -721,7 +724,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 9,
+    borderRadius: 100,
   },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   choice: {

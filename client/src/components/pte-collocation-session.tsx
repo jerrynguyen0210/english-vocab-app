@@ -1,6 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ScrollView } from 'react-native';
 import { AppScreen } from '@/components/app-screen';
 import { NavigationLink } from '@/components/navigation-link';
 import { PronunciationButton } from '@/components/pronunciation-button';
@@ -65,6 +71,7 @@ function PteLearnSession({
   const [feedback, setFeedback] = useState<CommonAnswer | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const session = useRef(0);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const total = questions.length;
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -106,6 +113,25 @@ function PteLearnSession({
       session.current += 1;
     };
   }, [requested, practice, recallMethod]);
+
+  const advance = useCallback(() => {
+    answered.current = false;
+    setSelected(null);
+    setFeedback(null);
+    setAnswerError(null);
+    setIndex((current) => (current === index ? current + 1 : current));
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [index]);
+
+  // Match the word-learning flow: show success briefly, then continue only
+  // while this route is focused. Failed and incorrect answers stay for review.
+  useFocusEffect(
+    useCallback(() => {
+      if (feedback?.result !== 'correct') return;
+      const timer = setTimeout(advance, 800);
+      return () => clearTimeout(timer);
+    }, [feedback, advance]),
+  );
 
   async function submitAnswer(choiceIndex: number) {
     if (answered.current || !item || feedback) return;
@@ -150,7 +176,7 @@ function PteLearnSession({
 
   if (loading || loadError) {
     return (
-      <AppScreen selected="PTE">
+      <AppScreen selected="PTE" scrollRef={scroll}>
         <View style={styles.content}>
           <ThemedText accessibilityLiveRegion="polite" style={styles.detail}>
             {loading ? 'Preparing your collocation questions…' : loadError}
@@ -173,7 +199,7 @@ function PteLearnSession({
   }
 
   return (
-    <AppScreen selected="PTE">
+    <AppScreen selected="PTE" scrollRef={scroll}>
       <View style={styles.content}>
         <ThemedText accessibilityRole="header" style={styles.pageTitle}>
           {practice ? 'Practise collocations' : 'Learn collocations'}
@@ -184,7 +210,7 @@ function PteLearnSession({
         <View style={styles.header}>
           <ThemedText style={styles.brand}>PTE ENGLISH</ThemedText>
           <View style={styles.sessionInfo}>
-            <ThemedText style={styles.detail}>
+            <ThemedText accessibilityLiveRegion="polite" style={styles.detail}>
               {complete ? 'Complete' : `Collocation ${index + 1} of ${total}`}
             </ThemedText>
             <ThemedText
@@ -345,20 +371,23 @@ function PteLearnSession({
                 <ThemedText style={styles.detail}>
                   {feedback.explanation}
                 </ThemedText>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => {
-                    answered.current = false;
-                    setSelected(null);
-                    setFeedback(null);
-                    setIndex((value) => value + 1);
-                  }}
-                  style={styles.next}
-                >
-                  <ThemedText style={styles.white}>
-                    {index + 1 === total ? 'Finish' : 'Next'}
+                {feedback.result === 'correct' ? (
+                  <ThemedText style={styles.autoAdvance}>
+                    {index + 1 === total
+                      ? 'Completing your session…'
+                      : 'Moving to the next collocation…'}
                   </ThemedText>
-                </Pressable>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={advance}
+                    style={styles.next}
+                  >
+                    <ThemedText style={styles.white}>
+                      {index + 1 === total ? 'Finish' : 'Next'}
+                    </ThemedText>
+                  </Pressable>
+                )}
               </>
             ) : null}
           </>
@@ -373,6 +402,12 @@ function PteLearnSession({
 
 const styles = StyleSheet.create({
   pageTitle: { ...LearningStyles.title },
+  autoAdvance: {
+    ...LearningStyles.label,
+    color: colors.success,
+    textAlign: 'center',
+    paddingVertical: 12,
+  },
   content: {
     padding: 22,
     gap: 16,

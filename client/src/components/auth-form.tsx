@@ -1,6 +1,7 @@
 import { KeyboardScrollView } from '@/components/keyboard-scroll-view';
 import { connectionMessage } from '@/services/connectivity';
 import { Link } from 'expo-router';
+import { Image } from 'expo-image';
 import { useEffect, useId, useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
@@ -162,39 +163,32 @@ export function AuthForm({
                   ENGLISH, ONE WORD AT A TIME
                 </ThemedText>
                 <ThemedText style={styles.welcomeTitle}>
-                  Words you learn. Confidence you keep.
+                  {'Your words.\nYour world.\nYour next chapter.'}
                 </ThemedText>
                 <ThemedText style={styles.welcomeBody}>
                   Build a vocabulary you can use in everyday life, study, and
                   your PTE preparation.
                 </ThemedText>
-                {[
-                  [
-                    '01',
-                    'Find your words',
-                    'Save useful words with clear meanings.',
-                  ],
-                  [
-                    '02',
-                    'Learn in context',
-                    'See how words work in sentences.',
-                  ],
-                  [
-                    '03',
-                    'Remember with practice',
-                    'Come back for short review sessions.',
-                  ],
-                ].map(([number, title, detail]) => (
-                  <View key={number} style={styles.welcomeStep}>
-                    <ThemedText style={styles.stepNumber}>{number}</ThemedText>
-                    <View style={styles.stepCopy}>
-                      <ThemedText style={styles.stepTitle}>{title}</ThemedText>
-                      <ThemedText style={styles.welcomeBody}>
-                        {detail}
-                      </ThemedText>
-                    </View>
-                  </View>
-                ))}
+                <Image
+                  source={require('@/assets/images/wordwell/learning-studio.svg')}
+                  contentFit="contain"
+                  style={styles.welcomeArt}
+                  accessible={false}
+                />
+                <View style={styles.welcomeSteps}>
+                  {['Find your words', 'Learn in context', 'Remember more'].map(
+                    (title, index) => (
+                      <View key={title} style={styles.welcomeStep}>
+                        <ThemedText style={styles.stepNumber}>
+                          {String(index + 1).padStart(2, '0')}
+                        </ThemedText>
+                        <ThemedText style={styles.stepTitle}>
+                          {title}
+                        </ThemedText>
+                      </View>
+                    ),
+                  )}
+                </View>
               </View>
             )}
             <View style={[styles.formPanel, wide && styles.wideFormPanel]}>
@@ -476,14 +470,14 @@ export function AuthForm({
 }
 
 const fontFamily = Platform.select({
-  web: 'Arial, sans-serif',
+  web: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
   default: undefined,
 });
 const styles = StyleSheet.create({
   wideContent: {
     maxWidth: 1120,
     flexDirection: 'row',
-    gap: 32,
+    gap: 0,
     paddingTop: 48,
     paddingBottom: 48,
   },
@@ -494,27 +488,45 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: 24,
   },
-  wideFormPanel: { flex: 1, padding: 32 },
+  wideFormPanel: {
+    flex: 1,
+    padding: 40,
+    borderTopLeftRadius: 0,
+    borderBottomLeftRadius: 0,
+  },
   welcomePanel: {
     flex: 1,
     justifyContent: 'center',
     gap: 24,
-    padding: 32,
+    padding: 40,
     borderRadius: 24,
-    backgroundColor: colors.primarySoft,
+    borderTopRightRadius: 0,
+    borderBottomRightRadius: 0,
+    backgroundColor: colors.hero,
   },
-  welcomeEyebrow: { ...LearningStyles.eyebrow },
-  welcomeTitle: { ...LearningStyles.title, fontSize: 40, lineHeight: 48 },
-  welcomeBody: { ...LearningStyles.body },
-  welcomeStep: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
+  welcomeEyebrow: { ...LearningStyles.eyebrow, color: colors.accent },
+  welcomeTitle: {
+    ...LearningStyles.title,
+    color: colors.onHero,
+    fontFamily: 'Georgia, serif',
+    fontWeight: '400',
+    fontSize: 52,
+    lineHeight: 58,
+    letterSpacing: -2,
+  },
+  welcomeBody: { ...LearningStyles.body, color: colors.heroMuted },
+  welcomeArt: { width: '100%', height: 200 },
+  welcomeSteps: { gap: 12 },
+  welcomeStep: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   stepNumber: {
     ...LearningStyles.label,
     color: colors.primary,
-    backgroundColor: colors.surface,
-    padding: 10,
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
-  stepTitle: { ...LearningStyles.heading, fontSize: 18 },
+  stepTitle: { ...LearningStyles.label, color: colors.onHero },
   stepCopy: { flex: 1, gap: 4 },
   flex: { flex: 1 },
   page: { flex: 1, backgroundColor: colors.background },
@@ -581,10 +593,10 @@ const styles = StyleSheet.create({
   input: {
     fontFamily,
     color: colors.text,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 14,
     minHeight: 50,
     paddingHorizontal: 14,
     paddingVertical: 14,
@@ -643,8 +655,8 @@ const styles = StyleSheet.create({
   signUpActions: { marginTop: 20 },
   primary: {
     backgroundColor: colors.primary,
-    borderRadius: 13,
-    minHeight: 53,
+    borderRadius: 100,
+    minHeight: 54,
     padding: 16,
     flexDirection: 'row',
     gap: 10,
