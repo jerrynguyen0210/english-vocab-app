@@ -1,5 +1,7 @@
 import { authenticatedFetch } from '@/services/auth';
 
+export type CollocationRecallMethod = 'yesterday' | 'sm2';
+
 export type PracticeBank = 'common' | 'pte' | 'pte-collocations';
 
 function bankPath(bank: PracticeBank): string {
@@ -77,6 +79,7 @@ export async function loadCommonWords(
   bank: PracticeBank = 'common',
   count = 10,
   source: 'bank' | 'learned' = 'bank',
+  method: CollocationRecallMethod = 'yesterday',
 ): Promise<readonly CommonWordQuestion[]> {
   if (signal?.aborted) throw new Error('Request cancelled');
   const controller = new AbortController();
@@ -101,7 +104,10 @@ export async function loadCommonWords(
                   ...(bank === 'pte-collocations'
                     ? {
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ count }),
+                        body: JSON.stringify({
+                          count,
+                          ...(source === 'learned' ? { method } : {}),
+                        }),
                       }
                     : {}),
                 },
@@ -240,11 +246,12 @@ export function answerPteCollocation(
 export function loadLearnedPteCollocations(
   count: number,
   signal?: AbortSignal,
+  method: CollocationRecallMethod = 'yesterday',
 ): Promise<readonly CommonWordQuestion[]> {
   if (!Number.isInteger(count) || count < 1 || count > 50) {
     return Promise.reject(
       new CommonWordsError('Choose between 1 and 50 collocations.'),
     );
   }
-  return loadCommonWords(signal, 'pte-collocations', count, 'learned');
+  return loadCommonWords(signal, 'pte-collocations', count, 'learned', method);
 }

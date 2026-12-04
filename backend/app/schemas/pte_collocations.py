@@ -1,5 +1,6 @@
 """Collocation generation contracts; answer keys stay on the server."""
 
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -11,6 +12,10 @@ from app.schemas.common_words import GeneratedCommonQuestion
 class CollocationBatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     count: int = Field(ge=1, le=50, strict=True)
+
+
+class CollocationPracticeRequest(CollocationBatchRequest):
+    method: Literal["yesterday", "sm2"] = "yesterday"
 
 
 class BankCollocation(BaseModel):

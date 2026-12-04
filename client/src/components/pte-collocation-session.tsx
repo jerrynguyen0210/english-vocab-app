@@ -10,6 +10,7 @@ import {
   answerPteCollocation,
   loadPteCollocations,
   loadLearnedPteCollocations,
+  type CollocationRecallMethod,
   type CommonAnswer,
   type CommonWordQuestion,
 } from '@/services/common-words';
@@ -19,7 +20,12 @@ export default function PteCollocationSessionScreen({
 }: {
   practice?: boolean;
 }) {
-  const { count } = useLocalSearchParams<{ count?: string }>();
+  const { count, method } = useLocalSearchParams<{
+    count?: string;
+    method?: string;
+  }>();
+  const recallMethod: CollocationRecallMethod =
+    method === 'sm2' ? 'sm2' : 'yesterday';
   const requested =
     count === undefined
       ? 10
@@ -29,9 +35,10 @@ export default function PteCollocationSessionScreen({
   const [revision, setRevision] = useState(0);
   return (
     <PteLearnSession
-      key={`${practice ? 'practice' : 'learn'}-${requested}-${revision}`}
+      key={`${practice ? 'practice' : 'learn'}-${recallMethod}-${requested}-${revision}`}
       requested={requested}
       practice={practice}
+      recallMethod={recallMethod}
       onRestart={() => setRevision((value) => value + 1)}
     />
   );
@@ -40,10 +47,12 @@ export default function PteCollocationSessionScreen({
 function PteLearnSession({
   requested,
   practice,
+  recallMethod,
   onRestart,
 }: {
   requested: number;
   practice: boolean;
+  recallMethod: CollocationRecallMethod;
   onRestart: () => void;
 }) {
   const [questions, setQuestions] = useState<readonly CommonWordQuestion[]>([]);
@@ -66,15 +75,19 @@ function PteLearnSession({
   useEffect(() => {
     const controller = new AbortController();
     session.current += 1;
-    const load = practice ? loadLearnedPteCollocations : loadPteCollocations;
-    load(requested, controller.signal)
+    const request = practice
+      ? loadLearnedPteCollocations(requested, controller.signal, recallMethod)
+      : loadPteCollocations(requested, controller.signal);
+    request
       .then((items) => {
         if (controller.signal.aborted) return;
         setQuestions(items);
         if (!items.length)
           setLoadError(
             practice
-              ? 'No learned collocations yet. Learn some collocations first.'
+              ? recallMethod === 'sm2'
+                ? 'No collocations are due for SM-2 recall.'
+                : 'No collocations learned in the past 24 hours.'
               : 'No collocations are available for this session.',
           );
       })
@@ -89,7 +102,7 @@ function PteLearnSession({
       controller.abort();
       session.current += 1;
     };
-  }, [requested, practice]);
+  }, [requested, practice, recallMethod]);
 
   async function submitAnswer(choiceIndex: number) {
     if (answered.current || !item || feedback) return;

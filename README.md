@@ -610,16 +610,28 @@ an unfinished session; changing the count starts a replacement session.
 Incorrect answers do not add, update or remove learned collocations.
 
 The PTE **Practice** button uses the same question layout as Learn and reviews
-only the signed-in account's learned collocations. It starts a session with
-`POST /api/v1/pte-collocations/practice/batches` (for example `{"count": 10}`),
-then uses the same polling and answer endpoints. The worker randomly selects from
-the account's learned collection and generates fresh meaning choices using its
-saved definitions and examples. It does not read the shared vocabulary bank.
-If no collocations have been learned, Practice prompts the user to learn some
-first. Practice answers preserve the original learned content and timestamp.
+only the signed-in account's learned collocations. Choose exactly one practice
+method: **Yesterday** selects first-learned dates within the previous rolling 24
+hours; **SM-2 recall** selects collocations due now, starting with the oldest due.
+It starts a session with `POST /api/v1/pte-collocations/practice/batches`
+(for example `{"count": 10, "method": "sm2"}`; the default method is `yesterday`),
+then uses the same polling and answer endpoints. The worker generates fresh
+meaning choices using saved definitions and examples, without reading the shared
+vocabulary bank. When the selected method has no eligible collocations, Practice
+shows an empty state for that method.
+
+Newly learned collocations start with a recall due date one day later. Practice
+answers from either method update the binary SM-2 schedule: a successful first
+recall schedules six days, later successes multiply the previous interval by the
+ease factor (rounded up); a miss resets the sequence and schedules relearning in
+10 minutes. The ease factor starts at 2.5 and cannot fall below 1.3. Retrying an
+answer does not advance the schedule again. The original learned content and
+first-learned timestamp remain unchanged. Existing learned entries are initialized
+with a due date one day after their original learned date by migration `0030`.
 Switching between Learn and Practice replaces the account's current collocation
-session; repeated starts in the same mode and count resume unfinished questions.
-Apply migration `0029` and restart the API and PTE worker before using Practice.
+session; repeated starts with the same mode, method and count resume eligible
+unfinished questions. Changing the method starts a new session. Apply migration
+`0030` and restart the API and PTE worker before using Practice.
 
 Before using collocation learning, apply the new application migration and seed
 the separate bank, then start or restart the PTE worker with the updated code:

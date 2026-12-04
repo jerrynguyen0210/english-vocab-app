@@ -9,6 +9,9 @@ import { WordwellColors as colors } from '@/constants/wordwell-theme';
 export default function PteScreen() {
   const [collocation, setCollocation] = useState(true);
   const [count, setCount] = useState('10');
+  const [recallMethod, setRecallMethod] = useState<'yesterday' | 'sm2'>(
+    'yesterday',
+  );
   const validCount =
     /^[1-9]\d*$/.test(count) &&
     Number.isSafeInteger(Number(count)) &&
@@ -87,13 +90,51 @@ export default function PteScreen() {
           </Pressable>
         </View>
         <View style={styles.panel}>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Practice method"
+          >
+            {(['yesterday', 'sm2'] as const).map((method) => (
+              <Pressable
+                key={method}
+                accessibilityRole="radio"
+                accessibilityLabel={
+                  method === 'yesterday' ? 'Yesterday' : 'SM-2 recall'
+                }
+                accessibilityState={{ checked: recallMethod === method }}
+                onPress={() => setRecallMethod(method)}
+                style={styles.checkboxRow}
+              >
+                <View
+                  style={[
+                    styles.checkbox,
+                    recallMethod === method && styles.checked,
+                  ]}
+                >
+                  {recallMethod === method && (
+                    <ThemedText style={styles.checkmark}>●</ThemedText>
+                  )}
+                </View>
+                <ThemedText style={styles.label}>
+                  {method === 'yesterday' ? 'Yesterday' : 'SM-2 recall'}
+                </ThemedText>
+              </Pressable>
+            ))}
+          </View>
           <ThemedText style={styles.detail}>
-            Review your learned collocations.
+            {recallMethod === 'yesterday'
+              ? 'Collocations learned in the past 24 hours.'
+              : 'Collocations due for spaced recall.'}
           </ThemedText>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Practice"
-            onPress={() => router.push('/pte-practice')}
+            onPress={() =>
+              router.push({
+                pathname: '/pte-practice',
+                params: { method: recallMethod },
+              })
+            }
             style={({ pressed }) => [
               styles.button,
               styles.secondaryButton,

@@ -51,20 +51,35 @@ beforeEach(() => {
 });
 test('Practice opens learned collocations independently of Learn settings', async () => {
   await render(<PteScreen />);
-  expect(screen.getByText('Review your learned collocations.')).toBeTruthy();
+  expect(
+    screen.getByText('Collocations learned in the past 24 hours.'),
+  ).toBeTruthy();
   await fireEvent.changeText(
     screen.getByLabelText('Number of collocations'),
     '0',
   );
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Collocation' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Practice' }));
-  expect(router.push).toHaveBeenCalledWith('/pte-practice');
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/pte-practice',
+    params: { method: 'yesterday' },
+  });
+  expect(screen.getByRole('radio', { name: 'Yesterday' })).toBeChecked();
+  await fireEvent.press(screen.getByRole('radio', { name: 'SM-2 recall' }));
+  expect(screen.getByRole('radio', { name: 'Yesterday' })).not.toBeChecked();
+  expect(screen.getByRole('radio', { name: 'SM-2 recall' })).toBeChecked();
+  await fireEvent.press(screen.getByRole('button', { name: 'Practice' }));
+  expect(router.push).toHaveBeenLastCalledWith({
+    pathname: '/pte-practice',
+    params: { method: 'sm2' },
+  });
 });
 test('Practice shares the Learn layout, loads learned data, grades answers and starts again', async () => {
   await render(<PtePracticeScreen />);
   expect(loadLearnedPteCollocations).toHaveBeenCalledWith(
     2,
     expect.any(AbortSignal),
+    'yesterday',
   );
   expect(loadPteCollocations).not.toHaveBeenCalled();
   expect(screen.getByText('abstract concept')).toBeTruthy();
@@ -89,9 +104,7 @@ test('empty learned collection prompts learning without starter questions', asyn
   jest.mocked(loadLearnedPteCollocations).mockResolvedValue([]);
   await render(<PtePracticeScreen />);
   expect(
-    screen.getByText(
-      'No learned collocations yet. Learn some collocations first.',
-    ),
+    screen.getByText('No collocations learned in the past 24 hours.'),
   ).toBeTruthy();
   expect(screen.queryByText('abstract concept')).toBeNull();
   expect(loadPteCollocations).not.toHaveBeenCalled();
@@ -104,4 +117,20 @@ test('Practice failures can be retried without switching to Learn', async () => 
   await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
   expect(screen.getByText('abstract concept')).toBeTruthy();
   expect(loadPteCollocations).not.toHaveBeenCalled();
+});
+
+test('SM-2 route uses the selected recall method and displays a due-specific empty state', async () => {
+  jest
+    .mocked(useLocalSearchParams)
+    .mockReturnValue({ count: '2', method: 'sm2' });
+  jest.mocked(loadLearnedPteCollocations).mockResolvedValue([]);
+  await render(<PtePracticeScreen />);
+  expect(loadLearnedPteCollocations).toHaveBeenCalledWith(
+    2,
+    expect.any(AbortSignal),
+    'sm2',
+  );
+  expect(
+    screen.getByText('No collocations are due for SM-2 recall.'),
+  ).toBeTruthy();
 });

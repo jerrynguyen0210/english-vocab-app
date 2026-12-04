@@ -32,7 +32,7 @@ test('learned practice starts its own source and polls and grades the saved sess
       questions: calls.length === 1 ? [] : [question],
     });
   });
-  const pending = api.loadLearnedPteCollocations(10);
+  const pending = api.loadLearnedPteCollocations(10, undefined, 'sm2');
   await api.poll();
   assert.deepEqual(await pending, [question]);
   await api.answerPteCollocation('q1', 0);
@@ -44,7 +44,7 @@ test('learned practice starts its own source and polls and grades the saved sess
       '/pte-collocations/questions/q1/answer',
     ],
   );
-  assert.deepEqual(JSON.parse(calls[0][1].body), { count: 10 });
+  assert.deepEqual(JSON.parse(calls[0][1].body), { count: 10, method: 'sm2' });
 });
 
 test('collocations send the selected count, poll their batch and grade on the server', async () => {

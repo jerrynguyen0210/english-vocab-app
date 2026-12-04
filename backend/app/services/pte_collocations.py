@@ -40,6 +40,7 @@ from app.services.errors import (
     ReviewConflict,
     ServiceError,
 )
+from app.services.pte_collocation_recall import eligible_collocations, schedule_recall
 from app.services.teachers import generation_model
 
 logger = logging.getLogger(__name__)
@@ -67,6 +68,16 @@ def batch_status(db: Session, batch: PteCollocationBatch) -> CommonBatchStatus:
                 PteCollocationQuestion.answered_at.is_(None),
             )
         )
+        eligible_ids = None
+        if batch.source == "learned":
+            eligible_ids = {
+                row.collocation_id
+                for row in db.scalars(
+                    eligible_collocations(
+                        batch.user_id, batch.recall_method, datetime.now(UTC)
+                    )
+                )
+            }
         by_id = {
             str(record.id): CommonQuestion(
                 id=record.id,
@@ -79,6 +90,7 @@ def batch_status(db: Session, batch: PteCollocationBatch) -> CommonBatchStatus:
                 choices=record.choices,
             )
             for record in records
+            if eligible_ids is None or record.collocation_id in eligible_ids
         }
         questions = [by_id[value] for value in batch.question_ids if value in by_id]
     status = batch.status
@@ -94,14 +106,24 @@ def batch_status(db: Session, batch: PteCollocationBatch) -> CommonBatchStatus:
 
 
 def start_batch(
-    db: Session, user: User, count: int, *, source: Literal["bank", "learned"] = "bank"
+    db: Session,
+    user: User,
+    count: int,
+    *,
+    source: Literal["bank", "learned"] = "bank",
+    method: Literal["yesterday", "sm2"] = "yesterday",
 ) -> CommonBatchStatus:
     if source == "bank":
         get_pte_engine()
     lock_account(db, user)
     expire_jobs(db, user.id)
     batch = db.get(PteCollocationBatch, user.id, populate_existing=True)
-    if batch is not None and batch.count == count and batch.source == source:
+    if (
+        batch is not None
+        and batch.count == count
+        and batch.source == source
+        and batch.recall_method == method
+    ):
         result = batch_status(db, batch)
         if result.status in {"pending", "generating", "ready"}:
             db.commit()
@@ -112,6 +134,7 @@ def start_batch(
     batch.id = uuid.uuid4()
     batch.count = count
     batch.source = source
+    batch.recall_method = method
     batch.status = "pending"
     batch.question_ids = []
     batch.available_at = datetime.now(UTC)
@@ -159,11 +182,12 @@ def generate_batch(db: Session, user_id: uuid.UUID, batch_id: uuid.UUID) -> None
                 example_sentence=row.example,
             )
             for row in db.scalars(
-                select(UserPteCollocationLearned)
-                .where(
-                    UserPteCollocationLearned.user_id == user_id,
+                eligible_collocations(user_id, batch.recall_method, datetime.now(UTC))
+                .order_by(
+                    UserPteCollocationLearned.due_at
+                    if batch.recall_method == "sm2"
+                    else func.random()
                 )
-                .order_by(func.random())
                 .limit(count)
             )
         ]
@@ -193,6 +217,14 @@ def generate_batch(db: Session, user_id: uuid.UUID, batch_id: uuid.UUID) -> None
             "This collocation session changed. Please retry."
         )
     by_id = {question.collocation_id: question for question in prepared}
+    if batch.source == "learned":
+        eligible_ids = {
+            row.collocation_id
+            for row in db.scalars(
+                eligible_collocations(user_id, batch.recall_method, datetime.now(UTC))
+            )
+        }
+        selected = {key: word for key, word in selected.items() if key in eligible_ids}
     ids = []
     for collocation_id, word in selected.items():
         generated_question = by_id[collocation_id]
@@ -200,6 +232,7 @@ def generate_batch(db: Session, user_id: uuid.UUID, batch_id: uuid.UUID) -> None
             user_id=user_id,
             collocation_id=collocation_id,
             word=word,
+            practice_method=batch.recall_method if batch.source == "learned" else None,
             **generated_question.model_dump(exclude={"collocation_id"}),
         )
         db.add(record)
@@ -371,7 +404,19 @@ def answer_question(
                         example=question.example,
                         explanation=question.explanation,
                         learned_at=question.answered_at,
+                        due_at=question.answered_at + timedelta(days=1),
+                        last_reviewed_at=question.answered_at,
                     )
+                )
+        if question.practice_method is not None:
+            learned = db.get(
+                UserPteCollocationLearned, (user.id, question.collocation_id)
+            )
+            if learned is not None:
+                schedule_recall(
+                    learned,
+                    selected_index == question.correct_index,
+                    question.answered_at,
                 )
     result = CommonAnswerResult(
         result="correct" if selected_index == question.correct_index else "incorrect",

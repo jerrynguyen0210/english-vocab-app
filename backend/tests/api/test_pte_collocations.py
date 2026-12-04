@@ -52,8 +52,10 @@ def practice_generator(monkeypatch):
     return calls
 
 
-def practice(api, count=3, headers=None):
-    response = api[0].post(PRACTICE, headers=headers or api[2], json={"count": count})
+def practice(api, count=3, headers=None, method="yesterday"):
+    response = api[0].post(
+        PRACTICE, headers=headers or api[2], json={"count": count, "method": method}
+    )
     assert response.status_code == 202, response.text
     return response.json()
 
@@ -458,3 +460,119 @@ def test_invalid_practice_generation_fails_without_partial_questions(
     assert process_one(api[1].get_bind())
     assert poll(api, queued["id"])["status"] == "failed"
     assert api[1].scalar(select(func.count()).select_from(PteCollocationQuestion)) == 1
+
+
+@pytest.fixture
+def recall_clock(monkeypatch):
+    from app.services import pte_collocations
+
+    clock = [datetime(2026, 12, 4, 10, tzinfo=UTC)]
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return clock[0] if tz else clock[0].replace(tzinfo=None)
+
+    monkeypatch.setattr(pte_collocations, "datetime", Clock)
+    return clock
+
+
+def test_yesterday_is_rolling_24_hours_and_scoped_to_current_user(
+    api, practice_generator, recall_clock
+):
+    from app.models import User
+
+    db = api[1]
+    owner = db.scalar(select(User.id).where(User.email == "owner@example.com"))
+    other = db.scalar(select(User.id).where(User.id != owner))
+    now = recall_clock[0]
+    expected = set()
+    for age, user_id in [
+        (timedelta(hours=23), owner),
+        (timedelta(hours=24), owner),
+        (timedelta(hours=24, microseconds=1), owner),
+        (timedelta(seconds=-1), owner),
+        (timedelta(hours=2), other),
+    ]:
+        record = UserPteCollocationLearned(
+            user_id=user_id,
+            collocation_id=uuid.uuid4(),
+            word="academic phrase",
+            ipa="/test/",
+            part_of_speech="noun phrase",
+            example="An academic phrase.",
+            explanation="An expression.",
+            learned_at=now - age,
+            due_at=now + timedelta(days=1),
+        )
+        db.add(record)
+        if user_id == owner and timedelta(0) <= age <= timedelta(hours=24):
+            expected.add(record.collocation_id)
+    db.commit()
+    queued = practice(api, count=50)
+    assert process_one(db.get_bind())
+    assert len(poll(api, queued["id"])["questions"]) == 2
+    assert {word.id for chunk in practice_generator for word in chunk} == expected
+    recall_clock[0] += timedelta(hours=2)
+    assert poll(api, queued["id"])["status"] == "complete"
+
+
+def test_sm2_recall_due_selection_advancement_failure_and_idempotency(
+    api, generator, practice_generator, recall_clock
+):
+    learning = ready(api, 1)
+    answer(api, learning["questions"][0]["id"])
+    db = api[1]
+    learned = db.scalar(select(UserPteCollocationLearned))
+    original_date = learned.learned_at
+    assert learned.due_at == original_date + timedelta(days=1)
+    assert learned.repetitions == 1
+    empty = practice(api, method="sm2")
+    assert process_one(db.get_bind())
+    assert poll(api, empty["id"])["status"] == "complete"
+    assert not practice_generator
+
+    for expected_interval in [6, 15]:
+        db.refresh(learned)
+        recall_clock[0] = learned.due_at
+        queued = practice(api, method="sm2")
+        assert process_one(db.get_bind())
+        question = poll(api, queued["id"])["questions"][0]
+        answer(api, question["id"])
+        answer(api, question["id"])
+        db.refresh(learned)
+        assert learned.interval_days == expected_interval
+        assert learned.due_at == recall_clock[0] + timedelta(days=expected_interval)
+        assert learned.learned_at == original_date
+
+    recall_clock[0] = learned.due_at
+    queued = practice(api, method="sm2")
+    process_one(db.get_bind())
+    question = poll(api, queued["id"])["questions"][0]
+    answer(api, question["id"], 1)
+    answer(api, question["id"], 1)
+    db.refresh(learned)
+    assert learned.repetitions == 0 and learned.interval_days == 0
+    assert learned.ease_factor == pytest.approx(1.96)
+    assert learned.due_at == recall_clock[0] + timedelta(minutes=10)
+    recall_clock[0] = learned.due_at
+    queued = practice(api, method="sm2")
+    process_one(db.get_bind())
+    answer(api, poll(api, queued["id"])["questions"][0]["id"])
+    db.refresh(learned)
+    assert learned.repetitions == 1 and learned.interval_days == 1
+    assert learned.learned_at == original_date
+
+
+def test_changing_recall_method_starts_new_batch_and_rejects_invalid_method(api):
+    yesterday = practice(api)
+    assert practice(api)["id"] == yesterday["id"]
+    sm2 = practice(api, method="sm2")
+    assert sm2["id"] != yesterday["id"]
+    assert practice(api, method="sm2")["id"] == sm2["id"]
+    assert (
+        api[0]
+        .post(PRACTICE, headers=api[2], json={"count": 3, "method": "all"})
+        .status_code
+        == 422
+    )
