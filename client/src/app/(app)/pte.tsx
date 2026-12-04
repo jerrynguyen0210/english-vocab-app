@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AppScreen } from '@/components/app-screen';
 import { NavigationLink } from '@/components/navigation-link';
@@ -75,11 +76,13 @@ export default function PteScreen() {
             accessibilityLabel={action}
             accessibilityState={{ disabled: !canStart }}
             disabled={!canStart}
-            onPress={() =>
-              setMessage(
-                `PTE ${action.toLowerCase()} sessions are not available yet.`,
-              )
-            }
+            onPress={() => {
+              if (action === 'Learn') {
+                router.push({ pathname: '/pte-learn', params: { count } });
+              } else {
+                setMessage('PTE practice sessions are not available yet.');
+              }
+            }}
             style={({ pressed }) => [
               styles.button,
               action === 'Learn'
