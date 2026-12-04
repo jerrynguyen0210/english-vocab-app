@@ -67,6 +67,30 @@ export default function PtePracticeScreen() {
               <ThemedText style={styles.eyebrow}>FILL IN THE BLANK</ThemedText>
               <ThemedText style={styles.sentence}>{item.sentence}</ThemedText>
             </View>
+            <View style={styles.suggestions}>
+              {item.suggestions.map((suggestion) => {
+                const selected = answer.trim().toLowerCase() === suggestion;
+                return (
+                  <Pressable
+                    key={suggestion}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Use ${suggestion}`}
+                    accessibilityState={{ selected, disabled: result !== null }}
+                    disabled={result !== null}
+                    onPress={() => setAnswer(suggestion)}
+                    style={({ pressed }) => [
+                      styles.suggestion,
+                      selected && styles.selectedSuggestion,
+                      pressed && styles.dimmed,
+                    ]}
+                  >
+                    <ThemedText style={styles.suggestionText}>
+                      {suggestion}
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
             <ThemedText
               nativeID="practice-answer-label"
               style={styles.answerLabel}
@@ -199,6 +223,29 @@ const styles = StyleSheet.create({
     lineHeight: 30,
     fontWeight: '700',
     marginTop: 4,
+  },
+  suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  suggestion: {
+    flexGrow: 1,
+    flexBasis: '45%',
+    minHeight: 48,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  selectedSuggestion: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
+  },
+  suggestionText: {
+    color: colors.text,
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '600',
   },
   inputFrame: {
     borderWidth: 2,

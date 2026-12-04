@@ -87,3 +87,35 @@ test('limits larger requests to available starter questions', async () => {
     screen.getByText('This session includes all 10 available starter items.'),
   ).toBeTruthy();
 });
+
+test('four suggestions fill the answer without submitting and update for the next question', async () => {
+  await render(<PtePracticeScreen />);
+  expect(screen.getAllByRole('button', { name: /^Use / })).toHaveLength(4);
+  await fireEvent.press(screen.getByRole('button', { name: 'Use recognise' }));
+  expect(screen.getByLabelText('Your answer').props.value).toBe('recognise');
+  expect(screen.queryByText('Correct!')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Use reorganise' }));
+  expect(screen.getByLabelText('Your answer').props.value).toBe('reorganise');
+  expect(
+    screen.getByRole('button', { name: 'Use reorganise' }).props
+      .accessibilityState.selected,
+  ).toBe(true);
+  await fireEvent.changeText(
+    screen.getByLabelText('Your answer'),
+    'reorganize',
+  );
+  expect(
+    screen.getByRole('button', { name: 'Use reorganise' }).props
+      .accessibilityState.selected,
+  ).toBe(false);
+  await fireEvent.press(screen.getByRole('button', { name: 'Check answer' }));
+  expect(screen.getByText('Correct!')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Use recognise' })).toBeDisabled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Use recognise' }));
+  expect(screen.getByLabelText('Your answer').props.value).toBe('reorganize');
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  expect(screen.getAllByRole('button', { name: /^Use / })).toHaveLength(4);
+  expect(screen.queryByRole('button', { name: 'Use recognise' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Use conclusion' })).toBeEnabled();
+  expect(screen.getByLabelText('Your answer').props.value).toBe('');
+});
