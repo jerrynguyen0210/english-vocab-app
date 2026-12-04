@@ -11,7 +11,12 @@ from app.core.config import get_settings
 from app.core.pte_database import get_pte_engine
 from app.export_user import collect_user_data
 from app.migrate import upgrade_database
-from app.models import PteCollocation, PteCollocationBatch, PteCollocationQuestion
+from app.models import (
+    PteCollocation,
+    PteCollocationBatch,
+    PteCollocationQuestion,
+    UserPteCollocationLearned,
+)
 from app.schemas.pte_collocations import GeneratedCollocationQuestion
 from app.services.pte_collocations import process_one
 
@@ -155,6 +160,65 @@ def test_answers_are_owned_idempotent_and_recorded_without_bank_access(
     assert all(record.answered_at is not None for record in records)
 
 
+def test_only_correct_answers_save_learned_collocations_once_per_user(api, generator):
+    _, db, _, other, *_ = api
+    question = ready(api, 1)["questions"][0]
+    question_id = question["id"]
+    assert answer(api, question_id, 1).json()["result"] == "incorrect"
+    assert db.scalar(select(func.count()).select_from(UserPteCollocationLearned)) == 0
+    assert answer(api, question_id, 0).status_code == 409
+    assert db.scalar(select(func.count()).select_from(UserPteCollocationLearned)) == 0
+
+    original = db.get(PteCollocationQuestion, uuid.UUID(question_id))
+    owner_id = original.user_id
+
+    def another_question(user_id):
+        record = PteCollocationQuestion(
+            user_id=user_id,
+            collocation_id=original.collocation_id,
+            word=original.word,
+            ipa=original.ipa,
+            part_of_speech=original.part_of_speech,
+            example=original.example,
+            explanation="Another explanation.",
+            question=original.question,
+            choices=original.choices,
+            correct_index=0,
+        )
+        db.add(record)
+        db.commit()
+        return str(record.id)
+
+    correct_id = another_question(owner_id)
+    assert answer(api, correct_id, 0).json()["result"] == "correct"
+    learned = db.get(UserPteCollocationLearned, (owner_id, original.collocation_id))
+    assert learned.word == original.word
+    assert learned.ipa == original.ipa
+    assert learned.example == original.example
+    assert learned.part_of_speech == original.part_of_speech
+    assert learned.explanation == "Another explanation."
+    first_learned = learned.learned_at
+    assert (
+        first_learned
+        == db.get(PteCollocationQuestion, uuid.UUID(correct_id)).answered_at
+    )
+    assert answer(api, correct_id, 0).status_code == 200
+    assert answer(api, another_question(owner_id), 2).json()["result"] == "incorrect"
+    assert answer(api, another_question(owner_id), 0).json()["result"] == "correct"
+    db.refresh(learned)
+    assert learned.learned_at == first_learned
+    assert db.scalar(select(func.count()).select_from(UserPteCollocationLearned)) == 1
+
+    from app.models import User
+
+    other_user_id = db.scalar(select(User.id).where(User.id != owner_id))
+    assert (
+        answer(api, another_question(other_user_id), headers=other).status_code == 200
+    )
+    assert db.scalar(select(func.count()).select_from(UserPteCollocationLearned)) == 2
+    assert len(collect_user_data(db, owner_id)["pte_collocation_learned"]) == 1
+
+
 def test_failures_and_empty_bank_are_terminal_until_retry(
     api, bank, generator, monkeypatch
 ):
@@ -256,10 +320,13 @@ def test_expiry_auth_export_and_account_erasure(api, generator):
         client.get(f"{START}/{queued['id']}", headers=owner).json()["status"]
         == "failed"
     )
-    ready(api)
+    prepared = ready(api)
+    assert answer(api, prepared["questions"][0]["id"]).status_code == 200
     db.expire_all()
     data = collect_user_data(db, batch.user_id)
     assert len(data["pte_collocation_questions"]) == 3
+    assert len(data["pte_collocation_learned"]) == 1
     assert client.delete("/api/v1/account", headers=owner).status_code == 204
     assert db.scalar(select(func.count()).select_from(PteCollocationBatch)) == 0
     assert db.scalar(select(func.count()).select_from(PteCollocationQuestion)) == 0
+    assert db.scalar(select(func.count()).select_from(UserPteCollocationLearned)) == 0

@@ -18,6 +18,7 @@ from app.models import (
     ReviewState,
     User,
     UserCommonWordProgress,
+    UserPteCollocationLearned,
     UserPteWordProgress,
     Word,
 )
@@ -64,6 +65,11 @@ def delete_account(db: Session, user: User) -> None:
     )
     db.execute(
         delete(PteCollocationQuestion).where(PteCollocationQuestion.user_id == user.id)
+    )
+    db.execute(
+        delete(UserPteCollocationLearned).where(
+            UserPteCollocationLearned.user_id == user.id
+        )
     )
     db.execute(
         delete(PtePracticeQuestion).where(PtePracticeQuestion.user_id == user.id)

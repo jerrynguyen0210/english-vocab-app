@@ -25,6 +25,7 @@ from app.models import (
     ReviewState,
     User,
     UserCommonWordProgress,
+    UserPteCollocationLearned,
     UserPteWordProgress,
     Word,
 )
@@ -184,6 +185,14 @@ def collect_user_data(db: Session, user_id: UUID) -> dict[str, object]:
             for row in db.execute(
                 select(PteCollocationQuestion.__table__).where(
                     PteCollocationQuestion.user_id == user_id
+                )
+            ).mappings()
+        ],
+        "pte_collocation_learned": [
+            dict(row)
+            for row in db.execute(
+                select(UserPteCollocationLearned.__table__).where(
+                    UserPteCollocationLearned.user_id == user_id
                 )
             ).mappings()
         ],

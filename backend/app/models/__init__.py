@@ -11,6 +11,7 @@ from app.models.pte_collocation import PteCollocation
 from app.models.pte_collocation_practice import (
     PteCollocationBatch,
     PteCollocationQuestion,
+    UserPteCollocationLearned,
 )
 from app.models.pte_practice import PtePracticeQuestion, UserPteWordProgress
 from app.models.pte_word import PteWord
@@ -36,6 +37,7 @@ __all__ = [
     "ReviewState",
     "User",
     "UserCommonWordProgress",
+    "UserPteCollocationLearned",
     "UserPteWordProgress",
     "Word",
 ]

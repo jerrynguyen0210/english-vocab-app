@@ -601,10 +601,13 @@ in chunks of at most ten. If the bank is smaller, the session shows the availabl
 count. The client polls `GET /api/v1/pte-collocations/batches/{id}` until ready,
 then submits each choice to
 `POST /api/v1/pte-collocations/questions/{id}/answer` as `{"selected_index": 0}`.
-Answer keys and definitions remain server-side until grading. Submitted choices,
-question snapshots and resumable sessions are owned by the account and included
-in account export/erasure. Repeating a start request with the same count resumes
+Answer keys and definitions remain server-side until grading. Correct answers
+save the collocation once per user, including its learning content and first learned
+timestamp. Learned collocations, submitted choices, question snapshots and resumable
+sessions are owned by the account and included in account export/erasure.
+Repeating a start request with the same count resumes
 an unfinished session; changing the count starts a replacement session.
+Incorrect answers do not add, update or remove learned collocations.
 
 Before using collocation learning, apply the new application migration and seed
 the separate bank, then start or restart the PTE worker with the updated code:

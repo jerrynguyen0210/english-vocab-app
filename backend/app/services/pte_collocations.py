@@ -13,7 +13,13 @@ from app.core.config import get_settings
 from app.core.pte_database import get_pte_engine
 from app.llm.openrouter_collocations import generate_collocation_questions
 from app.llm.openrouter_review import ReviewError
-from app.models import PteCollocation, PteCollocationBatch, PteCollocationQuestion, User
+from app.models import (
+    PteCollocation,
+    PteCollocationBatch,
+    PteCollocationQuestion,
+    User,
+    UserPteCollocationLearned,
+)
 from app.schemas.common_words import (
     CommonAnswerResult,
     CommonBatchStatus,
@@ -271,6 +277,23 @@ def answer_question(
     if question.answered_at is None:
         question.selected_index = selected_index
         question.answered_at = datetime.now(UTC)
+        if selected_index == question.correct_index:
+            learned = db.get(
+                UserPteCollocationLearned, (user.id, question.collocation_id)
+            )
+            if learned is None:
+                db.add(
+                    UserPteCollocationLearned(
+                        user_id=user.id,
+                        collocation_id=question.collocation_id,
+                        word=question.word,
+                        ipa=question.ipa,
+                        part_of_speech=question.part_of_speech,
+                        example=question.example,
+                        explanation=question.explanation,
+                        learned_at=question.answered_at,
+                    )
+                )
     result = CommonAnswerResult(
         result="correct" if selected_index == question.correct_index else "incorrect",
         correctIndex=question.correct_index,

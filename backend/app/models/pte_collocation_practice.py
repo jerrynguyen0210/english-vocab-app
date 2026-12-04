@@ -63,3 +63,18 @@ class PteCollocationQuestion(Base):
     created_at: Mapped[datetime] = mapped_column(
         UTCDateTime(), server_default=func.now()
     )
+
+
+class UserPteCollocationLearned(Base):
+    __tablename__ = "user_pte_collocation_learned"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    collocation_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    word: Mapped[str] = mapped_column(Text)
+    ipa: Mapped[str] = mapped_column(String(120))
+    part_of_speech: Mapped[str] = mapped_column(String(80))
+    example: Mapped[str] = mapped_column(Text)
+    explanation: Mapped[str] = mapped_column(Text)
+    learned_at: Mapped[datetime] = mapped_column(UTCDateTime())
