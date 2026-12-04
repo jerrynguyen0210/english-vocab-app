@@ -16,6 +16,54 @@ const question = {
   choices: ['Trusted', 'Slow', 'Broken', 'Expensive'],
 };
 
+test('collocations send the selected count, poll their batch and grade on the server', async () => {
+  const calls = [];
+  const api = services(async (path, options) => {
+    calls.push([path, options]);
+    if (path.endsWith('/answer'))
+      return Response.json({
+        result: 'correct',
+        correctIndex: 0,
+        explanation: 'A meaning.',
+      });
+    return Response.json({
+      id: batchId,
+      status: calls.length === 1 ? 'pending' : 'ready',
+      questions: calls.length === 1 ? [] : [question],
+    });
+  });
+  const pending = api.loadPteCollocations(13);
+  await api.poll();
+  assert.deepEqual(await pending, [question]);
+  assert.deepEqual(JSON.parse(calls[0][1].body), { count: 13 });
+  await api.answerPteCollocation('q1', 0);
+  assert.deepEqual(
+    calls.map(([path]) => path),
+    [
+      '/pte-collocations/batches',
+      `/pte-collocations/batches/${batchId}`,
+      '/pte-collocations/questions/q1/answer',
+    ],
+  );
+  assert.deepEqual(JSON.parse(calls[2][1].body), { selected_index: 0 });
+});
+
+test('collocations support more than ten questions and reject invalid counts before sending', async () => {
+  let calls = 0;
+  const items = Array.from({ length: 13 }, (_, i) => ({
+    ...question,
+    id: `q${i}`,
+  }));
+  const api = services(async () => {
+    calls++;
+    return Response.json({ id: batchId, status: 'ready', questions: items });
+  });
+  assert.deepEqual(await api.loadPteCollocations(13), items);
+  for (const count of [0, -1, 51, 1.5, NaN])
+    await assert.rejects(api.loadPteCollocations(count), /between 1 and 50/);
+  assert.equal(calls, 1);
+});
+
 test('PTE starts and polls its own batch and submits answers to its own API', async () => {
   const calls = [];
   const api = services(async (path, options) => {

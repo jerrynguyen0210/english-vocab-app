@@ -11,7 +11,9 @@ export default function PteScreen() {
   const [count, setCount] = useState('10');
   const [practiceSource, setPracticeSource] = useState('Yesterday');
   const validCount =
-    /^[1-9]\d*$/.test(count) && Number.isSafeInteger(Number(count));
+    /^[1-9]\d*$/.test(count) &&
+    Number.isSafeInteger(Number(count)) &&
+    Number(count) <= 50;
   const canStart = collocation && validCount;
 
   return (
@@ -58,7 +60,7 @@ export default function PteScreen() {
           />
           {!validCount && (
             <ThemedText accessibilityLiveRegion="polite" style={styles.error}>
-              Enter a whole number greater than zero.
+              Enter a whole number from 1 to 50.
             </ThemedText>
           )}
           {!collocation && (

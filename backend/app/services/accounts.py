@@ -10,6 +10,8 @@ from app.models import (
     AuthSession,
     CommonPracticeBatch,
     CommonPracticeQuestion,
+    PteCollocationBatch,
+    PteCollocationQuestion,
     PtePracticeBatch,
     PtePracticeQuestion,
     ReviewAttempt,
@@ -57,6 +59,12 @@ def delete_account(db: Session, user: User) -> None:
         delete(CommonPracticeBatch).where(CommonPracticeBatch.user_id == user.id)
     )
     db.execute(delete(PtePracticeBatch).where(PtePracticeBatch.user_id == user.id))
+    db.execute(
+        delete(PteCollocationBatch).where(PteCollocationBatch.user_id == user.id)
+    )
+    db.execute(
+        delete(PteCollocationQuestion).where(PteCollocationQuestion.user_id == user.id)
+    )
     db.execute(
         delete(PtePracticeQuestion).where(PtePracticeQuestion.user_id == user.id)
     )

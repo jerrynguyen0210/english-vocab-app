@@ -4,6 +4,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import PteScreen from '@/app/(app)/pte';
 import PteLearnScreen from '@/app/(app)/pte-learn';
 import { PronunciationButton } from '@/components/pronunciation-button';
+import {
+  answerPteCollocation,
+  loadPteCollocations,
+} from '@/services/common-words';
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
@@ -15,11 +19,57 @@ jest.mock('expo-router', () => ({
 jest.mock('@/components/pronunciation-button', () => ({
   PronunciationButton: jest.fn(() => null),
 }));
+jest.mock('@/services/common-words', () => ({
+  loadPteCollocations: jest.fn(),
+  answerPteCollocation: jest.fn(),
+}));
+
+const questions = [
+  {
+    id: 'q1',
+    word: 'abstract concept',
+    ipa: '/test/',
+    partOfSpeech: 'noun phrase',
+    example: 'Justice is an abstract concept.',
+    explanation: 'Choose a meaning.',
+    question: 'Choose the meaning of the collocation.',
+    choices: [
+      'a physical object',
+      'an idea without physical form',
+      'a payment',
+      'a journey',
+    ] as const,
+  },
+  {
+    id: 'q2',
+    word: 'academic career',
+    ipa: '/test/',
+    partOfSpeech: 'noun phrase',
+    example: 'Her academic career spans decades.',
+    explanation: 'Choose a meaning.',
+    question: 'Choose the meaning of the collocation.',
+    choices: [
+      'a school building',
+      'a financial report',
+      'a working life in education',
+      'a weather event',
+    ] as const,
+  },
+];
 
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
   jest.mocked(useLocalSearchParams).mockReturnValue({ count: '2' });
+  jest.mocked(loadPteCollocations).mockResolvedValue(questions);
+  jest.mocked(answerPteCollocation).mockImplementation(async (id, selected) => {
+    const correctIndex = id === 'q1' ? 1 : 2;
+    return {
+      result: selected === correctIndex ? 'correct' : 'incorrect',
+      correctIndex,
+      explanation: 'Server explanation.',
+    };
+  });
 });
 afterEach(() => jest.useRealTimers());
 
@@ -41,6 +91,11 @@ test('Learn uses the chosen count and requires valid collocation settings', asyn
   expect(screen.getByRole('button', { name: 'Learn' })).toBeDisabled();
   await fireEvent.changeText(
     screen.getByLabelText('Number of collocations'),
+    '51',
+  );
+  expect(screen.getByRole('button', { name: 'Learn' })).toBeDisabled();
+  await fireEvent.changeText(
+    screen.getByLabelText('Number of collocations'),
     '2',
   );
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Collocation' }));
@@ -49,55 +104,102 @@ test('Learn uses the chosen count and requires valid collocation settings', asyn
 
 test('answers show feedback, lock the score, and finish the requested session', async () => {
   await render(<PteLearnScreen />);
-  expect(screen.getByText('Word 1 of 2')).toBeTruthy();
+  expect(loadPteCollocations).toHaveBeenCalledWith(2, expect.any(AbortSignal));
+  expect(screen.getByText('Collocation 1 of 2')).toBeTruthy();
   await act(async () => jest.advanceTimersByTime(22000));
   expect(screen.getByLabelText('Elapsed time 00:22')).toBeTruthy();
   await fireEvent.press(
-    screen.getByRole('button', { name: 'B. to show a mutual relationship' }),
+    screen.getByRole('button', { name: 'B. an idea without physical form' }),
   );
   expect(screen.getByText('Correct!')).toBeTruthy();
   expect(
-    screen.getByRole('button', { name: 'A. to ignore data' }),
+    screen.getByRole('button', { name: 'A. a physical object' }),
   ).toBeDisabled();
+  expect(answerPteCollocation).toHaveBeenCalledWith('q1', 1);
+  expect(screen.getByText('Server explanation.')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
-  expect(screen.getByText('Word 2 of 2')).toBeTruthy();
+  expect(screen.getByText('Collocation 2 of 2')).toBeTruthy();
   await fireEvent.press(
-    screen.getByRole('button', { name: 'A. to sketch a picture' }),
+    screen.getByRole('button', { name: 'A. a school building' }),
   );
   expect(
-    screen.getByText('Correct answer: to reach a judgement from evidence.'),
+    screen.getByText('Correct answer: a working life in education.'),
   ).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Finish' }));
   expect(screen.getByText('1 of 2 correct · 00:22')).toBeTruthy();
   await act(async () => jest.advanceTimersByTime(3000));
   expect(screen.getByText('1 of 2 correct · 00:22')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Learn again' }));
-  expect(screen.getByText('Word 1 of 2')).toBeTruthy();
+  expect(loadPteCollocations).toHaveBeenCalledTimes(2);
+  expect(screen.getByText('Collocation 1 of 2')).toBeTruthy();
   expect(screen.getByLabelText('Elapsed time 00:00')).toBeTruthy();
 });
 
-test('caps sessions to available content and passes Auto Speaking to pronunciation', async () => {
+test('uses the returned bank count and passes Auto Speaking to pronunciation', async () => {
   jest.mocked(useLocalSearchParams).mockReturnValue({ count: '50' });
   await render(<PteLearnScreen />);
-  expect(screen.getByText('Word 1 of 10')).toBeTruthy();
+  expect(loadPteCollocations).toHaveBeenCalledWith(50, expect.any(AbortSignal));
+  expect(screen.getByText('Collocation 1 of 2')).toBeTruthy();
   expect(
-    screen.getByText('This session includes all 10 available starter items.'),
+    screen.getByText('This session includes 2 available collocations.'),
   ).toBeTruthy();
   await fireEvent.press(
     screen.getByRole('checkbox', { name: 'Auto Speaking' }),
   );
   expect(jest.mocked(PronunciationButton).mock.lastCall?.[0]).toEqual({
-    word: 'correlate',
+    word: 'abstract concept',
     active: true,
     autoSpeak: true,
   });
   await fireEvent.press(
-    screen.getByRole('button', { name: 'B. to show a mutual relationship' }),
+    screen.getByRole('button', { name: 'B. an idea without physical form' }),
   );
   await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
   expect(jest.mocked(PronunciationButton).mock.lastCall?.[0]).toEqual({
-    word: 'draw a conclusion',
+    word: 'academic career',
     active: true,
     autoSpeak: true,
   });
+});
+
+test('generation failure can be retried', async () => {
+  jest
+    .mocked(loadPteCollocations)
+    .mockRejectedValueOnce(new Error('private details'));
+  await render(<PteLearnScreen />);
+  expect(
+    screen.getByText('Could not prepare collocations. Please try again.'),
+  ).toBeTruthy();
+  expect(screen.queryByText('private details')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  expect(screen.getByText('abstract concept')).toBeTruthy();
+});
+
+test('answer failure retries the same selected answer before allowing next', async () => {
+  jest
+    .mocked(answerPteCollocation)
+    .mockRejectedValueOnce(new Error('network error'));
+  await render(<PteLearnScreen />);
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'B. an idea without physical form' }),
+  );
+  expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+  expect(
+    screen.getByRole('button', { name: 'A. a physical object' }),
+  ).toBeDisabled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry answer' }));
+  expect(answerPteCollocation).toHaveBeenNthCalledWith(1, 'q1', 1);
+  expect(answerPteCollocation).toHaveBeenNthCalledWith(2, 'q1', 1);
+  expect(screen.getByText('Correct!')).toBeTruthy();
+});
+
+test('pending generation shows loading and aborts on unmount', async () => {
+  jest.mocked(loadPteCollocations).mockReturnValueOnce(new Promise(() => {}));
+  const view = await render(<PteLearnScreen />);
+  expect(
+    screen.getByText('Preparing your collocation questions…'),
+  ).toBeTruthy();
+  const signal = jest.mocked(loadPteCollocations).mock.calls[0][1]!;
+  await view.unmount();
+  expect(signal.aborted).toBe(true);
 });

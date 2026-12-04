@@ -17,6 +17,8 @@ from app.models import (
     CommonPracticeBatch,
     CommonPracticeQuestion,
     CommonWord,
+    PteCollocationBatch,
+    PteCollocationQuestion,
     PtePracticeBatch,
     PtePracticeQuestion,
     ReviewAttempt,
@@ -166,6 +168,22 @@ def collect_user_data(db: Session, user_id: UUID) -> dict[str, object]:
             for row in db.execute(
                 select(PtePracticeQuestion.__table__).where(
                     PtePracticeQuestion.user_id == user_id
+                )
+            ).mappings()
+        ],
+        "pte_collocation_batches": [
+            dict(row)
+            for row in db.execute(
+                select(PteCollocationBatch.__table__).where(
+                    PteCollocationBatch.user_id == user_id
+                )
+            ).mappings()
+        ],
+        "pte_collocation_questions": [
+            dict(row)
+            for row in db.execute(
+                select(PteCollocationQuestion.__table__).where(
+                    PteCollocationQuestion.user_id == user_id
                 )
             ).mappings()
         ],

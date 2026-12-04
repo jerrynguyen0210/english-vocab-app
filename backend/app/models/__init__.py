@@ -8,6 +8,10 @@ from app.models.common_word import (
 from app.models.prompt_job import PromptJob
 from app.models.pte_batch import PtePracticeBatch
 from app.models.pte_collocation import PteCollocation
+from app.models.pte_collocation_practice import (
+    PteCollocationBatch,
+    PteCollocationQuestion,
+)
 from app.models.pte_practice import PtePracticeQuestion, UserPteWordProgress
 from app.models.pte_word import PteWord
 from app.models.review_attempt import ReviewAttempt
@@ -23,6 +27,8 @@ __all__ = [
     "CommonWord",
     "PromptJob",
     "PteCollocation",
+    "PteCollocationBatch",
+    "PteCollocationQuestion",
     "PtePracticeBatch",
     "PtePracticeQuestion",
     "PteWord",

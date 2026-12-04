@@ -576,8 +576,8 @@ The importer preserves both components and their part-of-speech labels, validate
 the whole file before writing, and commits the import in one transaction.
 Repeated runs skip existing normalized phrases without overwriting them.
 The CSV's numeric IDs are source row numbers; database IDs are stable UUIDs based
-on normalized phrases. Collocations are stored separately from `pte_words` and
-are not yet used by the word-practice endpoints. No LLM configuration is needed.
+on normalized phrases. Collocations are stored separately from `pte_words`.
+Seeding requires no LLM configuration.
 
 For an interactive PTE database manager, run from the repository root:
 
@@ -592,6 +592,34 @@ each time; unsupported CSV schemas are rejected before writing. Imports skip
 existing phrases. Apply `python -m app.migrate --pte` from `backend` first.
 You can also run `python -m app.manage_pte_database` from `backend`; `--docs-dir`
 selects another source folder, such as a mounted folder inside Docker.
+
+The client's PTE **Learn** button sends the chosen count (1–50) to
+`POST /api/v1/pte-collocations/batches` as `{"count": 10}`. The PTE worker
+samples up to that many distinct random rows from `pte_collocations` and asks
+the selected teacher's LLM for meaning questions, examples, explanations and IPA
+in chunks of at most ten. If the bank is smaller, the session shows the available
+count. The client polls `GET /api/v1/pte-collocations/batches/{id}` until ready,
+then submits each choice to
+`POST /api/v1/pte-collocations/questions/{id}/answer` as `{"selected_index": 0}`.
+Answer keys and definitions remain server-side until grading. Submitted choices,
+question snapshots and resumable sessions are owned by the account and included
+in account export/erasure. Repeating a start request with the same count resumes
+an unfinished session; changing the count starts a replacement session.
+
+Before using collocation learning, apply the new application migration and seed
+the separate bank, then start or restart the PTE worker with the updated code:
+
+```bash
+cd backend
+.venv/bin/python -m app.migrate
+.venv/bin/python -m app.migrate --pte
+.venv/bin/python -m app.seed_pte_collocations
+.venv/bin/python -m app.pte_worker
+```
+
+Learning requires the private OpenRouter configuration and `PTE_DATABASE_URL`.
+An empty bank or a failed/invalid LLM response produces a failed session that can
+be explicitly retried; it never falls back to bundled starter questions.
 
 For Docker, after starting the stack:
 

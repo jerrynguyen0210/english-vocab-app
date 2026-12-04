@@ -1,0 +1,280 @@
+"""Durable random collocation selection, LLM preparation and owned answer grading."""
+
+import logging
+import time
+import uuid
+from datetime import UTC, datetime, timedelta
+from typing import Literal, cast
+
+from sqlalchemy import Engine, func, select, update
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.core.pte_database import get_pte_engine
+from app.llm.openrouter_collocations import generate_collocation_questions
+from app.llm.openrouter_review import ReviewError
+from app.models import PteCollocation, PteCollocationBatch, PteCollocationQuestion, User
+from app.schemas.common_words import (
+    CommonAnswerResult,
+    CommonBatchStatus,
+    CommonQuestion,
+)
+from app.schemas.pte_collocations import BankCollocation, GeneratedCollocationBatch
+from app.services.accounts import lock_account, lock_account_by_id
+from app.services.errors import (
+    CommonGenerationUnavailable,
+    CommonQuestionNotFound,
+    ReviewConflict,
+    ServiceError,
+)
+from app.services.teachers import generation_model
+
+logger = logging.getLogger(__name__)
+
+
+def expire_jobs(db: Session, user_id: uuid.UUID | None = None) -> None:
+    statement = update(PteCollocationBatch).where(
+        PteCollocationBatch.status == "generating",
+        PteCollocationBatch.available_at <= datetime.now(UTC),
+    )
+    if user_id is not None:
+        statement = statement.where(PteCollocationBatch.user_id == user_id)
+    db.execute(statement.values(status="failed"))
+
+
+def batch_status(db: Session, batch: PteCollocationBatch) -> CommonBatchStatus:
+    questions = []
+    if batch.status == "ready":
+        records = db.scalars(
+            select(PteCollocationQuestion).where(
+                PteCollocationQuestion.id.in_(
+                    [uuid.UUID(value) for value in batch.question_ids]
+                ),
+                PteCollocationQuestion.user_id == batch.user_id,
+                PteCollocationQuestion.answered_at.is_(None),
+            )
+        )
+        by_id = {
+            str(record.id): CommonQuestion(
+                id=record.id,
+                word=record.word,
+                ipa=record.ipa,
+                partOfSpeech=record.part_of_speech,
+                example=record.example,
+                explanation="Choose the meaning of the collocation.",
+                question=record.question,
+                choices=record.choices,
+            )
+            for record in records
+        }
+        questions = [by_id[value] for value in batch.question_ids if value in by_id]
+    status = batch.status
+    if status == "ready" and not questions:
+        status = "complete"
+    return CommonBatchStatus(
+        id=batch.id,
+        status=cast(
+            Literal["pending", "generating", "ready", "complete", "failed"], status
+        ),
+        questions=questions,
+    )
+
+
+def start_batch(db: Session, user: User, count: int) -> CommonBatchStatus:
+    get_pte_engine()
+    lock_account(db, user)
+    expire_jobs(db, user.id)
+    batch = db.get(PteCollocationBatch, user.id, populate_existing=True)
+    if batch is not None and batch.count == count:
+        result = batch_status(db, batch)
+        if result.status in {"pending", "generating", "ready"}:
+            db.commit()
+            return result
+    if batch is None:
+        batch = PteCollocationBatch(user_id=user.id)
+        db.add(batch)
+    batch.id = uuid.uuid4()
+    batch.count = count
+    batch.status = "pending"
+    batch.question_ids = []
+    batch.available_at = datetime.now(UTC)
+    db.commit()
+    return batch_status(db, batch)
+
+
+def read_batch(db: Session, user: User, batch_id: uuid.UUID) -> CommonBatchStatus:
+    batch = db.scalar(
+        select(PteCollocationBatch).where(
+            PteCollocationBatch.user_id == user.id,
+            PteCollocationBatch.id == batch_id,
+        )
+    )
+    if batch is None:
+        raise CommonQuestionNotFound("Collocation batch not found")
+    expire_jobs(db, user.id)
+    db.refresh(batch)
+    if batch.id != batch_id:
+        raise CommonQuestionNotFound("Collocation batch not found")
+    result = batch_status(db, batch)
+    db.commit()
+    return result
+
+
+def generate_batch(db: Session, user_id: uuid.UUID, batch_id: uuid.UUID) -> None:
+    batch = db.scalar(
+        select(PteCollocationBatch).where(PteCollocationBatch.id == batch_id)
+    )
+    user = db.get(User, user_id)
+    if batch is None or user is None or batch.status != "generating":
+        return
+    count, teacher_id = batch.count, user.selected_teacher_id
+    model = generation_model(user)
+    settings = get_settings()
+    deadline = time.monotonic() + settings.common_words_timeout_seconds
+    # Sample distinct bank rows; never ask the LLM to invent or select vocabulary.
+    with Session(get_pte_engine()) as bank_db:
+        collocations = [
+            BankCollocation.model_validate(row)
+            for row in bank_db.scalars(
+                select(PteCollocation).order_by(func.random()).limit(count)
+            )
+        ]
+    db.commit()  # No account transaction/lock during provider I/O.
+    if not collocations:
+        raise CommonGenerationUnavailable(
+            "No collocations available. Seed the PTE bank first."
+        )
+    prepared = []
+    for offset in range(0, len(collocations), 10):
+        chunk = collocations[offset : offset + 10]
+        generated = generate_collocation_questions(
+            chunk,
+            model=model,
+            api_key=settings.openrouter_api_key.get_secret_value(),
+            base_url=settings.openrouter_url,
+            timeout=deadline - time.monotonic(),
+        )
+        questions = GeneratedCollocationBatch(questions=generated).questions
+        if len(questions) != len(chunk) or {q.collocation_id for q in questions} != {
+            item.id for item in chunk
+        }:
+            raise ValueError("Incomplete collocation batch")
+        prepared.extend(questions)
+    lock_account_by_id(db, user_id)
+    db.refresh(user)
+    batch = db.scalar(
+        select(PteCollocationBatch)
+        .where(
+            PteCollocationBatch.user_id == user_id,
+        )
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if (
+        batch is None
+        or batch.id != batch_id
+        or batch.status != "generating"
+        or batch.available_at <= datetime.now(UTC)
+        or user.selected_teacher_id != teacher_id
+    ):
+        raise CommonGenerationUnavailable(
+            "This collocation session changed. Please retry."
+        )
+    by_id = {question.collocation_id: question for question in prepared}
+    ids = []
+    for item in collocations:
+        generated_question = by_id[item.id]
+        record = PteCollocationQuestion(
+            user_id=user_id,
+            collocation_id=item.id,
+            word=item.collocation,
+            **generated_question.model_dump(exclude={"collocation_id"}),
+        )
+        db.add(record)
+        db.flush()
+        ids.append(str(record.id))
+    batch.question_ids = ids
+    batch.status = "ready"
+    db.commit()
+
+
+def process_one(engine: Engine) -> bool:
+    now = datetime.now(UTC)
+    with Session(engine) as db, db.begin():
+        expire_jobs(db)
+        batch = db.scalar(
+            select(PteCollocationBatch)
+            .where(
+                PteCollocationBatch.status == "pending",
+            )
+            .order_by(PteCollocationBatch.available_at)
+            .with_for_update(skip_locked=True)
+            .limit(1)
+        )
+        if batch is None:
+            return False
+        batch_id, user_id = batch.id, batch.user_id
+        claimed = db.execute(
+            update(PteCollocationBatch)
+            .where(
+                PteCollocationBatch.id == batch_id,
+                PteCollocationBatch.status == "pending",
+            )
+            .values(
+                status="generating",
+                available_at=now
+                + timedelta(
+                    seconds=get_settings().common_words_timeout_seconds + 60,
+                ),
+            )
+            .returning(PteCollocationBatch.id)
+        ).scalar_one_or_none()
+        if claimed is None:
+            return False
+    try:
+        with Session(engine) as db:
+            generate_batch(db, user_id, batch_id)
+    except (ServiceError, ReviewError, ValueError):
+        logger.warning("PTE collocation generation failed")
+        with Session(engine) as db, db.begin():
+            db.execute(
+                update(PteCollocationBatch)
+                .where(
+                    PteCollocationBatch.id == batch_id,
+                    PteCollocationBatch.status == "generating",
+                )
+                .values(status="failed")
+            )
+    return True
+
+
+def answer_question(
+    db: Session, user: User, question_id: uuid.UUID, selected_index: int
+) -> CommonAnswerResult:
+    lock_account(db, user)
+    question = db.scalar(
+        select(PteCollocationQuestion)
+        .where(
+            PteCollocationQuestion.id == question_id,
+            PteCollocationQuestion.user_id == user.id,
+        )
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if question is None:
+        raise CommonQuestionNotFound("Collocation question not found")
+    if (
+        question.selected_index is not None
+        and question.selected_index != selected_index
+    ):
+        raise ReviewConflict("This question has already been answered")
+    if question.answered_at is None:
+        question.selected_index = selected_index
+        question.answered_at = datetime.now(UTC)
+    result = CommonAnswerResult(
+        result="correct" if selected_index == question.correct_index else "incorrect",
+        correctIndex=question.correct_index,
+        explanation=question.explanation,
+    )
+    db.commit()
+    return result

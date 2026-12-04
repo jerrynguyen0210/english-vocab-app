@@ -29,7 +29,11 @@ def bank(api, tmp_path, monkeypatch):
     get_pte_engine.cache_clear()
     upgrade_database(pte=True)
     engine = get_pte_engine()
-    assert set(inspect(engine).get_table_names()) == {"alembic_version", "pte_words"}
+    assert set(inspect(engine).get_table_names()) == {
+        "alembic_version",
+        "pte_words",
+        "pte_collocations",
+    }
     assert "pte_words" not in inspect(api[1].get_bind()).get_table_names()
     with Session(engine) as db:
         db.add_all(

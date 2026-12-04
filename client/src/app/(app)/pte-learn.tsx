@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppScreen } from '@/components/app-screen';
@@ -6,24 +6,104 @@ import { NavigationLink } from '@/components/navigation-link';
 import { PronunciationButton } from '@/components/pronunciation-button';
 import { ThemedText } from '@/components/themed-text';
 import { WordwellColors as colors } from '@/constants/wordwell-theme';
-import { pteCollocations } from '@/data/pte-collocations';
+import {
+  answerPteCollocation,
+  loadPteCollocations,
+  type CommonAnswer,
+  type CommonWordQuestion,
+} from '@/services/common-words';
 
 export default function PteLearnScreen() {
   const { count } = useLocalSearchParams<{ count?: string }>();
-  const requested = count && /^[1-9]\d*$/.test(count) ? Number(count) : 10;
-  const total = Math.min(requested, pteCollocations.length);
+  const requested =
+    count === undefined
+      ? 10
+      : typeof count === 'string' && /^[1-9]\d*$/.test(count)
+        ? Number(count)
+        : 0;
+  const [revision, setRevision] = useState(0);
+  return (
+    <PteLearnSession
+      key={`${requested}-${revision}`}
+      requested={requested}
+      onRestart={() => setRevision((value) => value + 1)}
+    />
+  );
+}
+
+function PteLearnSession({
+  requested,
+  onRestart,
+}: {
+  requested: number;
+  onRestart: () => void;
+}) {
+  const [questions, setQuestions] = useState<readonly CommonWordQuestion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [answerError, setAnswerError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<CommonAnswer | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const session = useRef(0);
+  const total = questions.length;
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [autoSpeak, setAutoSpeak] = useState(false);
   const answered = useRef(false);
-  const complete = index >= total;
-  const item = pteCollocations[Math.min(index, total - 1)];
+  const complete = total > 0 && index >= total;
+  const item = questions[index];
+
+  useEffect(() => {
+    const controller = new AbortController();
+    session.current += 1;
+    loadPteCollocations(requested, controller.signal)
+      .then((items) => {
+        if (controller.signal.aborted) return;
+        setQuestions(items);
+        if (!items.length)
+          setLoadError('No collocations are available for this session.');
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setLoadError('Could not prepare collocations. Please try again.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => {
+      controller.abort();
+      session.current += 1;
+    };
+  }, [requested]);
+
+  async function submitAnswer(choiceIndex: number) {
+    if (answered.current || !item || feedback) return;
+    answered.current = true;
+    const currentSession = session.current;
+    setSelected(choiceIndex);
+    setSubmitting(true);
+    setAnswerError(null);
+    try {
+      const result = await answerPteCollocation(item.id, choiceIndex);
+      if (currentSession !== session.current) return;
+      setFeedback(result);
+      if (result.result === 'correct') setScore((value) => value + 1);
+    } catch {
+      if (currentSession === session.current)
+        setAnswerError('Could not check your answer. Please retry.');
+    } finally {
+      if (currentSession === session.current) {
+        answered.current = false;
+        setSubmitting(false);
+      }
+    }
+  }
 
   useFocusEffect(
     useCallback(() => {
-      if (complete) return;
+      if (complete || loading || !total) return;
       const started = Date.now();
       let lastSeconds = 0;
       const timer = setInterval(() => {
@@ -33,11 +113,35 @@ export default function PteLearnScreen() {
         setElapsed((value) => value + difference);
       }, 1000);
       return () => clearInterval(timer);
-    }, [complete]),
+    }, [complete, loading, total]),
   );
 
   const time = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
   const progress = complete ? total : index + 1;
+
+  if (loading || loadError) {
+    return (
+      <AppScreen selected="Home">
+        <View style={styles.content}>
+          <ThemedText accessibilityLiveRegion="polite" style={styles.detail}>
+            {loading ? 'Preparing your collocation questions…' : loadError}
+          </ThemedText>
+          {!loading && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={onRestart}
+              style={styles.next}
+            >
+              <ThemedText style={styles.white}>Try again</ThemedText>
+            </Pressable>
+          )}
+          <NavigationLink href="/pte" label="Back to PTE" style={styles.back}>
+            <ThemedText style={styles.brand}>← Back to PTE</ThemedText>
+          </NavigationLink>
+        </View>
+      </AppScreen>
+    );
+  }
 
   return (
     <AppScreen selected="Home">
@@ -46,7 +150,7 @@ export default function PteLearnScreen() {
           <ThemedText style={styles.brand}>PTE ENGLISH</ThemedText>
           <View style={styles.sessionInfo}>
             <ThemedText style={styles.detail}>
-              {complete ? 'Complete' : `Word ${index + 1} of ${total}`}
+              {complete ? 'Complete' : `Collocation ${index + 1} of ${total}`}
             </ThemedText>
             <ThemedText
               accessibilityLabel={`Elapsed time ${time}`}
@@ -68,7 +172,7 @@ export default function PteLearnScreen() {
         </View>
         {requested > total && (
           <ThemedText style={styles.detail}>
-            This session includes all {total} available starter items.
+            This session includes {total} available collocations.
           </ThemedText>
         )}
         {complete ? (
@@ -82,11 +186,7 @@ export default function PteLearnScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => {
-                answered.current = false;
-                setSelected(null);
-                setScore(0);
-                setElapsed(0);
-                setIndex(0);
+                onRestart();
               }}
               style={styles.next}
             >
@@ -128,12 +228,14 @@ export default function PteLearnScreen() {
               </ThemedText>
               <ThemedText style={styles.example}>“{item.example}”</ThemedText>
             </View>
+            <ThemedText style={styles.hint}>{item.question}</ThemedText>
             <View style={styles.answers}>
               {item.choices.map((choice, choiceIndex) => {
                 const letter = String.fromCharCode(65 + choiceIndex);
                 const correct =
-                  selected !== null && choiceIndex === item.correctIndex;
-                const incorrect = selected === choiceIndex && !correct;
+                  feedback !== null && choiceIndex === feedback.correctIndex;
+                const incorrect =
+                  feedback !== null && selected === choiceIndex && !correct;
                 return (
                   <Pressable
                     key={`${index}-${letter}`}
@@ -145,11 +247,7 @@ export default function PteLearnScreen() {
                     }}
                     disabled={selected !== null}
                     onPress={() => {
-                      if (answered.current) return;
-                      answered.current = true;
-                      setSelected(choiceIndex);
-                      if (choiceIndex === item.correctIndex)
-                        setScore((value) => value + 1);
+                      void submitAnswer(choiceIndex);
                     }}
                     style={({ pressed }) => [
                       styles.option,
@@ -166,25 +264,53 @@ export default function PteLearnScreen() {
                 );
               })}
             </View>
-            {selected === null ? (
-              <ThemedText style={styles.hint}>
-                Tap an answer to continue
+            {submitting && (
+              <ThemedText accessibilityLiveRegion="polite" style={styles.hint}>
+                Checking your answer…
               </ThemedText>
-            ) : (
+            )}
+            {answerError && (
               <>
                 <ThemedText
                   accessibilityLiveRegion="polite"
                   style={styles.hint}
                 >
-                  {selected === item.correctIndex
+                  {answerError}
+                </ThemedText>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    if (selected !== null) void submitAnswer(selected);
+                  }}
+                  style={styles.next}
+                >
+                  <ThemedText style={styles.white}>Retry answer</ThemedText>
+                </Pressable>
+              </>
+            )}
+            {selected === null ? (
+              <ThemedText style={styles.hint}>
+                Tap an answer to continue
+              </ThemedText>
+            ) : feedback ? (
+              <>
+                <ThemedText
+                  accessibilityLiveRegion="polite"
+                  style={styles.hint}
+                >
+                  {feedback.result === 'correct'
                     ? 'Correct!'
-                    : `Correct answer: ${item.choices[item.correctIndex]}.`}
+                    : `Correct answer: ${item.choices[feedback.correctIndex]}.`}
+                </ThemedText>
+                <ThemedText style={styles.detail}>
+                  {feedback.explanation}
                 </ThemedText>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => {
                     answered.current = false;
                     setSelected(null);
+                    setFeedback(null);
                     setIndex((value) => value + 1);
                   }}
                   style={styles.next}
@@ -194,7 +320,7 @@ export default function PteLearnScreen() {
                   </ThemedText>
                 </Pressable>
               </>
-            )}
+            ) : null}
           </>
         )}
         <NavigationLink href="/pte" label="Back to PTE" style={styles.back}>

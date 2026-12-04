@@ -1,6 +1,10 @@
 import { authenticatedFetch } from '@/services/auth';
 
-export type PracticeBank = 'common' | 'pte';
+export type PracticeBank = 'common' | 'pte' | 'pte-collocations';
+
+function bankPath(bank: PracticeBank): string {
+  return bank === 'pte-collocations' ? '/pte-collocations' : `/${bank}-words`;
+}
 
 // Only fixed client-owned messages may be shown directly in the UI.
 export class CommonWordsError extends Error {}
@@ -37,6 +41,7 @@ function isQuestion(value: unknown): value is CommonWordQuestion {
         question.ipa.length <= 120 &&
         /^\/[^/\r\n]+\/$/.test(question.ipa))) &&
     !('correctIndex' in question) &&
+    !('correct_index' in question) &&
     Array.isArray(question.choices) &&
     question.choices.length === 4 &&
     question.choices.every(
@@ -70,6 +75,7 @@ function waitForBatch(signal: AbortSignal): Promise<void> {
 export async function loadCommonWords(
   signal?: AbortSignal,
   bank: PracticeBank = 'common',
+  count = 10,
 ): Promise<readonly CommonWordQuestion[]> {
   if (signal?.aborted) throw new Error('Request cancelled');
   const controller = new AbortController();
@@ -84,11 +90,20 @@ export async function loadCommonWords(
         while (!controller.signal.aborted) {
           const response = await authenticatedFetch(
             batchId
-              ? `/${bank}-words/batches/${batchId}`
-              : `/${bank}-words/batches`,
+              ? `${bankPath(bank)}/batches/${batchId}`
+              : `${bankPath(bank)}/batches`,
             batchId
               ? { signal: controller.signal }
-              : { method: 'POST', signal: controller.signal },
+              : {
+                  method: 'POST',
+                  signal: controller.signal,
+                  ...(bank === 'pte-collocations'
+                    ? {
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ count }),
+                      }
+                    : {}),
+                },
           );
           if (!response.ok)
             throw new CommonWordsError(
@@ -121,7 +136,8 @@ export async function loadCommonWords(
           if (batch.status === 'ready') {
             if (
               batch.questions.length < 1 ||
-              batch.questions.length > 10 ||
+              batch.questions.length >
+                (bank === 'pte-collocations' ? count : 10) ||
               !batch.questions.every(isQuestion) ||
               new Set(batch.questions.map((item) => item.id)).size !==
                 batch.questions.length
@@ -172,7 +188,7 @@ export async function answerCommonQuestion(
   bank: PracticeBank = 'common',
 ): Promise<CommonAnswer> {
   const response = await authenticatedFetch(
-    `/${bank}-words/questions/${questionId}/answer`,
+    `${bankPath(bank)}/questions/${questionId}/answer`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -199,4 +215,23 @@ export async function answerCommonQuestion(
       'The server returned an invalid answer. Please retry.',
     );
   return result as CommonAnswer;
+}
+
+export function loadPteCollocations(
+  count: number,
+  signal?: AbortSignal,
+): Promise<readonly CommonWordQuestion[]> {
+  if (!Number.isInteger(count) || count < 1 || count > 50) {
+    return Promise.reject(
+      new CommonWordsError('Choose between 1 and 50 collocations.'),
+    );
+  }
+  return loadCommonWords(signal, 'pte-collocations', count);
+}
+
+export function answerPteCollocation(
+  questionId: string,
+  selectedIndex: number,
+): Promise<CommonAnswer> {
+  return answerCommonQuestion(questionId, selectedIndex, 'pte-collocations');
 }

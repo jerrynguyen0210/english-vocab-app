@@ -7,6 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.database import get_engine
 from app.services.pte_batches import process_one
+from app.services.pte_collocations import process_one as process_collocations
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +18,9 @@ def main() -> None:
     try:
         while True:
             try:
-                if not process_one(engine):
+                words_processed = process_one(engine)
+                collocations_processed = process_collocations(engine)
+                if not words_processed and not collocations_processed:
                     time.sleep(1)
             except SQLAlchemyError:
                 logger.error("PTE worker database unavailable; retrying in 5 seconds")
