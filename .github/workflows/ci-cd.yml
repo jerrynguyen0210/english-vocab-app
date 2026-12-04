@@ -19,8 +19,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: bash -n devops/cd-jetson.sh devops/cd-jetson-remote.sh
-      - run: shellcheck devops/cd-jetson.sh devops/cd-jetson-remote.sh
+      - run: for script in devops/*.sh; do bash -n "$script"; done
+      - run: shellcheck devops/cd-jetson.sh devops/cd-jetson-remote.sh devops/deploy-jetson.sh devops/deploy_backend.sh devops/manage_pte_database.sh
       - run: python3 -m unittest discover -s devops/tests -v
 
   build-web:

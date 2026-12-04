@@ -1,8 +1,20 @@
 # WordRecall
 
-Save English words with their explanations, then practise typed recall: read an
-explanation, type the word, and check your answer. These are the two planned
-product features, with accounts and review scheduling handled by the backend.
+Save English words, learn vocabulary and PTE academic collocations, and practise
+recall with server-graded answers. The backend owns account preferences, learned
+content, question generation and spaced-repetition schedules.
+
+Home displays a two-column chart: **Learned today** and **Total**. Today's count
+uses the account's timezone and includes Common learning, PTE word learning,
+PTE collocations and first successful saved-word reviews. Repeated answers do not
+increase it. Total includes saved words and learned vocabulary across these modes.
+The bottom navigation provides Home, Add, Review, PTE and Account; PTE stays
+selected throughout collocation learning and practice.
+
+New accounts select **Emma Wilson** (`teacher-01`) by default. Users can change
+their teacher; existing selections, including legacy unset preferences, are
+preserved. The teacher catalog and model assignments live in
+[`backend/app/data/teachers.json`](backend/app/data/teachers.json).
 
 **Stack:** Expo SDK 58, React Native, TypeScript, and Expo Router for web, iOS,
 and Android; FastAPI, PostgreSQL, and Alembic for the backend. Web designs use Figma.
@@ -31,18 +43,22 @@ cp .env.example .env
 python3 -c 'import secrets; print(secrets.token_urlsafe(48))'
 ```
 
-Replace `SECRET_KEY` in `.env` with the generated value, then start the containers:
+Replace `SECRET_KEY` in `.env` with the generated value, then return to the
+repository root and start the stack:
 
 ```bash
-docker compose up -d --build
+cd ..
+./devops/deploy_backend.sh start
 ```
 
-This starts PostgreSQL, the API, and the background prompt worker. The API
-container applies pending migrations before starting; migration failure stops startup.
+This starts the application and PTE PostgreSQL databases, the API, and the prompt,
+embedding, Common and PTE workers. The API applies both forward-only migration
+histories before serving. The helper then seeds the collocation CSV before
+starting workers; failed migrations or seeding keep workers stopped.
 
 The API uses port **8001** by default (`API_PORT` overrides it), with live reload.
 PostgreSQL stays on the Pi's loopback interface. Stop containers with
-`docker compose down`; data persists. `docker compose down -v` deletes local data.
+`./devops/deploy_backend.sh stop`; data persists.
 
 ### 2. Client: web and phone
 
@@ -100,7 +116,7 @@ restart Expo. Native devices keep using the LAN URL in `EXPO_PUBLIC_API_BASE_URL
 When opening the web app using the LAN IP, remove the web override or set it to
 the same LAN hostname. CORS must allow the web app's exact origin.
 
-After pulling backend changes, rebuild and restart both application processes
+After pulling backend changes, rebuild and restart all application processes
 from the repository root:
 
 ```bash
@@ -108,13 +124,22 @@ from the repository root:
 ./devops/deploy_backend.sh status
 ```
 
-Start/update builds the current source, starts the database, stops the old worker,
-and recreates the API. Its startup entrypoint applies all pending forward-only
-migrations, including `0014` (saved answer response dates) and `0015` (prompt job
-failure tracking). After the new API responds to its internal health check, the
-helper recreates the worker. If API startup fails, the worker remains stopped;
+Start/update builds the current source, starts both databases, stops all old
+workers, and recreates the API. Its entrypoint applies all pending forward-only
+migrations in `backend/migrations/` and `backend/pte_migrations/`. After the new
+API responds to its internal health check, the helper streams
+`docs/pte/pte_academic_collocations.csv` into the container and imports missing
+phrases in one transaction. Existing collocations are retained. Only then does it
+recreate all four workers. If startup or seeding fails, workers remain stopped;
 inspect `./devops/deploy_backend.sh logs`, fix the cause, and run `start` again.
 `/health` on an already-running instance alone does not confirm schema currency.
+
+Recent application migrations add collocation questions and learned collections
+(`0027`–`0029`), recall schedules (`0030`), immediate first recall for unpractised
+collocations (`0031`), and the new-account Emma Wilson default (`0032`). Existing
+practice schedules and teacher choices are retained. The PTE bank migration
+`pte_0002` creates the collocation table. Use the guarded migration command;
+never downgrade or stamp a deployed database.
 
 **Never commit secrets, real `.env` files, keystores, or Apple/Google credentials.**
 Use sanitized [client](client/.env.example) and [backend](backend/.env.example)
@@ -218,7 +243,7 @@ uses server rendering; building does not publish it to a hosting provider or
 produce native app binaries. Development port/host options last for the menu
 session, or can be supplied as `CLIENT_PORT=8081 CLIENT_HOST=lan`.
 
-The backend menu builds/rebuilds API, prompt, embedding, and Common worker images and manages
+The backend menu builds/rebuilds API, prompt, embedding, Common and PTE worker images and manages
 the existing local Docker Compose stack, including status, combined API/worker
 logs, prompt queue status, and forward migrations. Start/update recreates the
 application containers in migration-safe order, including when only mounted
@@ -246,6 +271,7 @@ Useful backend commands from the repository root:
 ./devops/deploy_backend.sh start         # Build and run the latest API and worker
 ./devops/deploy_backend.sh logs          # Follow both application logs
 ./devops/deploy_backend.sh queue-status  # Counts and failed prompt-job identifiers
+./devops/deploy_backend.sh seed-pte-collocations # Import missing collocations into a running stack
 ```
 
 Configure `OPENROUTER_API_KEY`, `OPENROUTER_URL`, and `OPENROUTER_MODEL` for
@@ -255,6 +281,30 @@ without this setting. The API and worker share the same database and application
 code; the worker handles slow generation independently of HTTP requests. The
 `app.prompt_jobs` command is an on-demand administration tool, not another
 long-running process.
+
+`start` seeds the checked-out academic collocation CSV automatically. For an
+operator-selected host file, set `PTE_COLLOCATIONS_CSV=/absolute/path/file.csv`
+when invoking `start` or `seed-pte-collocations`. The file is streamed through
+standard input, so production images need no `docs/` copy or host source mount.
+Use the same `BACKEND_COMPOSE_FILE` and Compose project as the deployment.
+
+### CI and release checks
+
+`.github/workflows/ci-cd.yml` runs the reusable backend and client workflows plus
+deployment script checks before building the production SPA and deploying the
+tested commit to Jetson. Backend CI checks both immutable migration histories,
+Ruff and mypy, then runs SQLite tests and PostgreSQL API/import/upgrade tests.
+Separate disposable PostgreSQL services exercise the application and PTE schemas;
+both are migrated twice and checked against model metadata. CI validates the
+shipped CSV, imports it twice and compares the stored count with the unique
+source entries. No LLM calls or production credentials are required for these tests.
+
+Client CI runs lint, type checking and unit/component tests. Deployment checks run
+Bash parsing, ShellCheck and mocked deployment tests, including seeding order and
+failure handling. Main-branch releases build the SPA once and deploy that artifact
+with the exact tested commit. Deployment preserves both database volumes, verifies
+production migration backups, and seeds collocations before starting workers.
+Deployment failures are fixed forward; neither database is downgraded or stamped.
 
 ### Manual database management
 
@@ -570,8 +620,9 @@ cd backend # from the repository root
 ```
 
 The default source is `docs/pte/pte_academic_collocations.csv`, resolved relative
-to the repository; use `--csv /path/to/file.csv` for another source (including
-inside Docker, where the file must be mounted or copied into the container).
+to the repository; use `--csv /path/to/file.csv` for another source outside Docker.
+For a running Docker stack, use `./devops/deploy_backend.sh seed-pte-collocations`
+from the repository root; it streams the host CSV into the API container.
 The importer preserves both components and their part-of-speech labels, validates
 the whole file before writing, and commits the import in one transaction.
 Repeated runs skip existing normalized phrases without overwriting them.
@@ -583,6 +634,8 @@ For an interactive PTE database manager, run from the repository root:
 
 ```bash
 ./devops/manage_pte_database.sh
+# For Docker; uses the configured Compose project and mounts docs/pte read-only:
+./devops/manage_pte_database.sh --docker
 ```
 
 The manager shows word/collocation counts, validates or seeds a selected CSV from

@@ -17,7 +17,9 @@ def check_history(base: str) -> None:
             base,
             "HEAD",
             "--",
-            "backend/migrations/versions/",
+            # CI invokes this script from backend/, so root each pathspec.
+            ":(top)backend/migrations/versions/",
+            ":(top)backend/pte_migrations/versions/",
         ],
         text=True,
     ).splitlines()

@@ -10,21 +10,26 @@ flowchart LR
     nginx -->|"Pages and static files"| spa["Versioned SPA release<br/>/srv/english-vocab-app/current"]
     nginx -->|"/api/v1/*; preserve request path"| api["FastAPI container<br/>127.0.0.1:8001"]
     api --> db[("PostgreSQL 17<br/>Persistent existing data volume")]
-    worker["Prompt worker container"] --> db
+    api --> ptedb[("PTE PostgreSQL 17<br/>Separate persistent volume")]
+    worker["Prompt and Common workers"] --> db
     worker --> openrouter["OpenRouter API"]
+    embedding["Embedding worker"] --> db
+    embedding --> ollama["Ollama"]
+    pteworker["PTE worker<br/>Words and collocations"] --> db
+    pteworker --> ptedb
+    pteworker --> openrouter
 ```
 
 Nginx serves the client; there is no Node web process on the board in this setup.
-The API, database and prompt worker run on the Jetson. All browser API calls use
+The API, both databases and all four workers run on the Jetson. All browser API calls use
 the website's own HTTPS origin, preserving refresh-cookie behavior. PostgreSQL
 has no published host port, and the API is bound to host loopback only.
 
 ## Before running anything
 
-SSH access was not available during preparation. The live Jetson OS, Docker
-configuration, Nginx configuration, database location and public site have not
-been changed or verified. Public requests from the preparation environment
-received HTTP 403; that does not establish whether the site works in a browser.
+Inspect the existing Compose project, both database volumes, private configuration
+and current frontend release on the board before updating. Repository changes do
+not by themselves apply migrations or restart the deployed services.
 
 The deployment scripts require a working ARM64 Docker Engine, Docker Compose v2
 with `--wait`, Nginx, Python 3, curl, git and sudo. They do not install packages,
@@ -32,7 +37,8 @@ replace system Node, restart unrelated services, change DNS, or install or alter
 Cloudflared. Run as `jjnano`, not root.
 
 Use an up-to-date checkout on the board, including all backend application code
-and migrations through `0015`. The paths below assume `~/english-vocab-app`;
+and all application/PTE migrations (currently through `0032` and `pte_0002`),
+plus `docs/pte/pte_academic_collocations.csv`. The paths below assume `~/english-vocab-app`;
 substitute the location of the existing checkout rather than creating a second
 deployment unknowingly.
 
@@ -55,7 +61,9 @@ mount before switching definitions. The normal project for `backend/` is
 `backend`, with volume `backend_postgres_data`. If the existing project differs,
 set `COMPOSE_PROJECT_NAME` to that existing name. For a custom named data volume,
 set `POSTGRES_VOLUME_NAME` to its existing name in the private backend environment.
-The deployer compares the running database mount with the selected volume and
+The PTE database normally uses `<project>_pte_postgres_data`; set
+`PTE_POSTGRES_VOLUME_NAME` when its existing named volume differs.
+The deployer compares both running database mounts with their selected volumes and
 stops on a mismatch. An existing bind-mounted database requires preserving that
 mount explicitly in the production definition. Never remove data volumes to make
 deployment proceed.
@@ -148,6 +156,8 @@ Relevant private configuration:
 | `POSTGRES_PASSWORD_URLENCODED` | Optional percent-encoded password for the SQL connection URL when the existing password contains URL-reserved characters; keep the actual password in `POSTGRES_PASSWORD` |
 | `COMPOSE_PROJECT_NAME` | Existing Compose project name if different from `backend` |
 | `POSTGRES_VOLUME_NAME` | Existing named PostgreSQL volume if different from the project default |
+| `PTE_POSTGRES_DB` | Shared PTE database name, default `vocab_pte` |
+| `PTE_POSTGRES_VOLUME_NAME` | Existing PTE database volume if different from the project default |
 | `MIGRATION_BACKUP_HOST_DIR` | Persistent backup directory; defaults to the user's `.local/state/english-vocab-app/migration-backups` |
 | `OPENROUTER_URL`, `OPENROUTER_MODEL` | OpenRouter API base URL and text-generation model ID |
 | `OPENROUTER_API_KEY` | Private OpenRouter API key for generation |
@@ -179,14 +189,35 @@ Default update sequence:
    database identity, without changing the website configuration.
 2. Validate the prebuilt SPA, or build it if no upload directory was supplied.
 3. Build API and worker images; a build failure leaves the running worker alone.
-4. Start/check PostgreSQL, stop the old worker, and recreate the API.
-5. Run guarded forward migrations with a production backup before serving.
-6. Wait for the new API to respond, then recreate the worker.
+4. Start/check both PostgreSQL databases, stop old workers, and recreate the API.
+5. Apply both forward-only migration histories with verified production backups before serving.
+6. Wait for the new API, stream the tracked collocation CSV into it and seed missing
+   phrases, then recreate prompt, embedding, Common and PTE workers. A seeding
+   failure leaves workers stopped and prevents publishing the new frontend.
 7. Confirm backend health and a 401 from the unauthenticated Nginx API proxy.
 8. Copy the SPA into a versioned release and atomically switch `current`.
 9. Check the home page, a deep link, sign-in, and the API proxy locally. A local
    check failure restores the previous frontend link.
 10. Check public HTML and the public API through the existing domain.
+
+The importer keeps existing collocations and safely skips repeated rows. The
+current source has 2,468 unique phrases. Deployment does not generate vocabulary
+or call an LLM; PTE learning and recall generation run in `app.pte_worker` on demand.
+Migration `0032` sets Emma Wilson as the default for new users while retaining
+existing choices. Home shows Learned today and Total across learning modes, and
+PTE is available from the bottom navigation.
+
+For an interactive PTE database menu inside the production Compose environment,
+run from the repository root:
+
+```bash
+BACKEND_COMPOSE_FILE="$PWD/backend/docker-compose.jetson.yml" \
+  ./devops/manage_pte_database.sh --docker
+```
+
+The temporary management container mounts `docs/pte` read-only and does not run
+startup migrations. Select a CSV to validate/import; the databases and images must
+already be available. Retain the existing `COMPOSE_PROJECT_NAME` environment.
 
 No DNS or tunnel reconfiguration is needed when the existing tunnel already
 targets `http://localhost:8088`. If Cloudflare Access intentionally prevents

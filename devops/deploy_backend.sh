@@ -4,6 +4,7 @@ set -uo pipefail
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
 BACKEND_DIR=$(cd -- "$SCRIPT_DIR/../backend" && pwd) || exit 1
 BACKEND_COMPOSE_FILE=${BACKEND_COMPOSE_FILE:-$BACKEND_DIR/docker-compose.yml}
+PTE_COLLOCATIONS_CSV=${PTE_COLLOCATIONS_CSV:-$BACKEND_DIR/../docs/pte/pte_academic_collocations.csv}
 
 require_command() {
     command -v "$1" >/dev/null 2>&1 || {
@@ -88,7 +89,21 @@ sys.exit("API did not become ready. Check API logs for startup or migration fail
 PY
 }
 
+seed_pte_collocations() {
+    [[ -r "$PTE_COLLOCATIONS_CSV" ]] || {
+        printf 'Collocation CSV is missing or unreadable: %s\n' "$PTE_COLLOCATIONS_CSV" >&2
+        return 1
+    }
+    # Stream the checked-out source into the container. Production images do not
+    # contain docs/, and no host paths or temporary container copies are needed.
+    compose exec -T api python -m app.seed_pte_collocations --csv /dev/stdin < "$PTE_COLLOCATIONS_CSV"
+}
+
 start_backend() {
+    [[ -r "$PTE_COLLOCATIONS_CSV" ]] || {
+        printf 'Collocation CSV is missing or unreadable: %s\n' "$PTE_COLLOCATIONS_CSV" >&2
+        return 1
+    }
     if [[ -f "$BACKEND_DIR/.env" ]] &&
         grep -Eq '^[[:space:]]*SECRET_KEY[[:space:]]*=.*replace-with-a-generated-secret' "$BACKEND_DIR/.env"; then
         printf 'Replace the example SECRET_KEY using Configure before starting.\n' >&2
@@ -106,6 +121,11 @@ start_backend() {
         printf 'Background workers remain stopped. Fix API startup, then run Start / update again.\n' >&2
         return 1
     fi
+    printf 'Seeding academic collocations from the checked-out CSV (existing phrases are kept).\n'
+    if ! seed_pte_collocations; then
+        printf 'Collocation seeding failed; background workers remain stopped. Fix the source/configuration, then retry Start / update.\n' >&2
+        return 1
+    fi
     compose up -d --no-deps --force-recreate --wait --wait-timeout 120 prompt-worker embedding-worker common-worker pte-worker || return
     compose ps db pte-db api prompt-worker embedding-worker common-worker pte-worker
 }
@@ -119,10 +139,11 @@ clean_backend() {
 }
 
 usage() {
-    printf 'Usage: %s [build|rebuild|start|stop|clean|configure|status|logs|queue-status|migrate|--help]\n' "$0"
+    printf 'Usage: %s [build|rebuild|start|stop|clean|configure|status|logs|queue-status|migrate|seed-pte-collocations|--help]\n' "$0"
     printf 'No argument opens the menu. Uses backend/docker-compose.yml (local development stack).\n'
     printf 'BACKEND_COMPOSE_FILE can select backend/docker-compose.jetson.yml for production.\n'
     printf 'Clean retains database volumes and backups. VISUAL or EDITOR selects the configuration editor.\n'
+    printf 'Start seeds docs/pte/pte_academic_collocations.csv before starting workers. PTE_COLLOCATIONS_CSV overrides this host file.\n'
 }
 
 run_action() {
@@ -140,6 +161,7 @@ run_action() {
                 compose exec api python -m app.migrate --pte
             ;;
         10|queue-status) compose exec -T api python -m app.prompt_jobs status ;;
+        11|seed-pte-collocations) seed_pte_collocations ;;
         -h|--help) usage ;;
         *) printf 'Unknown operation: %s\n' "$1" >&2; usage >&2; return 2 ;;
     esac
@@ -157,7 +179,7 @@ fi
 trap 'printf "\nOperation interrupted.\n" >&2' INT
 while true; do
     printf '\n=== WordRecall backend (Docker Compose development stack) ===\n'
-    printf '1) Build API and worker images\n2) Rebuild API and worker images (no cache, refresh base image)\n3) Start / update stack\n4) Stop stack\n5) Clean containers and local images (keep database)\n6) Configure options\n7) Show status\n8) Follow API and worker logs (Ctrl+C to stop)\n9) Apply forward migrations\n10) Show prompt queue status\n0) Exit\n'
+    printf '1) Build API and worker images\n2) Rebuild API and worker images (no cache, refresh base image)\n3) Start / update stack\n4) Stop stack\n5) Clean containers and local images (keep database)\n6) Configure options\n7) Show status\n8) Follow API and worker logs (Ctrl+C to stop)\n9) Apply forward migrations\n10) Show prompt queue status\n11) Seed PTE collocations\n0) Exit\n'
     read -r -p 'Select operation: ' choice || break
     [[ "$choice" == 0 ]] && break
     if run_action "$choice"; then

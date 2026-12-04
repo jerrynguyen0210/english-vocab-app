@@ -27,6 +27,12 @@ def publisher(tmp_path, monkeypatch):
     (backend / ".env").write_text(
         "SECRET_KEY=test-only-placeholder\nPOSTGRES_PASSWORD=test-only-placeholder\n"
     )
+    (repo / "docs/pte").mkdir(parents=True)
+    (repo / "docs/pte/pte_academic_collocations.csv").write_text(
+        "id,collocation,component_1,component_1_pos,component_2,component_2_pos\n"
+        "1,academic career,academic,adj,career,n\n"
+    )
+    monkeypatch.delenv("PTE_COLLOCATIONS_CSV", raising=False)
     build = tmp_path / "export"
     build.mkdir()
     (build / "index.html").write_text("New public SPA")
@@ -66,7 +72,10 @@ else:
 import json, os, sys
 args = sys.argv[1:]
 if args[0] == "inspect":
-    print(os.environ.get("MOCK_CURRENT_VOLUME", "existing-volume"))
+    if args[-1] == "existing-managed-pte-db":
+        print(os.environ.get("MOCK_CURRENT_PTE_VOLUME", "existing-pte-volume"))
+    else:
+        print(os.environ.get("MOCK_CURRENT_VOLUME", "existing-volume"))
     sys.exit(0)
 if args == ["compose", "version"]:
     sys.exit(0)
@@ -77,9 +86,13 @@ if operation == ["ps", "-q", "api"]:
     print("existing-managed-api")
 elif operation == ["ps", "-a", "-q", "db"]:
     print("existing-managed-db")
+elif operation == ["ps", "-a", "-q", "pte-db"]:
+    print("existing-managed-pte-db")
 elif operation == ["config", "--format", "json"]:
-    print(json.dumps({"volumes": {"postgres_data": {"name": "existing-volume"}}}))
+    print(json.dumps({"volumes": {"postgres_data": {"name": "existing-volume"}, "pte_postgres_data": {"name": "existing-pte-volume"}}}))
 if os.environ.get("MOCK_BUILD_FAIL") and operation[0] == "build":
+    sys.exit(1)
+if os.environ.get("MOCK_SEED_FAIL") and "app.seed_pte_collocations" in operation:
     sys.exit(1)
 """,
     }
@@ -148,12 +161,18 @@ def test_export_cannot_contain_source_or_environment_files(publisher):
 @pytest.mark.skipif(
     os.geteuid() == 0, reason="Jetson entry point intentionally rejects root"
 )
-def test_existing_database_volume_must_match_before_deployment(publisher, monkeypatch):
+@pytest.mark.parametrize("database", ["db", "pte-db"])
+def test_existing_database_volume_must_match_before_deployment(
+    publisher, monkeypatch, database
+):
     run, root, old, _build, log = publisher
-    monkeypatch.setenv("MOCK_CURRENT_VOLUME", "different-existing-data")
+    monkeypatch.setenv(
+        "MOCK_CURRENT_VOLUME" if database == "db" else "MOCK_CURRENT_PTE_VOLUME",
+        "different-existing-data",
+    )
     result = run(orchestrate=True)
     assert result.returncode != 0
-    assert "Database storage differs" in result.stderr
+    assert f"{database} storage differs" in result.stderr
     assert (root / "current").resolve() == old
     operations = [json.loads(line) for line in log.read_text().splitlines()]
     assert not any(operation[0] in {"build", "stop", "up"} for operation in operations)
@@ -251,9 +270,14 @@ def test_production_compose_preserves_data_namespace_and_removes_dev_exposure(tm
         production["volumes"]["postgres_data"]["name"]
         == development["volumes"]["postgres_data"]["name"]
     )
+    assert (
+        production["volumes"]["pte_postgres_data"]["name"]
+        == development["volumes"]["pte_postgres_data"]["name"]
+    )
     api = production["services"]["api"]
     assert api["ports"][0]["host_ip"] == "127.0.0.1"
     assert not production["services"]["db"].get("ports")
+    assert not production["services"]["pte-db"].get("ports")
     assert "--reload" not in api["command"]
     assert all(
         mount["target"] not in {"/app/app", "/app/migrations"}
@@ -264,3 +288,21 @@ def test_production_compose_preserves_data_namespace_and_removes_dev_exposure(tm
     assert json.loads(api["environment"]["CORS_ORIGINS"]) == [
         "https://vocab.jerryitdev.com"
     ]
+
+
+@pytest.mark.skipif(
+    os.geteuid() == 0, reason="Jetson entry point intentionally rejects root"
+)
+def test_failed_collocation_seed_keeps_previous_spa_and_workers_stopped(
+    publisher, monkeypatch
+):
+    run, root, old, _build, log = publisher
+    monkeypatch.setenv("MOCK_SEED_FAIL", "1")
+    result = run(orchestrate=True)
+    assert result.returncode != 0
+    assert "Collocation seeding failed" in result.stderr
+    assert (root / "current").resolve() == old
+    operations = [json.loads(line) for line in log.read_text().splitlines()]
+    assert not any(
+        operation[0] == "up" and "pte-worker" in operation for operation in operations
+    )

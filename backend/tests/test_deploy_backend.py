@@ -22,6 +22,12 @@ def deployment(tmp_path, monkeypatch):
         "APP_ENVIRONMENT=test\nSECRET_KEY=test-only-placeholder\n"
     )
     (root / "backend/docker-compose.yml").write_text("services: {}\n")
+    (root / "docs/pte").mkdir(parents=True)
+    (root / "docs/pte/pte_academic_collocations.csv").write_text(
+        "id,collocation,component_1,component_1_pos,component_2,component_2_pos\n"
+        "1,academic career,academic,adj,career,n\n"
+    )
+    monkeypatch.delenv("PTE_COLLOCATIONS_CSV", raising=False)
     commands = tmp_path / "commands.jsonl"
     binary = tmp_path / "bin"
     binary.mkdir()
@@ -40,7 +46,7 @@ operation = arguments[5:]
 with open(os.environ["MOCK_DOCKER_LOG"], "a") as output:
     output.write(json.dumps(operation) + "\\n")
 failure = os.environ.get("MOCK_DOCKER_FAIL")
-if operation[0] == failure or (failure == "up:api" and operation[0] == "up" and operation[-1] == "api"):
+if operation[0] == failure or (failure == "up:api" and operation[0] == "up" and operation[-1] == "api") or (failure == "seed" and "app.seed_pte_collocations" in operation):
     sys.exit(1)
 """)
     docker.chmod(0o755)
@@ -58,7 +64,11 @@ if operation[0] == failure or (failure == "up:api" and operation[0] == "up" and 
             text=True,
             timeout=10,
         )
-        calls = [json.loads(line) for line in commands.read_text().splitlines()]
+        calls = (
+            [json.loads(line) for line in commands.read_text().splitlines()]
+            if commands.exists()
+            else []
+        )
         return result, calls
 
     return run
@@ -143,6 +153,16 @@ def test_start_builds_both_and_waits_for_migrations_before_starting_worker(deplo
         ],
         ["exec", "-T", "api", "python", "-"],
         [
+            "exec",
+            "-T",
+            "api",
+            "python",
+            "-m",
+            "app.seed_pte_collocations",
+            "--csv",
+            "/dev/stdin",
+        ],
+        [
             "up",
             "-d",
             "--no-deps",
@@ -168,7 +188,7 @@ def test_start_builds_both_and_waits_for_migrations_before_starting_worker(deplo
     ]
 
 
-@pytest.mark.parametrize("failure", ["build", "up:api", "exec"])
+@pytest.mark.parametrize("failure", ["build", "up:api", "exec", "seed"])
 def test_start_never_starts_worker_after_build_or_api_failure(deployment, failure):
     result, calls = deployment("start", failure)
     assert result.returncode != 0
@@ -184,5 +204,15 @@ def test_start_never_starts_worker_after_build_or_api_failure(deployment, failur
                 "pte-worker",
             ]
         ]
-    if failure == "exec":
-        assert "Background workers remain stopped" in result.stderr
+    if failure in {"exec", "seed"}:
+        assert "workers remain stopped" in result.stderr
+
+
+def test_missing_source_fails_before_touching_services(
+    deployment, monkeypatch, tmp_path
+):
+    monkeypatch.setenv("PTE_COLLOCATIONS_CSV", str(tmp_path / "missing.csv"))
+    result, calls = deployment("start")
+    assert result.returncode != 0
+    assert "missing or unreadable" in result.stderr
+    assert calls == []

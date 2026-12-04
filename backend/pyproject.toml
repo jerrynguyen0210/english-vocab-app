@@ -39,7 +39,8 @@ addopts = "-ra"
 target-version = "py312"
 
 [tool.mypy]
-files = ["app", "migrations"]
+files = ["app", "migrations", "pte_migrations"]
+explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 check_untyped_defs = true
 disallow_untyped_defs = true

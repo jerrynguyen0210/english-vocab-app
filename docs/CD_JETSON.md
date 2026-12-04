@@ -11,6 +11,13 @@ The existing Backend and Client workflow files are now reusable checks called
 by the combined workflow. If branch protection requires the previous check
 names, update its required checks to the names shown by the combined workflow.
 
+The backend workflow checks both migration histories, runs SQLite tests and
+PostgreSQL API/upgrade/import tests, and exercises the application and separate
+PTE schemas against disposable PostgreSQL services. It validates the collocation
+CSV, seeds it twice and verifies the resulting unique-entry count. Client checks
+cover lint, TypeScript and unit/component tests. Deployment checks include shell
+syntax, ShellCheck and mocked startup/seeding failure paths.
+
 ## 1. Prepare the board once
 
 Follow [the Jetson deployment guide](DEPLOY_JETSON.md), retaining the existing
@@ -106,7 +113,8 @@ Jetson deployment → Run workflow → main** after configuration. No GitHub set
 secrets or board configuration are created automatically by these repository files.
 
 Inspect the `deploy` job for the successful commit SHA, then open the website
-and check sign-in and a review page. The board fetches the tested SHA and only
+and check sign-in, Home's two-column chart, and PTE Learn/Practice from the bottom
+navigation. A newly registered account should select Emma Wilson. The board fetches the tested SHA and only
 fast-forwards its checkout; it refuses local modifications, divergence and stale
 runs. It never resets the checkout or cleans ignored configuration.
 
@@ -118,6 +126,14 @@ The workflow builds JavaScript on GitHub rather than requiring modern Node on
 the Nano. Backend images are built natively on the board using the existing
 Dockerfile. A slow Nano build can exceed the 60-minute deployment job timeout;
 inspect board state before retrying an interrupted deployment.
+
+Backend update order is: build all images, verify both existing database volumes,
+start the databases, stop old workers, start the API with guarded migrations,
+wait for the new API, seed `docs/pte/pte_academic_collocations.csv`, then recreate
+all workers. Seeding streams the tested checkout's CSV into the container;
+existing phrases are skipped. The production SPA is published after this succeeds.
+No LLM generation runs as part of deployment or seeding. The PTE worker handles
+question generation after users start sessions.
 
 ## Failures and recovery
 
@@ -131,6 +147,12 @@ inspect board state before retrying an interrupted deployment.
 - **Backend or migration failure:** inspect the API logs and persistent migration
   backups using the production Compose file. Workers may remain stopped until
   API startup succeeds. Fix forward, push, then deploy the new commit.
+- **Collocation seeding failure:** workers stay stopped and the new SPA is not
+  published. Check the tracked CSV and PTE database configuration, fix the cause,
+  and rerun the current `main` deployment. The import is transactional; existing
+  collocations are preserved and retries skip duplicates. To inspect or seed a
+  selected file manually, use `devops/manage_pte_database.sh --docker` with the
+  same production Compose project and `BACKEND_COMPOSE_FILE`.
 - **Frontend check failure:** the existing publisher restores the previous
   frontend link on local-check failure. A public-check failure after local
   success keeps the verified local release active and reports failure.

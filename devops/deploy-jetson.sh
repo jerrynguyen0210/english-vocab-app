@@ -62,7 +62,9 @@ done
 [[ "$DOMAIN" =~ ^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$ ]] || die 'Invalid public hostname'
 [[ "$BASE_DIR" =~ ^/[a-zA-Z0-9_./-]+$ && "$BASE_DIR" != / ]] || die 'Release directory must be an absolute path without spaces'
 for port in "$PORT" "$API_PORT"; do
-  [[ "$port" =~ ^[0-9]{1,5}$ ]] && ((10#$port >= 1024 && 10#$port <= 65535)) || die 'Ports must be in 1024..65535'
+  if ! [[ "$port" =~ ^[0-9]{1,5}$ ]] || ! ((10#$port >= 1024 && 10#$port <= 65535)); then
+    die 'Ports must be in 1024..65535'
+  fi
 done
 [[ "$PORT" != "$API_PORT" ]] || die 'Nginx and API must use different ports'
 [[ $(uname -m) == aarch64 ]] || die 'Run deployment on the ARM64 Jetson; build the SPA on another machine if needed'
@@ -95,22 +97,34 @@ if ((SKIP_BACKEND == 0)); then
   if [[ -z "$api_id" ]] && command -v ss >/dev/null && [[ -n $(ss -H -ltn "sport = :$API_PORT") ]]; then
     die 'The API port belongs to another deployment. Match its Compose project/data configuration before proceeding, or use --skip-backend.'
   fi
-  db_id=$(docker compose --project-directory "$REPO_ROOT/backend" -f "$COMPOSE_FILE" ps -a -q db)
-  if [[ -n "$db_id" ]]; then
-    expected_volume=$(docker compose --project-directory "$REPO_ROOT/backend" -f "$COMPOSE_FILE" config --format json | \
-      python3 -c 'import json,sys; print(json.load(sys.stdin)["volumes"]["postgres_data"]["name"])')
-    current_volume=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}' "$db_id")
-    [[ -n "$current_volume" && "$current_volume" == "$expected_volume" ]] || die 'Database storage differs from the production definition. Set POSTGRES_VOLUME_NAME to the existing named volume, or explicitly preserve the existing bind mount; no update was performed.'
-  elif command -v ss >/dev/null && [[ -n $(ss -H -ltn 'sport = :5432') ]]; then
-    die 'An existing unmanaged PostgreSQL listener was found. Match its data configuration before starting a new database.'
-  fi
+  for database in db pte-db; do
+    volume_key=postgres_data
+    volume_setting=POSTGRES_VOLUME_NAME
+    database_port=5432
+    if [[ "$database" == pte-db ]]; then
+      volume_key=pte_postgres_data
+      volume_setting=PTE_POSTGRES_VOLUME_NAME
+      database_port=5433
+    fi
+    db_id=$(docker compose --project-directory "$REPO_ROOT/backend" -f "$COMPOSE_FILE" ps -a -q "$database")
+    if [[ -n "$db_id" ]]; then
+      expected_volume=$(docker compose --project-directory "$REPO_ROOT/backend" -f "$COMPOSE_FILE" config --format json | \
+        python3 -c 'import json,sys; print(json.load(sys.stdin)["volumes"][sys.argv[1]]["name"])' "$volume_key")
+      current_volume=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}' "$db_id")
+      [[ -n "$current_volume" && "$current_volume" == "$expected_volume" ]] || die "$database storage differs from the production definition. Set $volume_setting to its existing named volume, or preserve its existing bind mount; no update was performed."
+    elif command -v ss >/dev/null && [[ -n $(ss -H -ltn "sport = :$database_port") ]]; then
+      die "An unmanaged PostgreSQL listener was found on $database_port. Match its data configuration before starting $database."
+    fi
+  done
 fi
 
 if [[ -n "$WEB_BUILD_DIR" ]]; then
   [[ -s "$WEB_BUILD_DIR/index.html" && ! -d "$WEB_BUILD_DIR/server" ]] || die 'Prebuilt directory must contain SPA index.html, not Expo server output'
   WEB_BUILD_DIR=$(cd -- "$WEB_BUILD_DIR" && pwd -P)
 else
-  command -v node >/dev/null && command -v npm >/dev/null || die 'Use --web-build-dir or install a compatible Node 24+ runtime'
+  if ! command -v node >/dev/null || ! command -v npm >/dev/null; then
+    die 'Use --web-build-dir or install a compatible Node 24+ runtime'
+  fi
   node -e 'const [major, minor] = process.versions.node.split(".").map(Number); if (!((major === 24 && minor >= 3) || major >= 26)) process.exit(1)' || die 'Use Node 24.3+ / 26+, or build the SPA on the Pi/laptop and pass --web-build-dir'
   BUILD_DIR=$(mktemp -d)
   log "Building SPA for https://$DOMAIN using the repository lockfile"
@@ -134,12 +148,12 @@ fi
 curl -fsS --max-time 10 "http://127.0.0.1:$API_PORT/health" >/dev/null || die 'Backend is not healthy; current website was not published'
 
 if ((CONFIGURE_NGINX == 1)); then
-  log 'Updating only this app’s explicitly selected Nginx site'
+  log "Updating only this app's explicitly selected Nginx site"
   config=$(mktemp)
   backup=$(mktemp)
   had_config=0
   had_link=0
-  if sudo test -e "$SITE_FILE"; then sudo cat "$SITE_FILE" > "$backup"; had_config=1; fi
+  if sudo test -e "$SITE_FILE"; then sudo cp -- "$SITE_FILE" "$backup"; had_config=1; fi
   if [[ -L "$SITE_LINK" ]]; then had_link=1; fi
   cat > "$config" <<EOF
 # managed-by: english-vocab-app-jetson

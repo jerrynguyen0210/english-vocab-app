@@ -27,6 +27,19 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      pte-postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: vocab
+          POSTGRES_PASSWORD: vocab
+          POSTGRES_DB: vocab_pte
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U vocab -d vocab_pte"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +52,16 @@ jobs:
       - run: python -m pip install -e '.[dev]'
       - run: python -m nltk.downloader -e wordnet
       - name: Generate ephemeral CI configuration
-        run: python -c 'import os, secrets; open(os.environ["GITHUB_ENV"], "a").write("SECRET_KEY=" + secrets.token_urlsafe(48) + "\nDATABASE_URL=postgresql+psycopg://vocab:vocab@localhost:5432/vocab\n")'
+        run: |
+          python - <<'PY'
+          import os
+          import secrets
+          with open(os.environ["GITHUB_ENV"], "a") as output:
+              output.write("SECRET_KEY=" + secrets.token_urlsafe(48) + "\n")
+              output.write("APP_ENVIRONMENT=test\n")
+              output.write("DATABASE_URL=postgresql+psycopg://vocab:vocab@localhost:5432/vocab\n")
+              output.write("PTE_DATABASE_URL=postgresql+psycopg://vocab:vocab@localhost:5433/vocab_pte\n")
+          PY
       - name: Reject edits to existing migrations
         env:
           MIGRATION_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -47,10 +69,42 @@ jobs:
       - run: python -m ruff check .
       - run: python -m mypy
       - run: python -m pytest
-      - name: Exercise API flows against isolated PostgreSQL schemas
-        run: python -m pytest tests/api
+      - name: Exercise API, schema upgrades and collocation imports on PostgreSQL
+        run: >-
+          python -m pytest tests/api tests/test_default_teacher_migration.py
+          tests/test_pte_collocation_recall_migration.py tests/test_seed_pte_collocations.py
+          tests/test_manage_pte_database.py
         env:
           TEST_POSTGRES_URL: postgresql+psycopg://vocab:vocab@localhost:5432/vocab
       - run: python -m app.migrate
+      - name: Apply and check the separate PTE schema
+        run: |
+          python -m app.migrate --pte
+          python - <<'PY'
+          from alembic import command
+          from alembic.config import Config
+          from app.core.pte_database import get_pte_engine
+          config = Config("alembic.ini")
+          config.set_main_option("script_location", "pte_migrations")
+          with get_pte_engine().connect() as connection:
+              config.attributes["connection"] = connection
+              command.check(config)
+          PY
+          python -m app.migrate --pte
+      - name: Seed the shipped collocations twice and verify the stored count
+        run: |
+          python -m app.seed_pte_collocations --dry-run
+          python -m app.seed_pte_collocations
+          python -m app.seed_pte_collocations --csv /dev/stdin < ../docs/pte/pte_academic_collocations.csv
+          python - <<'PY'
+          from sqlalchemy import func, select
+          from app.core.pte_database import get_pte_engine
+          from app.models.pte_collocation import PteCollocation
+          from app.seed_pte_collocations import DEFAULT_CSV, read_collocations
+          entries, _ = read_collocations(DEFAULT_CSV)
+          with get_pte_engine().connect() as connection:
+              count = connection.scalar(select(func.count()).select_from(PteCollocation))
+          assert count == len(entries), "PTE CSV seed count differs from the validated source"
+          PY
       - run: alembic check
       - run: python -m app.migrate
