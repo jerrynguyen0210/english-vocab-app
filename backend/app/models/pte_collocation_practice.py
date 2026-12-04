@@ -1,7 +1,7 @@
 """Owned collocation sessions and question snapshots in the account database."""
 
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 from sqlalchemy import JSON, CheckConstraint, Float, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
@@ -101,10 +101,10 @@ class UserPteCollocationLearned(Base):
     example: Mapped[str] = mapped_column(Text)
     explanation: Mapped[str] = mapped_column(Text)
     learned_at: Mapped[datetime] = mapped_column(UTCDateTime())
-    repetitions: Mapped[int] = mapped_column(default=1, server_default="1")
-    interval_days: Mapped[int] = mapped_column(default=1, server_default="1")
+    repetitions: Mapped[int] = mapped_column(default=0, server_default="0")
+    interval_days: Mapped[int] = mapped_column(default=0, server_default="0")
     ease_factor: Mapped[float] = mapped_column(Float, default=2.5, server_default="2.5")
     due_at: Mapped[datetime] = mapped_column(
-        UTCDateTime(), default=lambda: datetime.now(UTC) + timedelta(days=1), index=True
+        UTCDateTime(), default=lambda: datetime.now(UTC), index=True
     )
     last_reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime())

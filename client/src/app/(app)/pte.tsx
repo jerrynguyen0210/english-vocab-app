@@ -90,9 +90,11 @@ export default function PteScreen() {
           </Pressable>
         </View>
         <View style={styles.panel}>
+          <ThemedText style={styles.methodHeading}>Practice method</ThemedText>
           <View
             accessibilityRole="radiogroup"
             accessibilityLabel="Practice method"
+            style={styles.methodSelector}
           >
             {(['yesterday', 'sm2'] as const).map((method) => (
               <Pressable
@@ -103,25 +105,27 @@ export default function PteScreen() {
                 }
                 accessibilityState={{ checked: recallMethod === method }}
                 onPress={() => setRecallMethod(method)}
-                style={styles.checkboxRow}
+                style={({ pressed }) => [
+                  styles.methodOption,
+                  recallMethod === method && styles.methodSelected,
+                  pressed && styles.methodPressed,
+                ]}
               >
-                <View
+                {recallMethod === method && (
+                  <ThemedText style={styles.methodCheck}>✓</ThemedText>
+                )}
+                <ThemedText
                   style={[
-                    styles.checkbox,
-                    recallMethod === method && styles.checked,
+                    styles.methodLabel,
+                    recallMethod === method && styles.methodLabelSelected,
                   ]}
                 >
-                  {recallMethod === method && (
-                    <ThemedText style={styles.checkmark}>●</ThemedText>
-                  )}
-                </View>
-                <ThemedText style={styles.label}>
                   {method === 'yesterday' ? 'Yesterday' : 'SM-2 recall'}
                 </ThemedText>
               </Pressable>
             ))}
           </View>
-          <ThemedText style={styles.detail}>
+          <ThemedText accessibilityLiveRegion="polite" style={styles.detail}>
             {recallMethod === 'yesterday'
               ? 'Collocations learned in the past 24 hours.'
               : 'Collocations due for spaced recall.'}
@@ -174,6 +178,45 @@ const styles = StyleSheet.create({
     padding: 18,
     gap: 14,
   },
+  methodHeading: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  methodSelector: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    padding: 6,
+    borderRadius: 18,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  methodOption: {
+    flexGrow: 1,
+    flexBasis: 120,
+    minHeight: 50,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  methodSelected: { backgroundColor: colors.primary },
+  methodPressed: { opacity: 0.75 },
+  methodLabel: {
+    color: colors.secondary,
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '600',
+    flexShrink: 1,
+    textAlign: 'center',
+  },
+  methodLabelSelected: { color: colors.surface, fontWeight: '700' },
+  methodCheck: { color: colors.surface, fontSize: 16, fontWeight: '700' },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',

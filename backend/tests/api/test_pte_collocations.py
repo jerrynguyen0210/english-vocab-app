@@ -525,14 +525,13 @@ def test_sm2_recall_due_selection_advancement_failure_and_idempotency(
     db = api[1]
     learned = db.scalar(select(UserPteCollocationLearned))
     original_date = learned.learned_at
-    assert learned.due_at == original_date + timedelta(days=1)
-    assert learned.repetitions == 1
-    empty = practice(api, method="sm2")
-    assert process_one(db.get_bind())
-    assert poll(api, empty["id"])["status"] == "complete"
+    assert learned.due_at == original_date
+    assert learned.repetitions == 0
+    assert learned.interval_days == 0
+    assert learned.last_reviewed_at is None
     assert not practice_generator
 
-    for expected_interval in [6, 15]:
+    for expected_interval in [1, 6, 15]:
         db.refresh(learned)
         recall_clock[0] = learned.due_at
         queued = practice(api, method="sm2")
@@ -544,6 +543,9 @@ def test_sm2_recall_due_selection_advancement_failure_and_idempotency(
         assert learned.interval_days == expected_interval
         assert learned.due_at == recall_clock[0] + timedelta(days=expected_interval)
         assert learned.learned_at == original_date
+        empty = practice(api, method="sm2")
+        assert process_one(db.get_bind())
+        assert poll(api, empty["id"])["status"] == "complete"
 
     recall_clock[0] = learned.due_at
     queued = practice(api, method="sm2")

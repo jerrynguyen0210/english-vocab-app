@@ -404,8 +404,7 @@ def answer_question(
                         example=question.example,
                         explanation=question.explanation,
                         learned_at=question.answered_at,
-                        due_at=question.answered_at + timedelta(days=1),
-                        last_reviewed_at=question.answered_at,
+                        due_at=question.answered_at,
                     )
                 )
         if question.practice_method is not None:
