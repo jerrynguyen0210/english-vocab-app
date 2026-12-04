@@ -15,6 +15,10 @@ export default function AppLayout() {
           options={{ title: 'Add word', headerShown: false }}
         />
         <Stack.Screen
+          name="pte"
+          options={{ title: 'PTE', headerShown: false }}
+        />
+        <Stack.Screen
           name="review-preparation"
           options={{ title: 'Review preparation', headerShown: false }}
         />

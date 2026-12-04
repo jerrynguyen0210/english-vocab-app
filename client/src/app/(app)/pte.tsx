@@ -1,0 +1,179 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { AppScreen } from '@/components/app-screen';
+import { NavigationLink } from '@/components/navigation-link';
+import { ThemedText } from '@/components/themed-text';
+import { WordwellColors as colors } from '@/constants/wordwell-theme';
+
+export default function PteScreen() {
+  const [collocation, setCollocation] = useState(true);
+  const [count, setCount] = useState('10');
+  const [message, setMessage] = useState('');
+  const validCount =
+    /^[1-9]\d*$/.test(count) && Number.isSafeInteger(Number(count));
+  const canStart = collocation && validCount;
+
+  return (
+    <AppScreen selected="Home">
+      <View style={styles.content}>
+        <NavigationLink href="/" label="Back to Home" style={styles.back}>
+          <ThemedText style={styles.backText}>← Back to Home</ThemedText>
+        </NavigationLink>
+        <ThemedText accessibilityRole="header" style={styles.title}>
+          PTE
+        </ThemedText>
+        <View style={styles.panel}>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityLabel="Collocation"
+            accessibilityState={{ checked: collocation }}
+            onPress={() => {
+              setCollocation((value) => !value);
+              setMessage('');
+            }}
+            style={styles.checkboxRow}
+          >
+            <View style={[styles.checkbox, collocation && styles.checked]}>
+              {collocation && (
+                <ThemedText style={styles.checkmark}>✓</ThemedText>
+              )}
+            </View>
+            <ThemedText style={styles.label}>Collocation</ThemedText>
+          </Pressable>
+          <ThemedText nativeID="collocation-count-label" style={styles.label}>
+            Number of collocations
+          </ThemedText>
+          <TextInput
+            accessibilityLabel="Number of collocations"
+            accessibilityLabelledBy="collocation-count-label"
+            value={count}
+            onChangeText={(value) => {
+              setCount(value);
+              setMessage('');
+            }}
+            inputMode="numeric"
+            keyboardType="number-pad"
+            placeholder="e.g. 10"
+            placeholderTextColor={colors.placeholder}
+            style={styles.input}
+          />
+          {!validCount && (
+            <ThemedText accessibilityLiveRegion="polite" style={styles.error}>
+              Enter a whole number greater than zero.
+            </ThemedText>
+          )}
+          {!collocation && (
+            <ThemedText accessibilityLiveRegion="polite" style={styles.detail}>
+              Select Collocation to continue.
+            </ThemedText>
+          )}
+        </View>
+        {(['Learn', 'Practice'] as const).map((action) => (
+          <Pressable
+            key={action}
+            accessibilityRole="button"
+            accessibilityLabel={action}
+            accessibilityState={{ disabled: !canStart }}
+            disabled={!canStart}
+            onPress={() =>
+              setMessage(
+                `PTE ${action.toLowerCase()} sessions are not available yet.`,
+              )
+            }
+            style={({ pressed }) => [
+              styles.button,
+              action === 'Learn'
+                ? styles.primaryButton
+                : styles.secondaryButton,
+              (!canStart || pressed) && styles.dimmed,
+            ]}
+          >
+            <ThemedText
+              style={[styles.buttonText, action === 'Learn' && styles.white]}
+            >
+              {action}
+            </ThemedText>
+          </Pressable>
+        ))}
+        {!!message && (
+          <ThemedText accessibilityLiveRegion="polite" style={styles.detail}>
+            {message}
+          </ThemedText>
+        )}
+      </View>
+    </AppScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
+    padding: 22,
+    paddingBottom: 36,
+    gap: 16,
+  },
+  back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  backText: { color: colors.primary, fontSize: 14 },
+  title: {
+    color: colors.text,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '800',
+  },
+  panel: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 18,
+    gap: 14,
+  },
+  checkboxRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 44,
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checked: { backgroundColor: colors.primary, borderColor: colors.primary },
+  checkmark: { color: colors.surface, fontSize: 17, lineHeight: 20 },
+  label: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  input: {
+    minHeight: 50,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    padding: 12,
+    color: colors.text,
+    fontSize: 16,
+    backgroundColor: colors.background,
+  },
+  button: {
+    minHeight: 54,
+    borderRadius: 13,
+    padding: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryButton: { backgroundColor: colors.primary },
+  secondaryButton: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  buttonText: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  white: { color: colors.surface },
+  dimmed: { opacity: 0.5 },
+  detail: { color: colors.secondary, fontSize: 14, lineHeight: 20 },
+  error: { color: colors.error, fontSize: 14, lineHeight: 20 },
+});

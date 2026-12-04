@@ -101,6 +101,15 @@ export default function HomeScreen() {
                 </ThemedText>
               </NavigationLink>
               <NavigationLink
+                href="/pte"
+                label="PTE"
+                style={[styles.action, styles.primaryAction]}
+              >
+                <ThemedText style={[styles.actionText, styles.primaryText]}>
+                  PTE
+                </ThemedText>
+              </NavigationLink>
+              <NavigationLink
                 href="/review-preparation"
                 label="Start review"
                 style={[styles.action, styles.secondaryAction]}
