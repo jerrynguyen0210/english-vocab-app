@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.pte_database import get_pte_engine
 from app.llm.openrouter_collocations import generate_collocation_questions
+from app.llm.openrouter_pte import generate_pte_questions
 from app.llm.openrouter_review import ReviewError
 from app.models import (
     PteCollocation,
@@ -21,11 +22,17 @@ from app.models import (
     UserPteCollocationLearned,
 )
 from app.schemas.common_words import (
+    BankWord,
     CommonAnswerResult,
     CommonBatchStatus,
     CommonQuestion,
+    GeneratedCommonBatch,
 )
-from app.schemas.pte_collocations import BankCollocation, GeneratedCollocationBatch
+from app.schemas.pte_collocations import (
+    BankCollocation,
+    GeneratedCollocationBatch,
+    GeneratedCollocationQuestion,
+)
 from app.services.accounts import lock_account, lock_account_by_id
 from app.services.errors import (
     CommonGenerationUnavailable,
@@ -86,12 +93,15 @@ def batch_status(db: Session, batch: PteCollocationBatch) -> CommonBatchStatus:
     )
 
 
-def start_batch(db: Session, user: User, count: int) -> CommonBatchStatus:
-    get_pte_engine()
+def start_batch(
+    db: Session, user: User, count: int, *, source: Literal["bank", "learned"] = "bank"
+) -> CommonBatchStatus:
+    if source == "bank":
+        get_pte_engine()
     lock_account(db, user)
     expire_jobs(db, user.id)
     batch = db.get(PteCollocationBatch, user.id, populate_existing=True)
-    if batch is not None and batch.count == count:
+    if batch is not None and batch.count == count and batch.source == source:
         result = batch_status(db, batch)
         if result.status in {"pending", "generating", "ready"}:
             db.commit()
@@ -101,6 +111,7 @@ def start_batch(db: Session, user: User, count: int) -> CommonBatchStatus:
         db.add(batch)
     batch.id = uuid.uuid4()
     batch.count = count
+    batch.source = source
     batch.status = "pending"
     batch.question_ids = []
     batch.available_at = datetime.now(UTC)
@@ -137,6 +148,109 @@ def generate_batch(db: Session, user_id: uuid.UUID, batch_id: uuid.UUID) -> None
     model = generation_model(user)
     settings = get_settings()
     deadline = time.monotonic() + settings.common_words_timeout_seconds
+    if batch.source == "learned":
+        words = [
+            BankWord(
+                id=row.collocation_id,
+                word=row.word,
+                ipa=row.ipa,
+                part_of_speech=row.part_of_speech,
+                english_explanation=row.explanation,
+                example_sentence=row.example,
+            )
+            for row in db.scalars(
+                select(UserPteCollocationLearned)
+                .where(
+                    UserPteCollocationLearned.user_id == user_id,
+                )
+                .order_by(func.random())
+                .limit(count)
+            )
+        ]
+        db.commit()
+        prepared = prepare_learned_questions(words, model=model, deadline=deadline)
+        selected = {word.id: word.word for word in words}
+    else:
+        prepared, selected = prepare_bank_questions(
+            db, count, model=model, deadline=deadline
+        )
+    lock_account_by_id(db, user_id)
+    db.refresh(user)
+    batch = db.scalar(
+        select(PteCollocationBatch)
+        .where(PteCollocationBatch.user_id == user_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if (
+        batch is None
+        or batch.id != batch_id
+        or batch.status != "generating"
+        or batch.available_at <= datetime.now(UTC)
+        or user.selected_teacher_id != teacher_id
+    ):
+        raise CommonGenerationUnavailable(
+            "This collocation session changed. Please retry."
+        )
+    by_id = {question.collocation_id: question for question in prepared}
+    ids = []
+    for collocation_id, word in selected.items():
+        generated_question = by_id[collocation_id]
+        record = PteCollocationQuestion(
+            user_id=user_id,
+            collocation_id=collocation_id,
+            word=word,
+            **generated_question.model_dump(exclude={"collocation_id"}),
+        )
+        db.add(record)
+        db.flush()
+        ids.append(str(record.id))
+    batch.question_ids = ids
+    batch.status = "ready" if ids else "complete"
+    db.commit()
+
+
+def prepare_learned_questions(
+    words: list[BankWord], *, model: str, deadline: float
+) -> list[GeneratedCollocationQuestion]:
+    settings = get_settings()
+    prepared = []
+    for offset in range(0, len(words), 10):
+        chunk = words[offset : offset + 10]
+        generated = generate_pte_questions(
+            chunk,
+            model=model,
+            api_key=settings.openrouter_api_key.get_secret_value(),
+            base_url=settings.openrouter_url,
+            timeout=deadline - time.monotonic(),
+        )
+        questions = GeneratedCommonBatch(questions=generated).questions
+        if len(questions) != len(chunk) or {q.common_word_id for q in questions} != {
+            word.id for word in chunk
+        }:
+            raise ValueError("Incomplete learned collocation batch")
+        by_id = {word.id: word for word in chunk}
+        for question in questions:
+            word = by_id[question.common_word_id]
+            prepared.append(
+                GeneratedCollocationQuestion(
+                    collocation_id=word.id,
+                    ipa=word.ipa,
+                    part_of_speech=word.part_of_speech,
+                    example=word.example_sentence,
+                    explanation=word.english_explanation,
+                    question="Choose the meaning of the collocation.",
+                    choices=question.choices,
+                    correct_index=question.correct_index,
+                )
+            )
+    return prepared
+
+
+def prepare_bank_questions(
+    db: Session, count: int, *, model: str, deadline: float
+) -> tuple[list[GeneratedCollocationQuestion], dict[uuid.UUID, str]]:
+    settings = get_settings()
     # Sample distinct bank rows; never ask the LLM to invent or select vocabulary.
     with Session(get_pte_engine()) as bank_db:
         collocations = [
@@ -166,42 +280,7 @@ def generate_batch(db: Session, user_id: uuid.UUID, batch_id: uuid.UUID) -> None
         }:
             raise ValueError("Incomplete collocation batch")
         prepared.extend(questions)
-    lock_account_by_id(db, user_id)
-    db.refresh(user)
-    batch = db.scalar(
-        select(PteCollocationBatch)
-        .where(
-            PteCollocationBatch.user_id == user_id,
-        )
-        .with_for_update()
-        .execution_options(populate_existing=True)
-    )
-    if (
-        batch is None
-        or batch.id != batch_id
-        or batch.status != "generating"
-        or batch.available_at <= datetime.now(UTC)
-        or user.selected_teacher_id != teacher_id
-    ):
-        raise CommonGenerationUnavailable(
-            "This collocation session changed. Please retry."
-        )
-    by_id = {question.collocation_id: question for question in prepared}
-    ids = []
-    for item in collocations:
-        generated_question = by_id[item.id]
-        record = PteCollocationQuestion(
-            user_id=user_id,
-            collocation_id=item.id,
-            word=item.collocation,
-            **generated_question.model_dump(exclude={"collocation_id"}),
-        )
-        db.add(record)
-        db.flush()
-        ids.append(str(record.id))
-    batch.question_ids = ids
-    batch.status = "ready"
-    db.commit()
+    return prepared, {item.id: item.collocation for item in collocations}
 
 
 def process_one(engine: Engine) -> bool:

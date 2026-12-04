@@ -609,6 +609,18 @@ Repeating a start request with the same count resumes
 an unfinished session; changing the count starts a replacement session.
 Incorrect answers do not add, update or remove learned collocations.
 
+The PTE **Practice** button uses the same question layout as Learn and reviews
+only the signed-in account's learned collocations. It starts a session with
+`POST /api/v1/pte-collocations/practice/batches` (for example `{"count": 10}`),
+then uses the same polling and answer endpoints. The worker randomly selects from
+the account's learned collection and generates fresh meaning choices using its
+saved definitions and examples. It does not read the shared vocabulary bank.
+If no collocations have been learned, Practice prompts the user to learn some
+first. Practice answers preserve the original learned content and timestamp.
+Switching between Learn and Practice replaces the account's current collocation
+session; repeated starts in the same mode and count resume unfinished questions.
+Apply migration `0029` and restart the API and PTE worker before using Practice.
+
 Before using collocation learning, apply the new application migration and seed
 the separate bank, then start or restart the PTE worker with the updated code:
 

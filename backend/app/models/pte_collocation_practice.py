@@ -15,6 +15,9 @@ class PteCollocationBatch(Base):
     __table_args__ = (
         CheckConstraint("count BETWEEN 1 AND 50", name="ck_pte_collocation_count"),
         CheckConstraint(
+            "source IN ('bank', 'learned')", name="ck_pte_collocation_source"
+        ),
+        CheckConstraint(
             "status IN ('pending', 'generating', 'ready', 'complete', 'failed')",
             name="ck_pte_collocation_status",
         ),
@@ -25,6 +28,9 @@ class PteCollocationBatch(Base):
     )
     id: Mapped[uuid.UUID] = mapped_column(unique=True, default=uuid.uuid4)
     count: Mapped[int]
+    source: Mapped[str] = mapped_column(
+        String(16), default="bank", server_default="bank"
+    )
     status: Mapped[str] = mapped_column(String(16), default="pending")
     question_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     available_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)

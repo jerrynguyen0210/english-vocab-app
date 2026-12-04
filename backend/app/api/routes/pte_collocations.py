@@ -17,6 +17,16 @@ from app.services.pte_collocations import answer_question, read_batch, start_bat
 router = APIRouter(prefix="/pte-collocations")
 
 
+@router.post("/practice/batches", response_model=CommonBatchStatus, status_code=202)
+def start_collocation_practice(
+    body: CollocationBatchRequest, response: Response, db: DB, user: CurrentUser
+) -> CommonBatchStatus:
+    with service_errors():
+        result = start_batch(db, user, body.count, source="learned")
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
 @router.post("/batches", response_model=CommonBatchStatus, status_code=202)
 def start_collocation_batch(
     body: CollocationBatchRequest, response: Response, db: DB, user: CurrentUser

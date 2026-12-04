@@ -76,6 +76,7 @@ export async function loadCommonWords(
   signal?: AbortSignal,
   bank: PracticeBank = 'common',
   count = 10,
+  source: 'bank' | 'learned' = 'bank',
 ): Promise<readonly CommonWordQuestion[]> {
   if (signal?.aborted) throw new Error('Request cancelled');
   const controller = new AbortController();
@@ -91,7 +92,7 @@ export async function loadCommonWords(
           const response = await authenticatedFetch(
             batchId
               ? `${bankPath(bank)}/batches/${batchId}`
-              : `${bankPath(bank)}/batches`,
+              : `${bankPath(bank)}/${source === 'learned' ? 'practice/' : ''}batches`,
             batchId
               ? { signal: controller.signal }
               : {
@@ -234,4 +235,16 @@ export function answerPteCollocation(
   selectedIndex: number,
 ): Promise<CommonAnswer> {
   return answerCommonQuestion(questionId, selectedIndex, 'pte-collocations');
+}
+
+export function loadLearnedPteCollocations(
+  count: number,
+  signal?: AbortSignal,
+): Promise<readonly CommonWordQuestion[]> {
+  if (!Number.isInteger(count) || count < 1 || count > 50) {
+    return Promise.reject(
+      new CommonWordsError('Choose between 1 and 50 collocations.'),
+    );
+  }
+  return loadCommonWords(signal, 'pte-collocations', count, 'learned');
 }

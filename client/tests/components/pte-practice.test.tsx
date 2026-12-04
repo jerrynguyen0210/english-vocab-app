@@ -3,127 +3,105 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import PteScreen from '@/app/(app)/pte';
 import PtePracticeScreen from '@/app/(app)/pte-practice';
+import {
+  answerPteCollocation,
+  loadLearnedPteCollocations,
+  loadPteCollocations,
+} from '@/services/common-words';
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
   useLocalSearchParams: jest.fn(),
+  useFocusEffect: (callback: React.EffectCallback) =>
+    jest.requireActual('react').useEffect(callback, [callback]),
   Link: ({ children }: React.PropsWithChildren) => <>{children}</>,
 }));
-
+jest.mock('@/components/pronunciation-button', () => ({
+  PronunciationButton: () => null,
+}));
+jest.mock('@/services/common-words', () => ({
+  loadLearnedPteCollocations: jest.fn(),
+  loadPteCollocations: jest.fn(),
+  answerPteCollocation: jest.fn(),
+}));
+const question = {
+  id: 'learned-question',
+  word: 'abstract concept',
+  ipa: '/test/',
+  partOfSpeech: 'noun phrase',
+  example: 'Justice is an abstract concept.',
+  explanation: 'Choose the meaning.',
+  question: 'Choose the meaning of the collocation.',
+  choices: [
+    'An idea without physical form',
+    'A payment',
+    'A journey',
+    'A weather event',
+  ] as const,
+};
 beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(useLocalSearchParams).mockReturnValue({ count: '2' });
+  jest.mocked(loadLearnedPteCollocations).mockResolvedValue([question]);
+  jest.mocked(answerPteCollocation).mockResolvedValue({
+    result: 'correct',
+    correctIndex: 0,
+    explanation: 'A learned explanation.',
+  });
 });
-
-test('Practice allows exactly one source and stays independent of Learn settings', async () => {
+test('Practice opens learned collocations independently of Learn settings', async () => {
   await render(<PteScreen />);
-  await fireEvent.changeText(
-    screen.getByLabelText('Number of collocations'),
-    '2',
-  );
-  await fireEvent.press(screen.getByRole('button', { name: 'Practice' }));
-  expect(router.push).toHaveBeenCalledWith('/pte-practice');
+  expect(screen.getByText('Review your learned collocations.')).toBeTruthy();
   await fireEvent.changeText(
     screen.getByLabelText('Number of collocations'),
     '0',
   );
-  expect(screen.getByRole('button', { name: 'Practice' })).toBeEnabled();
-  await fireEvent.changeText(
-    screen.getByLabelText('Number of collocations'),
-    '2',
-  );
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Collocation' }));
-  expect(screen.getByRole('button', { name: 'Practice' })).toBeEnabled();
-  expect(screen.getByRole('radio', { name: 'Yesterday' })).toBeChecked();
-  expect(screen.getByRole('radio', { name: 'SM-2 recall' })).not.toBeChecked();
-  await fireEvent.press(screen.getByRole('radio', { name: 'SM-2 recall' }));
-  expect(screen.getByRole('button', { name: 'Practice' })).toBeEnabled();
-  expect(screen.getByRole('radio', { name: 'Yesterday' })).not.toBeChecked();
-  expect(screen.getByRole('radio', { name: 'SM-2 recall' })).toBeChecked();
-  await fireEvent.press(screen.getByRole('radio', { name: 'SM-2 recall' }));
-  expect(screen.getByRole('radio', { name: 'SM-2 recall' })).toBeChecked();
-  await fireEvent.press(screen.getByRole('radio', { name: 'Yesterday' }));
-  expect(screen.getByRole('radio', { name: 'Yesterday' })).toBeChecked();
-  expect(screen.getByRole('radio', { name: 'SM-2 recall' })).not.toBeChecked();
+  await fireEvent.press(screen.getByRole('button', { name: 'Practice' }));
+  expect(router.push).toHaveBeenCalledWith('/pte-practice');
 });
-
-test('button and Enter submissions give feedback, prevent duplicate scoring, and complete the session', async () => {
+test('Practice shares the Learn layout, loads learned data, grades answers and starts again', async () => {
   await render(<PtePracticeScreen />);
+  expect(loadLearnedPteCollocations).toHaveBeenCalledWith(
+    2,
+    expect.any(AbortSignal),
+  );
+  expect(loadPteCollocations).not.toHaveBeenCalled();
+  expect(screen.getByText('abstract concept')).toBeTruthy();
+  expect(screen.getByText('Collocation 1 of 1')).toBeTruthy();
   expect(
-    screen.getByText('We will _____ the teams for better efficiency.'),
+    screen.getByRole('progressbar', { name: 'Practice progress' }),
   ).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled();
-  const input = screen.getByLabelText('Your answer');
-  await fireEvent.changeText(input, '   ');
-  await fireEvent(input, 'submitEditing');
-  expect(screen.queryByText('Correct!')).toBeNull();
-  await fireEvent.changeText(input, ' Reorganise ');
-  await fireEvent.press(screen.getByRole('button', { name: 'Check answer' }));
+  expect(screen.queryByText('Complete the sentence')).toBeNull();
+  expect(screen.queryByLabelText('Your answer')).toBeNull();
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'A. An idea without physical form' }),
+  );
+  expect(answerPteCollocation).toHaveBeenCalledWith('learned-question', 0);
   expect(screen.getByText('Correct!')).toBeTruthy();
-  await fireEvent(input, 'submitEditing');
-  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
-  expect(screen.getByText('Question 2 of 2')).toBeTruthy();
-  expect(screen.getByLabelText('Your answer').props.value).toBe('');
-  await fireEvent.changeText(screen.getByLabelText('Your answer'), 'concluson');
-  await fireEvent(screen.getByLabelText('Your answer'), 'submitEditing');
-  expect(screen.getByText('Correct answer: conclusion.')).toBeTruthy();
+  expect(screen.getByText('A learned explanation.')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Finish' }));
-  expect(screen.getByText('1 of 2 correct')).toBeTruthy();
+  expect(screen.getByText('Session complete')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Practice again' }));
-  expect(screen.getByText('Question 1 of 2')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled();
+  expect(loadLearnedPteCollocations).toHaveBeenCalledTimes(2);
 });
-
-test('accepts American spelling and supports a one-question session', async () => {
-  jest.mocked(useLocalSearchParams).mockReturnValue({ count: '1' });
+test('empty learned collection prompts learning without starter questions', async () => {
+  jest.mocked(loadLearnedPteCollocations).mockResolvedValue([]);
   await render(<PtePracticeScreen />);
-  await fireEvent.changeText(
-    screen.getByLabelText('Your answer'),
-    'reorganize',
-  );
-  await fireEvent(screen.getByLabelText('Your answer'), 'submitEditing');
-  expect(screen.getByText('Correct!')).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: 'Finish' }));
-  expect(screen.getByText('1 of 1 correct')).toBeTruthy();
-});
-
-test('limits larger requests to available starter questions', async () => {
-  jest.mocked(useLocalSearchParams).mockReturnValue({ count: '50' });
-  await render(<PtePracticeScreen />);
-  expect(screen.getByText('Question 1 of 10')).toBeTruthy();
   expect(
-    screen.getByText('This session includes all 10 available starter items.'),
+    screen.getByText(
+      'No learned collocations yet. Learn some collocations first.',
+    ),
   ).toBeTruthy();
+  expect(screen.queryByText('abstract concept')).toBeNull();
+  expect(loadPteCollocations).not.toHaveBeenCalled();
 });
-
-test('four suggestions fill the answer without submitting and update for the next question', async () => {
+test('Practice failures can be retried without switching to Learn', async () => {
+  jest
+    .mocked(loadLearnedPteCollocations)
+    .mockRejectedValueOnce(new Error('private'));
   await render(<PtePracticeScreen />);
-  expect(screen.getAllByRole('button', { name: /^Use / })).toHaveLength(4);
-  await fireEvent.press(screen.getByRole('button', { name: 'Use recognise' }));
-  expect(screen.getByLabelText('Your answer').props.value).toBe('recognise');
-  expect(screen.queryByText('Correct!')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Use reorganise' }));
-  expect(screen.getByLabelText('Your answer').props.value).toBe('reorganise');
-  expect(
-    screen.getByRole('button', { name: 'Use reorganise' }).props
-      .accessibilityState.selected,
-  ).toBe(true);
-  await fireEvent.changeText(
-    screen.getByLabelText('Your answer'),
-    'reorganize',
-  );
-  expect(
-    screen.getByRole('button', { name: 'Use reorganise' }).props
-      .accessibilityState.selected,
-  ).toBe(false);
-  await fireEvent.press(screen.getByRole('button', { name: 'Check answer' }));
-  expect(screen.getByText('Correct!')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Use recognise' })).toBeDisabled();
-  await fireEvent.press(screen.getByRole('button', { name: 'Use recognise' }));
-  expect(screen.getByLabelText('Your answer').props.value).toBe('reorganize');
-  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
-  expect(screen.getAllByRole('button', { name: /^Use / })).toHaveLength(4);
-  expect(screen.queryByRole('button', { name: 'Use recognise' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Use conclusion' })).toBeEnabled();
-  expect(screen.getByLabelText('Your answer').props.value).toBe('');
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  expect(screen.getByText('abstract concept')).toBeTruthy();
+  expect(loadPteCollocations).not.toHaveBeenCalled();
 });

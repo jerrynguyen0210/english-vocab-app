@@ -16,6 +16,37 @@ const question = {
   choices: ['Trusted', 'Slow', 'Broken', 'Expensive'],
 };
 
+test('learned practice starts its own source and polls and grades the saved session', async () => {
+  const calls = [];
+  const api = services(async (path, options) => {
+    calls.push([path, options]);
+    if (path.endsWith('/answer'))
+      return Response.json({
+        result: 'correct',
+        correctIndex: 0,
+        explanation: 'A meaning.',
+      });
+    return Response.json({
+      id: batchId,
+      status: calls.length === 1 ? 'pending' : 'ready',
+      questions: calls.length === 1 ? [] : [question],
+    });
+  });
+  const pending = api.loadLearnedPteCollocations(10);
+  await api.poll();
+  assert.deepEqual(await pending, [question]);
+  await api.answerPteCollocation('q1', 0);
+  assert.deepEqual(
+    calls.map(([path]) => path),
+    [
+      '/pte-collocations/practice/batches',
+      `/pte-collocations/batches/${batchId}`,
+      '/pte-collocations/questions/q1/answer',
+    ],
+  );
+  assert.deepEqual(JSON.parse(calls[0][1].body), { count: 10 });
+});
+
 test('collocations send the selected count, poll their batch and grade on the server', async () => {
   const calls = [];
   const api = services(async (path, options) => {

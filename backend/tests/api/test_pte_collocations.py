@@ -17,10 +17,51 @@ from app.models import (
     PteCollocationQuestion,
     UserPteCollocationLearned,
 )
+from app.schemas.common_words import GeneratedCommonQuestion
 from app.schemas.pte_collocations import GeneratedCollocationQuestion
 from app.services.pte_collocations import process_one
 
 START = "/api/v1/pte-collocations/batches"
+PRACTICE = "/api/v1/pte-collocations/practice/batches"
+
+
+@pytest.fixture
+def practice_generator(monkeypatch):
+    calls = []
+
+    def generate(words, **kwargs):
+        calls.append(words)
+        return [
+            GeneratedCommonQuestion(
+                common_word_id=word.id,
+                question="Choose the meaning of the word.",
+                choices=[
+                    "An academic expression",
+                    "A payment",
+                    "A journey",
+                    "A weather event",
+                ],
+                correct_index=0,
+            )
+            for word in words
+        ]
+
+    monkeypatch.setattr(
+        "app.services.pte_collocations.generate_pte_questions", generate
+    )
+    return calls
+
+
+def practice(api, count=3, headers=None):
+    response = api[0].post(PRACTICE, headers=headers or api[2], json={"count": count})
+    assert response.status_code == 202, response.text
+    return response.json()
+
+
+def poll(api, batch_id):
+    response = api[0].get(f"{START}/{batch_id}", headers=api[2])
+    assert response.status_code == 200, response.text
+    return response.json()
 
 
 @pytest.fixture(autouse=True)
@@ -330,3 +371,90 @@ def test_expiry_auth_export_and_account_erasure(api, generator):
     assert db.scalar(select(func.count()).select_from(PteCollocationBatch)) == 0
     assert db.scalar(select(func.count()).select_from(PteCollocationQuestion)) == 0
     assert db.scalar(select(func.count()).select_from(UserPteCollocationLearned)) == 0
+
+
+def test_practice_selects_only_owned_learned_collocations_without_bank_access(
+    api,
+    generator,
+    practice_generator,
+    monkeypatch,
+):
+    from app.models import User
+
+    client, db, _owner, other, *_ = api
+    learning = ready(api, 3)
+    assert answer(api, learning["questions"][0]["id"]).status_code == 200
+    assert answer(api, learning["questions"][1]["id"], 1).status_code == 200
+    learned = db.scalar(select(UserPteCollocationLearned))
+    first_learned = learned.learned_at
+    other_id = db.scalar(select(User.id).where(User.id != learned.user_id))
+    db.add(
+        UserPteCollocationLearned(
+            user_id=other_id,
+            collocation_id=uuid.uuid4(),
+            word="other person's phrase",
+            ipa="/test/",
+            part_of_speech="noun phrase",
+            example="Another example.",
+            explanation="Another meaning.",
+            learned_at=datetime.now(UTC),
+        )
+    )
+    db.commit()
+
+    def no_bank():
+        raise AssertionError("Practice must not access the shared PTE bank")
+
+    monkeypatch.setattr("app.services.pte_collocations.get_pte_engine", no_bank)
+    queued = practice(api, 3)
+    assert queued["id"] != learning["id"]
+    assert practice(api, 3)["id"] == queued["id"]
+    assert process_one(db.get_bind())
+    response = poll(api, queued["id"])
+    assert len(response["questions"]) == 1
+    assert response["questions"][0]["word"] == learned.word
+    assert [word.id for chunk in practice_generator for word in chunk] == [
+        learned.collocation_id
+    ]
+    assert practice(api, 3) == response
+    assert client.get(f"{START}/{queued['id']}", headers=other).status_code == 404
+    assert (
+        answer(api, response["questions"][0]["id"], 1).json()["result"] == "incorrect"
+    )
+    db.refresh(learned)
+    assert learned.learned_at == first_learned
+    next_batch = practice(api, 3)
+    assert process_one(db.get_bind())
+    assert (
+        answer(api, poll(api, next_batch["id"])["questions"][0]["id"]).json()["result"]
+        == "correct"
+    )
+    db.refresh(learned)
+    assert learned.learned_at == first_learned
+    assert db.scalar(select(func.count()).select_from(UserPteCollocationLearned)) == 2
+
+
+def test_practice_empty_collection_completes_without_llm_or_bank_fallback(
+    api, practice_generator
+):
+    queued = practice(api)
+    assert process_one(api[1].get_bind())
+    assert poll(api, queued["id"])["status"] == "complete"
+    assert poll(api, queued["id"])["questions"] == []
+    assert not practice_generator
+    assert api[0].post(PRACTICE, json={"count": 3}).status_code == 401
+
+
+def test_invalid_practice_generation_fails_without_partial_questions(
+    api, generator, monkeypatch
+):
+    learning = ready(api, 1)
+    answer(api, learning["questions"][0]["id"])
+    monkeypatch.setattr(
+        "app.services.pte_collocations.generate_pte_questions",
+        lambda *args, **kwargs: [],
+    )
+    queued = practice(api)
+    assert process_one(api[1].get_bind())
+    assert poll(api, queued["id"])["status"] == "failed"
+    assert api[1].scalar(select(func.count()).select_from(PteCollocationQuestion)) == 1
