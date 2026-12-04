@@ -4,7 +4,10 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AppScreen } from '@/components/app-screen';
 import { NavigationLink } from '@/components/navigation-link';
 import { ThemedText } from '@/components/themed-text';
-import { WordwellColors as colors } from '@/constants/wordwell-theme';
+import {
+  WordwellColors as colors,
+  LearningStyles,
+} from '@/constants/wordwell-theme';
 
 export default function PteScreen() {
   const [collocation, setCollocation] = useState(true);
@@ -25,9 +28,20 @@ export default function PteScreen() {
           <ThemedText style={styles.backText}>← Back to Home</ThemedText>
         </NavigationLink>
         <ThemedText accessibilityRole="header" style={styles.title}>
-          PTE
+          PTE English
+        </ThemedText>
+        <ThemedText style={styles.detail}>
+          Build your academic English with collocations: words often used
+          together, such as “conduct research”.
         </ThemedText>
         <View style={styles.panel}>
+          <ThemedText style={styles.stepLabel}>LEARN SOMETHING NEW</ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.methodHeading}>
+            Learn collocations
+          </ThemedText>
+          <ThemedText style={styles.detail}>
+            Choose a small set of phrases, then answer one question at a time.
+          </ThemedText>
           <Pressable
             accessibilityRole="checkbox"
             accessibilityLabel="Collocation"
@@ -48,6 +62,12 @@ export default function PteScreen() {
             Number of collocations
           </ThemedText>
           <TextInput
+            aria-invalid={!validCount}
+            accessibilityHint={
+              !validCount
+                ? 'Enter a whole number from 1 to 50.'
+                : 'Choose from 1 to 50 collocations.'
+            }
             accessibilityLabel="Number of collocations"
             accessibilityLabelledBy="collocation-count-label"
             value={count}
@@ -90,7 +110,12 @@ export default function PteScreen() {
           </Pressable>
         </View>
         <View style={styles.panel}>
-          <ThemedText style={styles.methodHeading}>Practice method</ThemedText>
+          <ThemedText style={styles.stepLabel}>
+            REMEMBER WHAT YOU LEARNED
+          </ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.methodHeading}>
+            Practice method
+          </ThemedText>
           <View
             accessibilityRole="radiogroup"
             accessibilityLabel="Practice method"
@@ -128,7 +153,7 @@ export default function PteScreen() {
           <ThemedText accessibilityLiveRegion="polite" style={styles.detail}>
             {recallMethod === 'yesterday'
               ? 'Collocations learned in the past 24 hours.'
-              : 'Collocations due for spaced recall.'}
+              : 'Review phrases when they are due. SM-2 is the method that schedules your spaced practice.'}
           </ThemedText>
           <Pressable
             accessibilityRole="button"
@@ -154,34 +179,23 @@ export default function PteScreen() {
 }
 
 const styles = StyleSheet.create({
+  stepLabel: { ...LearningStyles.eyebrow },
   content: {
-    width: '100%',
-    maxWidth: 600,
-    alignSelf: 'center',
     padding: 22,
-    paddingBottom: 36,
     gap: 16,
+    ...LearningStyles.page,
   },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   backText: { color: colors.primary, fontSize: 14 },
   title: {
-    color: colors.text,
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: '800',
+    ...LearningStyles.title,
   },
   panel: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 18,
     gap: 14,
+    ...LearningStyles.panel,
   },
   methodHeading: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: '700',
+    ...LearningStyles.heading,
   },
   methodSelector: {
     flexDirection: 'row',
@@ -234,23 +248,23 @@ const styles = StyleSheet.create({
   },
   checked: { backgroundColor: colors.primary, borderColor: colors.primary },
   checkmark: { color: colors.surface, fontSize: 17, lineHeight: 20 },
-  label: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  label: {
+    color: colors.text,
+    ...LearningStyles.label,
+  },
   input: {
-    minHeight: 50,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
     padding: 12,
     color: colors.text,
-    fontSize: 16,
     backgroundColor: colors.background,
+    ...LearningStyles.input,
   },
   button: {
-    minHeight: 54,
-    borderRadius: 13,
     padding: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    ...LearningStyles.button,
   },
   primaryButton: { backgroundColor: colors.primary },
   secondaryButton: {
@@ -258,9 +272,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  buttonText: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  buttonText: {
+    color: colors.text,
+    ...LearningStyles.buttonText,
+  },
   white: { color: colors.surface },
   dimmed: { opacity: 0.5 },
-  detail: { color: colors.secondary, fontSize: 14, lineHeight: 20 },
-  error: { color: colors.error, fontSize: 14, lineHeight: 20 },
+  detail: {
+    ...LearningStyles.body,
+  },
+  error: {
+    color: colors.error,
+    ...LearningStyles.label,
+  },
 });

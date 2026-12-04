@@ -1,7 +1,11 @@
 import { useRef, useState, type ComponentRef } from 'react';
+import { Image } from 'expo-image';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { WordwellColors as colors } from '@/constants/wordwell-theme';
+import {
+  WordwellColors as colors,
+  LearningStyles,
+} from '@/constants/wordwell-theme';
 import { useTeacherSelection } from '@/context/teacher-selection';
 
 export function TeacherSelection() {
@@ -23,14 +27,18 @@ export function TeacherSelection() {
     <View style={styles.card}>
       <View style={styles.row}>
         <View style={styles.avatar} accessible={false}>
-          <ThemedText style={styles.illustration}>🧑‍🏫</ThemedText>
+          <Image
+            source={require('@/assets/images/wordwell/account-primary.svg')}
+            style={{ width: 28, height: 28 }}
+            accessible={false}
+          />
         </View>
         <View style={styles.details}>
           <ThemedText style={styles.title} accessibilityRole="header">
             Teacher
           </ThemedText>
           <ThemedText style={styles.description}>
-            Choose your teacher.
+            Choose the voice you hear when practising pronunciation.
           </ThemedText>
         </View>
       </View>
@@ -144,12 +152,8 @@ const fontFamily = Platform.select({
 const styles = StyleSheet.create({
   card: {
     marginTop: 24,
-    padding: 22,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
     gap: 20,
+    ...LearningStyles.panel,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   avatar: {
@@ -166,44 +170,35 @@ const styles = StyleSheet.create({
   details: { flex: 1, minWidth: 0, gap: 5 },
   title: {
     fontFamily,
-    fontSize: 25,
-    lineHeight: 32,
-    fontWeight: '800',
-    color: colors.text,
+    ...LearningStyles.heading,
   },
   description: {
     fontFamily,
-    fontSize: 13,
-    lineHeight: 20,
-    color: colors.secondary,
+    ...LearningStyles.body,
   },
   field: { gap: 7 },
   label: {
     fontFamily,
-    fontSize: 12,
-    lineHeight: 18,
     color: colors.secondary,
+    ...LearningStyles.label,
   },
   select: {
-    minHeight: 50,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 12,
+    ...LearningStyles.input,
   },
   selectExpanded: { borderColor: colors.primary },
   name: {
     flexShrink: 1,
     fontFamily,
-    fontSize: 14,
-    lineHeight: 22,
     color: colors.text,
-    fontWeight: '400',
+    ...LearningStyles.label,
   },
   placeholder: { color: colors.placeholder },
   chevron: { color: colors.secondary, fontSize: 18 },

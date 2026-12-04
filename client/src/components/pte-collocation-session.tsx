@@ -5,7 +5,10 @@ import { AppScreen } from '@/components/app-screen';
 import { NavigationLink } from '@/components/navigation-link';
 import { PronunciationButton } from '@/components/pronunciation-button';
 import { ThemedText } from '@/components/themed-text';
-import { WordwellColors as colors } from '@/constants/wordwell-theme';
+import {
+  WordwellColors as colors,
+  LearningStyles,
+} from '@/constants/wordwell-theme';
 import {
   answerPteCollocation,
   loadPteCollocations,
@@ -172,6 +175,12 @@ function PteLearnSession({
   return (
     <AppScreen selected="PTE">
       <View style={styles.content}>
+        <ThemedText accessibilityRole="header" style={styles.pageTitle}>
+          {practice ? 'Practise collocations' : 'Learn collocations'}
+        </ThemedText>
+        <ThemedText style={styles.detail}>
+          Read the example, listen to the word, then choose the best answer.
+        </ThemedText>
         <View style={styles.header}>
           <ThemedText style={styles.brand}>PTE ENGLISH</ThemedText>
           <View style={styles.sessionInfo}>
@@ -321,7 +330,7 @@ function PteLearnSession({
             )}
             {selected === null ? (
               <ThemedText style={styles.hint}>
-                Tap an answer to continue
+                Choose one answer to check your understanding
               </ThemedText>
             ) : feedback ? (
               <>
@@ -363,13 +372,11 @@ function PteLearnSession({
 }
 
 const styles = StyleSheet.create({
+  pageTitle: { ...LearningStyles.title },
   content: {
-    width: '100%',
-    maxWidth: 900,
-    alignSelf: 'center',
     padding: 22,
-    paddingBottom: 36,
     gap: 16,
+    ...LearningStyles.page,
   },
   header: {
     flexDirection: 'row',
@@ -380,7 +387,9 @@ const styles = StyleSheet.create({
   },
   brand: { color: colors.primary, fontSize: 14, fontWeight: '800' },
   sessionInfo: { flexDirection: 'row', gap: 14, alignItems: 'center' },
-  detail: { color: colors.secondary, fontSize: 14, fontWeight: '600' },
+  detail: {
+    ...LearningStyles.body,
+  },
   track: {
     height: 6,
     borderRadius: 6,
@@ -390,12 +399,8 @@ const styles = StyleSheet.create({
   },
   fill: { height: '100%', borderRadius: 6, backgroundColor: colors.primary },
   card: {
-    padding: 22,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
     gap: 12,
+    ...LearningStyles.panel,
   },
   wordRow: {
     flexDirection: 'row',
@@ -456,11 +461,9 @@ const styles = StyleSheet.create({
   },
   letter: { color: colors.primary, fontSize: 16, fontWeight: '800' },
   optionText: {
-    color: colors.text,
-    fontSize: 16,
-    lineHeight: 23,
-    fontWeight: '600',
     flexShrink: 1,
+    ...LearningStyles.body,
+    color: colors.text,
   },
   correct: {
     backgroundColor: colors.successBackground,
@@ -472,21 +475,20 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.7 },
   hint: {
-    color: colors.secondary,
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: '600',
     textAlign: 'center',
     marginTop: 8,
+    ...LearningStyles.body,
   },
   next: {
-    minHeight: 54,
     backgroundColor: colors.primary,
     padding: 14,
-    borderRadius: 13,
     justifyContent: 'center',
     alignItems: 'center',
+    ...LearningStyles.button,
   },
-  white: { color: colors.surface, fontWeight: '700' },
+  white: {
+    color: colors.surface,
+    ...LearningStyles.buttonText,
+  },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
 });

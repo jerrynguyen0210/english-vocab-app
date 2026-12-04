@@ -9,6 +9,7 @@ import {
   Pressable,
   StyleSheet,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -19,6 +20,7 @@ import { AuthLabel } from '@/components/auth-label';
 import { AuthSubmit } from '@/components/auth-submit';
 import { AuthFormShell, type AuthValues } from '@/components/auth-form-shell';
 import { ThemedText } from '@/components/themed-text';
+import { LearningStyles } from '@/constants/wordwell-theme';
 import { AuthColors as colors } from '@/constants/auth-theme';
 import { useSession } from '@/context/session';
 import { AuthError } from '@/services/auth';
@@ -51,6 +53,8 @@ export function AuthForm({
   signUp?: boolean;
   reauthenticate?: boolean;
 }) {
+  const { width } = useWindowDimensions();
+  const wide = Platform.OS === 'web' && width >= 1000 && !reauthenticate;
   const session = useSession();
   const fieldId = useId();
   const nameInput = useRef<InputInstance>(null);
@@ -151,267 +155,319 @@ export function AuthForm({
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.content}>
-            <View style={styles.brand} accessible accessibilityLabel="Wordwell">
-              <View style={styles.brandMark}>
-                <ThemedText style={styles.brandLetter}>W</ThemedText>
+          <View style={[styles.content, wide && styles.wideContent]}>
+            {wide && (
+              <View style={styles.welcomePanel}>
+                <ThemedText style={styles.welcomeEyebrow}>
+                  ENGLISH, ONE WORD AT A TIME
+                </ThemedText>
+                <ThemedText style={styles.welcomeTitle}>
+                  Words you learn. Confidence you keep.
+                </ThemedText>
+                <ThemedText style={styles.welcomeBody}>
+                  Build a vocabulary you can use in everyday life, study, and
+                  your PTE preparation.
+                </ThemedText>
+                {[
+                  [
+                    '01',
+                    'Find your words',
+                    'Save useful words with clear meanings.',
+                  ],
+                  [
+                    '02',
+                    'Learn in context',
+                    'See how words work in sentences.',
+                  ],
+                  [
+                    '03',
+                    'Remember with practice',
+                    'Come back for short review sessions.',
+                  ],
+                ].map(([number, title, detail]) => (
+                  <View key={number} style={styles.welcomeStep}>
+                    <ThemedText style={styles.stepNumber}>{number}</ThemedText>
+                    <View style={styles.stepCopy}>
+                      <ThemedText style={styles.stepTitle}>{title}</ThemedText>
+                      <ThemedText style={styles.welcomeBody}>
+                        {detail}
+                      </ThemedText>
+                    </View>
+                  </View>
+                ))}
               </View>
-              <ThemedText style={styles.brandName}>Wordwell</ThemedText>
-            </View>
-            <View
-              style={[styles.introduction, signUp && styles.signUpIntroduction]}
-            >
-              <ThemedText style={styles.title} accessibilityRole="header">
-                {signUp ? 'Create your account' : 'Welcome back'}
-              </ThemedText>
-              <ThemedText style={styles.subtitle}>
-                {reauthenticate
-                  ? 'Sign in to continue where you left off.'
-                  : signUp
-                    ? 'Begin your English vocabulary journey.'
-                    : 'Sign in to continue learning.'}
-              </ThemedText>
-            </View>
-            <AuthFormShell label={action} onSubmit={submit}>
-              <View style={[styles.form, signUp && styles.signUpForm]}>
-                {signUp ? (
-                  <View style={[styles.field, styles.nameField]}>
+            )}
+            <View style={[styles.formPanel, wide && styles.wideFormPanel]}>
+              <View
+                style={styles.brand}
+                accessible
+                accessibilityLabel="WordRecall"
+              >
+                <View style={styles.brandMark}>
+                  <ThemedText style={styles.brandLetter}>W</ThemedText>
+                </View>
+                <ThemedText style={styles.brandName}>WordRecall</ThemedText>
+              </View>
+              <View
+                style={[
+                  styles.introduction,
+                  signUp && styles.signUpIntroduction,
+                ]}
+              >
+                <ThemedText style={styles.title} accessibilityRole="header">
+                  {signUp ? 'Create your account' : 'Welcome back'}
+                </ThemedText>
+                <ThemedText style={styles.subtitle}>
+                  {reauthenticate
+                    ? 'Sign in to continue where you left off.'
+                    : signUp
+                      ? 'Begin your English vocabulary journey.'
+                      : 'Sign in to continue learning.'}
+                </ThemedText>
+              </View>
+              <AuthFormShell label={action} onSubmit={submit}>
+                <View style={[styles.form, signUp && styles.signUpForm]}>
+                  {signUp ? (
+                    <View style={[styles.field, styles.nameField]}>
+                      <AuthLabel
+                        style={styles.label}
+                        id={`${fieldId}-name-label`}
+                        inputId={`${fieldId}-name`}
+                      >
+                        Your name
+                      </AuthLabel>
+                      <TextInput
+                        ref={nameInput}
+                        nativeID={`${fieldId}-name`}
+                        name="name"
+                        aria-required
+                        importantForAutofill="yes"
+                        describedBy={
+                          nameError ? `${fieldId}-name-error` : undefined
+                        }
+                        accessibilityLabel="Your name"
+                        accessibilityLabelledBy={`${fieldId}-name-label`}
+                        accessibilityHint={nameError}
+                        aria-invalid={!!nameError}
+                        placeholder="e.g. Alex"
+                        placeholderTextColor={colors.placeholder}
+                        style={fieldStyle('name', nameError)}
+                        value={name}
+                        onChangeText={(value) => {
+                          setName(value);
+                          setError('');
+                        }}
+                        onFocus={() => setFocused('name')}
+                        onBlur={blur}
+                        autoCapitalize="words"
+                        autoComplete="name"
+                        textContentType="name"
+                        editable={!pending}
+                        returnKeyType="next"
+                        submitBehavior="submit"
+                        onSubmitEditing={
+                          Platform.OS === 'web'
+                            ? undefined
+                            : () => emailInput.current?.focus()
+                        }
+                      />
+                      <FieldError
+                        id={`${fieldId}-name-error`}
+                        message={nameError}
+                      />
+                    </View>
+                  ) : null}
+                  <View style={styles.field}>
                     <AuthLabel
                       style={styles.label}
-                      id={`${fieldId}-name-label`}
-                      inputId={`${fieldId}-name`}
+                      id={`${fieldId}-email-label`}
+                      inputId={`${fieldId}-email`}
                     >
-                      Your name
+                      Email address
                     </AuthLabel>
                     <TextInput
-                      ref={nameInput}
-                      nativeID={`${fieldId}-name`}
-                      name="name"
+                      ref={emailInput}
+                      nativeID={`${fieldId}-email`}
+                      name="email"
                       aria-required
                       importantForAutofill="yes"
                       describedBy={
-                        nameError ? `${fieldId}-name-error` : undefined
+                        emailError ? `${fieldId}-email-error` : undefined
                       }
-                      accessibilityLabel="Your name"
-                      accessibilityLabelledBy={`${fieldId}-name-label`}
-                      accessibilityHint={nameError}
-                      aria-invalid={!!nameError}
-                      placeholder="e.g. Alex"
+                      accessibilityLabel="Email address"
+                      accessibilityLabelledBy={`${fieldId}-email-label`}
+                      accessibilityHint={emailError}
+                      aria-invalid={!!emailError}
+                      placeholder="you@example.com"
                       placeholderTextColor={colors.placeholder}
-                      style={fieldStyle('name', nameError)}
-                      value={name}
+                      style={fieldStyle('email', emailError)}
+                      value={email}
                       onChangeText={(value) => {
-                        setName(value);
+                        setEmail(value);
                         setError('');
                       }}
-                      onFocus={() => setFocused('name')}
+                      onFocus={() => setFocused('email')}
                       onBlur={blur}
-                      autoCapitalize="words"
-                      autoComplete="name"
-                      textContentType="name"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      keyboardType="email-address"
+                      autoComplete="username"
+                      textContentType="username"
                       editable={!pending}
                       returnKeyType="next"
                       submitBehavior="submit"
                       onSubmitEditing={
                         Platform.OS === 'web'
                           ? undefined
-                          : () => emailInput.current?.focus()
+                          : () => passwordInput.current?.focus()
                       }
                     />
                     <FieldError
-                      id={`${fieldId}-name-error`}
-                      message={nameError}
+                      id={`${fieldId}-email-error`}
+                      message={emailError}
                     />
                   </View>
-                ) : null}
-                <View style={styles.field}>
-                  <AuthLabel
-                    style={styles.label}
-                    id={`${fieldId}-email-label`}
-                    inputId={`${fieldId}-email`}
-                  >
-                    Email address
-                  </AuthLabel>
-                  <TextInput
-                    ref={emailInput}
-                    nativeID={`${fieldId}-email`}
-                    name="email"
-                    aria-required
-                    importantForAutofill="yes"
-                    describedBy={
-                      emailError ? `${fieldId}-email-error` : undefined
-                    }
-                    accessibilityLabel="Email address"
-                    accessibilityLabelledBy={`${fieldId}-email-label`}
-                    accessibilityHint={emailError}
-                    aria-invalid={!!emailError}
-                    placeholder="you@example.com"
-                    placeholderTextColor={colors.placeholder}
-                    style={fieldStyle('email', emailError)}
-                    value={email}
-                    onChangeText={(value) => {
-                      setEmail(value);
-                      setError('');
-                    }}
-                    onFocus={() => setFocused('email')}
-                    onBlur={blur}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    keyboardType="email-address"
-                    autoComplete="username"
-                    textContentType="username"
-                    editable={!pending}
-                    returnKeyType="next"
-                    submitBehavior="submit"
-                    onSubmitEditing={
-                      Platform.OS === 'web'
-                        ? undefined
-                        : () => passwordInput.current?.focus()
-                    }
-                  />
-                  <FieldError
-                    id={`${fieldId}-email-error`}
-                    message={emailError}
-                  />
-                </View>
-                <View style={styles.field}>
-                  <AuthLabel
-                    style={styles.label}
-                    id={`${fieldId}-password-label`}
-                    inputId={`${fieldId}-password`}
-                  >
-                    Password
-                  </AuthLabel>
-                  <View
-                    style={[
-                      ...fieldStyle('password', passwordError),
-                      styles.passwordRow,
-                    ]}
-                  >
-                    <TextInput
-                      ref={passwordInput}
-                      nativeID={`${fieldId}-password`}
-                      name="password"
-                      aria-required
-                      importantForAutofill="yes"
-                      describedBy={
-                        passwordError
-                          ? `${fieldId}-password-error`
-                          : signUp
-                            ? `${fieldId}-password-help`
-                            : undefined
-                      }
-                      accessibilityLabel="Password"
-                      accessibilityLabelledBy={`${fieldId}-password-label`}
-                      accessibilityHint={
-                        passwordError ?? 'Use 12 to 128 characters.'
-                      }
-                      aria-invalid={!!passwordError}
-                      placeholder="••••••••"
-                      placeholderTextColor={colors.placeholder}
-                      style={styles.passwordInput}
-                      value={password}
-                      onChangeText={(value) => {
-                        setPassword(value);
-                        setError('');
-                      }}
-                      onFocus={() => setFocused('password')}
-                      onBlur={blur}
-                      secureTextEntry={!visible}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      autoComplete={
-                        signUp ? 'new-password' : 'current-password'
-                      }
-                      textContentType={signUp ? 'newPassword' : 'password'}
-                      editable={!pending}
-                      returnKeyType="go"
-                      onSubmitEditing={
-                        Platform.OS === 'web' ? undefined : () => submit()
-                      }
-                    />
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={
-                        visible ? 'Hide password' : 'Show password'
-                      }
-                      accessibilityState={{ disabled: pending }}
-                      disabled={pending}
-                      onPress={() => setVisible((value) => !value)}
-                      style={({ pressed }) => [
-                        styles.visibility,
-                        pressed && styles.pressed,
+                  <View style={styles.field}>
+                    <AuthLabel
+                      style={styles.label}
+                      id={`${fieldId}-password-label`}
+                      inputId={`${fieldId}-password`}
+                    >
+                      Password
+                    </AuthLabel>
+                    <View
+                      style={[
+                        ...fieldStyle('password', passwordError),
+                        styles.passwordRow,
                       ]}
                     >
-                      <ThemedText style={styles.visibilityText}>
-                        {visible ? 'Hide' : 'Show'}
+                      <TextInput
+                        ref={passwordInput}
+                        nativeID={`${fieldId}-password`}
+                        name="password"
+                        aria-required
+                        importantForAutofill="yes"
+                        describedBy={
+                          passwordError
+                            ? `${fieldId}-password-error`
+                            : signUp
+                              ? `${fieldId}-password-help`
+                              : undefined
+                        }
+                        accessibilityLabel="Password"
+                        accessibilityLabelledBy={`${fieldId}-password-label`}
+                        accessibilityHint={
+                          passwordError ?? 'Use 12 to 128 characters.'
+                        }
+                        aria-invalid={!!passwordError}
+                        placeholder="••••••••"
+                        placeholderTextColor={colors.placeholder}
+                        style={styles.passwordInput}
+                        value={password}
+                        onChangeText={(value) => {
+                          setPassword(value);
+                          setError('');
+                        }}
+                        onFocus={() => setFocused('password')}
+                        onBlur={blur}
+                        secureTextEntry={!visible}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete={
+                          signUp ? 'new-password' : 'current-password'
+                        }
+                        textContentType={signUp ? 'newPassword' : 'password'}
+                        editable={!pending}
+                        returnKeyType="go"
+                        onSubmitEditing={
+                          Platform.OS === 'web' ? undefined : () => submit()
+                        }
+                      />
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          visible ? 'Hide password' : 'Show password'
+                        }
+                        accessibilityState={{ disabled: pending }}
+                        disabled={pending}
+                        onPress={() => setVisible((value) => !value)}
+                        style={({ pressed }) => [
+                          styles.visibility,
+                          pressed && styles.pressed,
+                        ]}
+                      >
+                        <ThemedText style={styles.visibilityText}>
+                          {visible ? 'Hide' : 'Show'}
+                        </ThemedText>
+                      </Pressable>
+                    </View>
+                    {passwordError ? (
+                      <FieldError
+                        id={`${fieldId}-password-error`}
+                        message={passwordError}
+                      />
+                    ) : signUp ? (
+                      <ThemedText
+                        nativeID={`${fieldId}-password-help`}
+                        style={styles.helper}
+                      >
+                        Use 12–128 characters.
                       </ThemedText>
-                    </Pressable>
+                    ) : null}
                   </View>
-                  {passwordError ? (
-                    <FieldError
-                      id={`${fieldId}-password-error`}
-                      message={passwordError}
-                    />
-                  ) : signUp ? (
-                    <ThemedText
-                      nativeID={`${fieldId}-password-help`}
-                      style={styles.helper}
-                    >
-                      Use 12–128 characters.
-                    </ThemedText>
-                  ) : null}
                 </View>
-              </View>
-              <View style={[styles.actions, signUp && styles.signUpActions]}>
-                {error ? (
-                  <View
-                    ref={errorSummary}
-                    tabIndex={-1}
-                    accessibilityRole="alert"
-                    accessibilityLabel={error}
+                <View style={[styles.actions, signUp && styles.signUpActions]}>
+                  {error ? (
+                    <View
+                      ref={errorSummary}
+                      tabIndex={-1}
+                      accessibilityRole="alert"
+                      accessibilityLabel={error}
+                    >
+                      <ThemedText style={styles.errorBanner}>
+                        {error}
+                      </ThemedText>
+                    </View>
+                  ) : null}
+                  <AuthSubmit
+                    onPress={() => submit()}
+                    disabled={pending}
+                    label={
+                      pending
+                        ? signUp
+                          ? 'Creating your account'
+                          : 'Signing in'
+                        : action
+                    }
+                    style={[styles.primary, pending && styles.pressed]}
                   >
-                    <ThemedText style={styles.errorBanner}>{error}</ThemedText>
+                    {pending ? (
+                      <ActivityIndicator color={colors.surface} />
+                    ) : null}
+                    <ThemedText style={styles.primaryText}>
+                      {pending
+                        ? signUp
+                          ? 'Creating account…'
+                          : 'Signing in…'
+                        : action}
+                    </ThemedText>
+                  </AuthSubmit>
+                  <View style={styles.linkSlot}>
+                    {pending || reauthenticate ? null : (
+                      <Link
+                        replace
+                        href={signUp ? '/sign-in' : '/sign-up'}
+                        style={styles.link}
+                      >
+                        {signUp
+                          ? 'Already have an account?  Sign in'
+                          : 'New here?  Create an account'}
+                      </Link>
+                    )}
                   </View>
-                ) : null}
-                <AuthSubmit
-                  onPress={() => submit()}
-                  disabled={pending}
-                  label={
-                    pending
-                      ? signUp
-                        ? 'Creating your account'
-                        : 'Signing in'
-                      : action
-                  }
-                  style={[styles.primary, pending && styles.pressed]}
-                >
-                  {pending ? (
-                    <ActivityIndicator color={colors.surface} />
-                  ) : null}
-                  <ThemedText style={styles.primaryText}>
-                    {pending
-                      ? signUp
-                        ? 'Creating account…'
-                        : 'Signing in…'
-                      : action}
-                  </ThemedText>
-                </AuthSubmit>
-                <View style={styles.linkSlot}>
-                  {pending || reauthenticate ? null : (
-                    <Link
-                      replace
-                      href={signUp ? '/sign-in' : '/sign-up'}
-                      style={styles.link}
-                    >
-                      {signUp
-                        ? 'Already have an account?  Sign in'
-                        : 'New here?  Create an account'}
-                    </Link>
-                  )}
                 </View>
-              </View>
-            </AuthFormShell>
+              </AuthFormShell>
+            </View>
           </View>
         </KeyboardScrollView>
       </KeyboardAvoidingView>
@@ -424,15 +480,51 @@ const fontFamily = Platform.select({
   default: undefined,
 });
 const styles = StyleSheet.create({
+  wideContent: {
+    maxWidth: 1120,
+    flexDirection: 'row',
+    gap: 32,
+    paddingTop: 48,
+    paddingBottom: 48,
+  },
+  formPanel: {
+    backgroundColor: colors.surface,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 24,
+  },
+  wideFormPanel: { flex: 1, padding: 32 },
+  welcomePanel: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: 24,
+    padding: 32,
+    borderRadius: 24,
+    backgroundColor: colors.primarySoft,
+  },
+  welcomeEyebrow: { ...LearningStyles.eyebrow },
+  welcomeTitle: { ...LearningStyles.title, fontSize: 40, lineHeight: 48 },
+  welcomeBody: { ...LearningStyles.body },
+  welcomeStep: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
+  stepNumber: {
+    ...LearningStyles.label,
+    color: colors.primary,
+    backgroundColor: colors.surface,
+    padding: 10,
+    borderRadius: 12,
+  },
+  stepTitle: { ...LearningStyles.heading, fontSize: 18 },
+  stepCopy: { flex: 1, gap: 4 },
   flex: { flex: 1 },
   page: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1 },
   content: {
     width: '100%',
-    maxWidth: 441,
+    maxWidth: 520,
     alignSelf: 'center',
     paddingHorizontal: 24,
-    paddingTop: Platform.OS === 'web' ? 107 : 60,
+    paddingTop: 32,
     paddingBottom: 40,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 11 },
@@ -458,8 +550,8 @@ const styles = StyleSheet.create({
     lineHeight: 30,
     fontWeight: '800',
   },
-  introduction: { marginTop: 60 },
-  signUpIntroduction: { marginTop: 38 },
+  introduction: { marginTop: 32 },
+  signUpIntroduction: { marginTop: 24 },
   title: {
     fontFamily,
     color: colors.text,
@@ -475,15 +567,15 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     marginTop: 16,
   },
-  form: { marginTop: 56, gap: 20 },
+  form: { marginTop: 28, gap: 20 },
   signUpForm: { marginTop: 28 },
   field: { gap: 10 },
   nameField: { marginBottom: -3 },
   label: {
     fontFamily,
     color: colors.text,
-    fontSize: 13,
-    lineHeight: 16,
+    fontSize: 14,
+    lineHeight: 22,
     fontWeight: '600',
   },
   input: {
@@ -516,7 +608,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     paddingHorizontal: 14,
     paddingVertical: 14,
-    fontSize: 14,
+    fontSize: 16,
     minHeight: 48,
   },
   visibility: {
@@ -530,7 +622,7 @@ const styles = StyleSheet.create({
   visibilityText: {
     fontFamily,
     color: colors.primary,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
   helper: {
@@ -547,7 +639,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     fontWeight: '600',
   },
-  actions: { marginTop: 48, gap: 16 },
+  actions: { marginTop: 28, gap: 16 },
   signUpActions: { marginTop: 20 },
   primary: {
     backgroundColor: colors.primary,
@@ -562,8 +654,8 @@ const styles = StyleSheet.create({
   primaryText: {
     fontFamily,
     color: colors.surface,
-    fontSize: 15,
-    lineHeight: 21,
+    fontSize: 16,
+    lineHeight: 24,
     fontWeight: '600',
   },
   pressed: { opacity: 0.7 },
@@ -575,7 +667,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     fontWeight: '600',
     textAlign: 'center',
-    paddingVertical: 2,
+    paddingVertical: 12,
   },
   errorBanner: {
     fontFamily,
@@ -583,7 +675,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.errorBackground,
     borderRadius: 10,
     padding: 14,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 20,
   },
 });

@@ -74,12 +74,12 @@ export function LearningStatistics({ summary }: { summary: LearningSummary }) {
 }
 
 const styles = StyleSheet.create({
-  container: { marginTop: 28 },
+  container: { gap: 8 },
   heading: {
     color: colors.text,
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: '600',
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '700',
     marginBottom: 28,
   },
   chart: { flexDirection: 'row', gap: 8 },
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     minWidth: 28,
   },
-  tick: { color: colors.secondary, fontSize: 10, lineHeight: 16 },
+  tick: { color: colors.secondary, fontSize: 12, lineHeight: 20 },
   plotAndLabels: { flex: 1 },
   plot: { height: plotHeight },
   grid: {
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   column: { flex: 1, alignItems: 'center' },
   value: {
     color: colors.text,
-    fontSize: 11,
+    fontSize: 13,
     lineHeight: 18,
     fontWeight: '600',
     marginBottom: 3,
@@ -129,13 +129,13 @@ const styles = StyleSheet.create({
     flex: 1,
     color: colors.text,
     textAlign: 'center',
-    fontSize: 10,
-    lineHeight: 14,
+    fontSize: 12,
+    lineHeight: 18,
   },
   note: {
     color: colors.secondary,
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 20,
     marginTop: 14,
   },
 });

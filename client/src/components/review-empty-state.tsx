@@ -2,7 +2,10 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import { NavigationLink } from '@/components/navigation-link';
 import { ThemedText } from '@/components/themed-text';
-import { WordwellColors as colors } from '@/constants/wordwell-theme';
+import {
+  WordwellColors as colors,
+  LearningStyles,
+} from '@/constants/wordwell-theme';
 import { type ReviewEmptyKind } from '@/services/review';
 
 const messages = {
@@ -57,14 +60,10 @@ export function ReviewEmptyState({
 }
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 22,
     gap: 16,
     alignItems: 'stretch',
     marginTop: 20,
+    ...LearningStyles.panel,
   },
   image: { width: 78, height: 78, alignSelf: 'center' },
   title: {
@@ -75,18 +74,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   detail: {
-    color: colors.secondary,
-    fontSize: 14,
-    lineHeight: 23,
     textAlign: 'center',
+    ...LearningStyles.body,
   },
   button: {
     backgroundColor: colors.primary,
-    minHeight: 53,
     padding: 14,
-    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
+    ...LearningStyles.button,
   },
-  buttonText: { color: colors.surface, fontSize: 15, fontWeight: '600' },
+  buttonText: {
+    color: colors.surface,
+    ...LearningStyles.buttonText,
+  },
 });

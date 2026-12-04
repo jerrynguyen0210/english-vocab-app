@@ -91,6 +91,12 @@ function harness(fetch, params = {}, screen = 'review', platform = 'web') {
     '@/services/review': reviewModule,
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     'react-native': {
+      useWindowDimensions: () => ({
+        width: 375,
+        height: 812,
+        scale: 1,
+        fontScale: 1,
+      }),
       ActivityIndicator: 'Spinner',
       Pressable: 'Button',
       TextInput: 'Input',
@@ -113,7 +119,7 @@ function harness(fetch, params = {}, screen = 'review', platform = 'web') {
     '@/components/learning-statistics': { LearningStatistics: 'Statistics' },
     '@/components/navigation-link': { NavigationLink: 'Link' },
     '@/components/themed-text': { ThemedText: 'Text' },
-    '@/constants/wordwell-theme': { WordwellColors: {} },
+    '@/constants/wordwell-theme': { WordwellColors: {}, LearningStyles: {} },
   };
   const emptyModule = {};
   runInNewContext(

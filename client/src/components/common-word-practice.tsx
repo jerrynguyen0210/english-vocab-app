@@ -3,7 +3,10 @@ import { useFocusEffect } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { PronunciationButton } from '@/components/pronunciation-button';
-import { WordwellColors as colors } from '@/constants/wordwell-theme';
+import {
+  WordwellColors as colors,
+  LearningStyles,
+} from '@/constants/wordwell-theme';
 import { authenticatedFetch } from '@/services/auth';
 import { connectionMessage } from '@/services/connectivity';
 import {
@@ -346,6 +349,10 @@ export function CommonWordPractice({
 
   return (
     <View style={styles.content}>
+      <ThemedText style={styles.studyHint}>
+        Read each word and choose its meaning. Listen to the pronunciation
+        whenever you need to.
+      </ThemedText>
       {loadError ? (
         <View style={styles.card}>
           <ThemedText accessibilityRole="alert" style={styles.body}>
@@ -676,28 +683,19 @@ export function CommonWordPractice({
 }
 
 const styles = StyleSheet.create({
+  studyHint: { ...LearningStyles.body, marginBottom: 8 },
   content: { gap: 12, paddingTop: 20 },
   revealCard: { gap: 8 },
   savePrompt: { gap: 6 },
   card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 20,
     gap: 16,
+    ...LearningStyles.panel,
   },
   body: {
-    color: colors.secondary,
-    fontSize: 13,
-    lineHeight: 21,
-    fontWeight: '400',
+    ...LearningStyles.body,
   },
   heading: {
-    color: colors.text,
-    fontSize: 19,
-    lineHeight: 27,
-    fontWeight: '700',
+    ...LearningStyles.heading,
   },
   word: { color: colors.text, fontSize: 32, lineHeight: 40, fontWeight: '800' },
   wordRow: {
@@ -730,19 +728,16 @@ const styles = StyleSheet.create({
   checkmark: { color: '#fff', fontSize: 14, lineHeight: 16, fontWeight: '700' },
   autoSpeakingLabel: { color: colors.text, fontSize: 14, lineHeight: 20 },
   ipa: { color: colors.secondary, fontSize: 18, lineHeight: 28, flexShrink: 1 },
-  meaning: { fontSize: 14, lineHeight: 22, fontWeight: '600' },
+  meaning: {
+    ...LearningStyles.body,
+  },
   partOfSpeech: {
     color: colors.primary,
-    fontSize: 12,
-    lineHeight: 18,
-    fontWeight: '600',
     marginTop: -12,
+    ...LearningStyles.label,
   },
   eyebrow: {
-    color: colors.primary,
-    fontSize: 11,
-    lineHeight: 17,
-    fontWeight: '700',
+    ...LearningStyles.eyebrow,
   },
   progressRow: {
     flexDirection: 'row',
@@ -836,10 +831,8 @@ const styles = StyleSheet.create({
   },
   choiceText: {
     flex: 1,
+    ...LearningStyles.body,
     color: colors.text,
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: '600',
   },
   selectedChoice: {
     backgroundColor: colors.primarySoft,
@@ -854,10 +847,9 @@ const styles = StyleSheet.create({
   whiteText: { color: colors.surface },
   hint: {
     color: colors.secondary,
-    fontSize: 12,
-    lineHeight: 20,
     textAlign: 'center',
     paddingVertical: 4,
+    ...LearningStyles.label,
   },
   banner: { borderRadius: 12, padding: 14 },
   bannerText: { fontSize: 13, lineHeight: 21, fontWeight: '700' },
@@ -867,26 +859,21 @@ const styles = StyleSheet.create({
   errorText: { color: colors.error, fontSize: 13, lineHeight: 21 },
   previousAnswer: {
     color: colors.secondary,
-    fontSize: 12,
-    lineHeight: 20,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingTop: 12,
+    ...LearningStyles.label,
   },
   button: {
-    minHeight: 48,
-    borderRadius: 12,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 12,
+    ...LearningStyles.button,
   },
   buttonText: {
     color: colors.surface,
-    fontSize: 14,
-    lineHeight: 22,
-    fontWeight: '700',
-    textAlign: 'center',
+    ...LearningStyles.buttonText,
   },
   primaryText: { color: colors.primary },
   secondaryButton: {

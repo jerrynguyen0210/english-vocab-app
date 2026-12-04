@@ -8,7 +8,10 @@ import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { AppScreen } from '@/components/app-screen';
 import { NavigationLink } from '@/components/navigation-link';
 import { ThemedText } from '@/components/themed-text';
-import { WordwellColors as colors } from '@/constants/wordwell-theme';
+import {
+  WordwellColors as colors,
+  LearningStyles,
+} from '@/constants/wordwell-theme';
 import {
   reviewQuery,
   reviewEmptyKind,
@@ -27,13 +30,13 @@ const sources = [
   {
     key: 'recall',
     title: 'SM-2 recall',
-    detail: 'Review words scheduled as due',
+    detail: 'Words ready to review again, scheduled to help you remember',
     icon: require('@/assets/images/wordwell/prep-recall.svg'),
   },
   {
     key: 'topic',
     title: 'By topic',
-    detail: 'Search your saved word topics',
+    detail: 'Topic search is not available yet',
     icon: require('@/assets/images/wordwell/prep-topic.svg'),
   },
 ] as const;
@@ -122,11 +125,16 @@ export default function ReviewPreparationScreen() {
             Prepare your review
           </ThemedText>
           <ThemedText style={styles.detail}>
-            Choose which words to practise.
+            Choose words from your saved vocabulary. Then practise completing
+            sentences.
           </ThemedText>
         </View>
-        <View style={styles.sources}>
-          <ThemedText style={styles.label}>REVIEW SOURCE</ThemedText>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Words to review"
+          style={styles.sources}
+        >
+          <ThemedText style={styles.label}>1 · CHOOSE YOUR WORDS</ThemedText>
           {sources.map(({ key, title, detail, icon }) => (
             <Pressable
               key={key}
@@ -169,8 +177,14 @@ export default function ReviewPreparationScreen() {
         <View style={[styles.panel, source === 'topic' && styles.topicPanel]}>
           {source === 'time' ? (
             <>
-              <ThemedText style={styles.label}>SELECT TIME PERIOD</ThemedText>
-              <View style={styles.periods}>
+              <ThemedText style={styles.label}>
+                2 · CHOOSE A TIME PERIOD
+              </ThemedText>
+              <View
+                accessibilityRole="radiogroup"
+                accessibilityLabel="Review time period"
+                style={styles.periods}
+              >
                 {(['Yesterday', 'Weekly', 'Monthly'] as const).map((value) => (
                   <Pressable
                     key={value}
@@ -293,7 +307,9 @@ export default function ReviewPreparationScreen() {
                   : 'Loading ready words…'
                 : `${count} words ready`}
           </ThemedText>
-          <ThemedText style={styles.next}>Answer mode next →</ThemedText>
+          <ThemedText style={styles.next}>
+            Choose or type your answers next
+          </ThemedText>
         </View>
         {!!error && (
           <View accessibilityLiveRegion="polite">
@@ -363,27 +379,18 @@ export default function ReviewPreparationScreen() {
 }
 const styles = StyleSheet.create({
   content: {
-    width: '100%',
-    maxWidth: 600,
-    alignSelf: 'center',
     padding: 22,
-    paddingTop: 23,
-    paddingBottom: 36,
     gap: 16,
+    ...LearningStyles.page,
   },
   title: {
-    color: colors.text,
-    fontSize: 27,
-    lineHeight: 34,
-    fontWeight: '800',
+    ...LearningStyles.title,
   },
-  detail: { color: colors.secondary, fontSize: 12, lineHeight: 19 },
+  detail: {
+    ...LearningStyles.body,
+  },
   label: {
-    color: colors.secondary,
-    fontSize: 11,
-    lineHeight: 14,
-    fontWeight: '700',
-    letterSpacing: 0.8,
+    ...LearningStyles.eyebrow,
   },
   sources: { gap: 8 },
   source: {
@@ -441,12 +448,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 11,
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 14,
     fontWeight: '700',
   },
   sourceText: { flex: 1, gap: 3 },
-  sourceTitle: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  sourceTitle: {
+    ...LearningStyles.heading,
+  },
   radio: {
     width: 20,
     height: 20,
@@ -466,13 +475,9 @@ const styles = StyleSheet.create({
   },
   panel: {
     marginTop: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 13,
-    backgroundColor: colors.surface,
-    padding: 16,
     gap: 14,
     minHeight: 158,
+    ...LearningStyles.panel,
   },
   periods: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   period: {
@@ -485,12 +490,14 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   active: { backgroundColor: colors.primary, borderColor: colors.primary },
-  periodText: { color: colors.secondary, fontSize: 13, fontWeight: '600' },
+  periodText: {
+    color: colors.secondary,
+    ...LearningStyles.label,
+  },
   summary: {
     color: colors.text,
-    fontSize: 12,
-    fontWeight: '600',
     flexShrink: 1,
+    ...LearningStyles.label,
   },
   row: {
     flexDirection: 'row',
@@ -505,18 +512,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 10,
-    fontSize: 11,
     fontWeight: '700',
+    ...LearningStyles.caption,
   },
-  next: { color: colors.primary, fontSize: 11 },
+  next: {
+    color: colors.primary,
+    ...LearningStyles.label,
+    flexShrink: 1,
+    textAlign: 'right',
+  },
   button: {
     backgroundColor: colors.primary,
-    minHeight: 53,
     padding: 14,
-    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
+    ...LearningStyles.button,
   },
-  white: { color: colors.surface, fontSize: 14, fontWeight: '700' },
+  white: {
+    color: colors.surface,
+    ...LearningStyles.buttonText,
+  },
   disabled: { opacity: 0.5 },
 });

@@ -67,7 +67,7 @@ function harness(fetch) {
     },
     '@/components/navigation-link': { NavigationLink: 'Link' },
     '@/components/themed-text': { ThemedText: 'Text' },
-    '@/constants/wordwell-theme': { WordwellColors: {} },
+    '@/constants/wordwell-theme': { WordwellColors: {}, LearningStyles: {} },
   };
   const { outputText } = ts.transpileModule(
     readFileSync(

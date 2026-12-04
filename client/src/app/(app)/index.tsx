@@ -1,65 +1,225 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { Image } from 'expo-image';
+import { useCallback, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { authenticatedFetch } from '@/services/auth';
 import { connectionMessage } from '@/services/connectivity';
 import type { LearningSummary } from '@/services/review';
 import { LearningStatistics } from '@/components/learning-statistics';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { NavigationLink } from '@/components/navigation-link';
 import { AppScreen } from '@/components/app-screen';
 import { ThemedText } from '@/components/themed-text';
 import { WordwellColors as colors } from '@/constants/wordwell-theme';
 
+const paths = [
+  {
+    title: 'Grow your word bank',
+    detail: 'Save a new word, meaning, and example.',
+    href: '/add-word',
+    icon: require('@/assets/images/wordwell/add-active.svg'),
+  },
+  {
+    title: 'Explore PTE collocations',
+    detail: 'Learn academic phrases and practise recall.',
+    href: '/pte',
+    icon: require('@/assets/images/wordwell/pte-active.svg'),
+  },
+] as const;
+
 export default function HomeScreen() {
+  const { width } = useWindowDimensions();
+  const wide = width >= 900;
   const [summary, setSummary] = useState<LearningSummary | null>(null);
   const [error, setError] = useState('');
-  const [retry, setRetry] = useState(0);
+  const request = useRef(0);
+  const loadProgress = useCallback(async () => {
+    const current = ++request.current;
+    setSummary(null);
+    setError('');
+    try {
+      const response = await authenticatedFetch('/reviews/summary');
+      if (!response.ok) throw new Error();
+      const result: LearningSummary = await response.json();
+      if (current === request.current) setSummary(result);
+    } catch (failure) {
+      if (current === request.current)
+        setError(
+          connectionMessage(
+            failure,
+            'Could not load your progress. Please try again.',
+          ),
+        );
+    }
+  }, []);
   useFocusEffect(
     useCallback(() => {
-      void retry;
-      let active = true;
-      setSummary(null);
-      setError('');
-      void authenticatedFetch('/reviews/summary')
-        .then(async (response) => {
-          if (!response.ok) throw new Error();
-          const result: LearningSummary = await response.json();
-          if (active) setSummary(result);
-        })
-        .catch((failure) => {
-          if (active)
-            setError(
-              connectionMessage(
-                failure,
-                'Could not load your progress. Please try again.',
-              ),
-            );
-        });
+      void loadProgress();
       return () => {
-        active = false;
+        request.current += 1;
       };
-    }, [retry]),
+    }, [loadProgress]),
   );
   return (
     <AppScreen selected="Home">
-      <View style={styles.content}>
+      <View style={[styles.content, wide && styles.wideContent]}>
+        <View style={styles.intro}>
+          <ThemedText style={styles.eyebrow}>YOUR LEARNING SPACE</ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.title}>
+            A little practice. Lasting progress.
+          </ThemedText>
+          <ThemedText style={styles.description}>
+            Build your vocabulary, one word at a time.
+          </ThemedText>
+        </View>
+        <View style={[styles.hero, wide && styles.heroWide]}>
+          <View style={styles.heroCopy}>
+            <ThemedText style={styles.eyebrow}>MAKE IT STICK</ThemedText>
+            <ThemedText accessibilityRole="header" style={styles.heroTitle}>
+              Turn familiar words into lasting knowledge.
+            </ThemedText>
+            <ThemedText style={styles.description}>
+              Revisit your saved words and practise recalling what you’ve
+              learned.
+            </ThemedText>
+            <NavigationLink
+              href="/review-preparation"
+              label="Start a review"
+              style={styles.primaryAction}
+            >
+              <ThemedText style={styles.primaryText}>Start a review</ThemedText>
+              <ThemedText accessible={false} style={styles.primaryText}>
+                →
+              </ThemedText>
+            </NavigationLink>
+          </View>
+          {wide && (
+            <View style={styles.heroAside}>
+              <Image
+                source={require('@/assets/images/wordwell/review.svg')}
+                style={styles.heroIcon}
+                accessible={false}
+              />
+              <ThemedText style={styles.asideTitle}>
+                Learn. Recall. Repeat.
+              </ThemedText>
+              <ThemedText style={styles.asideDetail}>
+                Small steps build a stronger vocabulary.
+              </ThemedText>
+            </View>
+          )}
+        </View>
+        <View style={styles.sectionHeading}>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+            Your progress
+          </ThemedText>
+          <ThemedText style={styles.sectionDetail}>
+            Every word counts
+          </ThemedText>
+        </View>
         {summary ? (
-          <LearningStatistics summary={summary} />
+          <View style={styles.metrics}>
+            {[
+              {
+                label: 'Learned today',
+                value: summary.learned_today_count,
+                detail: 'New words & collocations',
+              },
+              {
+                label: 'Total vocabulary',
+                value: summary.total_count,
+                detail: 'Across all learning modes',
+              },
+              {
+                label: 'Saved words due',
+                value: summary.due_count,
+                detail: 'Ready for spaced recall',
+              },
+            ].map(({ label, value, detail }) => (
+              <View key={label} style={styles.metric}>
+                <ThemedText style={styles.metricLabel}>{label}</ThemedText>
+                <ThemedText style={styles.metricValue}>{value}</ThemedText>
+                <ThemedText style={styles.metricDetail}>{detail}</ThemedText>
+              </View>
+            ))}
+          </View>
         ) : error ? (
           <View accessibilityLiveRegion="polite" style={styles.errorState}>
             <ThemedText style={styles.status}>{error}</ThemedText>
             <Pressable
               accessibilityRole="button"
-              onPress={() => setRetry((value) => value + 1)}
-              style={styles.retry}
+              onPress={() => void loadProgress()}
+              style={({ pressed }) => [
+                styles.retry,
+                pressed && { opacity: 0.7 },
+              ]}
             >
               <ThemedText style={styles.retryText}>Try again</ThemedText>
             </Pressable>
           </View>
         ) : (
-          <ThemedText style={styles.status} accessibilityLiveRegion="polite">
-            Loading your learning statistics…
-          </ThemedText>
+          <View style={styles.loading} accessibilityLiveRegion="polite">
+            <ActivityIndicator color={colors.primary} />
+            <ThemedText style={styles.description}>
+              Loading your learning statistics…
+            </ThemedText>
+          </View>
         )}
+        <View style={[styles.learningGrid, wide && styles.learningGridWide]}>
+          <View style={styles.chartPanel}>
+            {summary ? (
+              <LearningStatistics summary={summary} />
+            ) : (
+              <View style={styles.progressPlaceholder}>
+                <ThemedText style={styles.sectionTitle}>
+                  Learning statistics
+                </ThemedText>
+                <ThemedText style={styles.description}>
+                  {error
+                    ? 'Your chart will appear when progress is available.'
+                    : 'Getting your latest progress…'}
+                </ThemedText>
+              </View>
+            )}
+          </View>
+          <View style={styles.paths}>
+            <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+              Keep learning
+            </ThemedText>
+            {paths.map(({ title, detail, href, icon }) => (
+              <NavigationLink
+                key={href}
+                href={href}
+                label={title}
+                style={styles.path}
+              >
+                <View style={styles.pathIcon}>
+                  <Image source={icon} style={styles.icon} accessible={false} />
+                </View>
+                <View style={styles.pathCopy}>
+                  <ThemedText style={styles.pathTitle}>{title}</ThemedText>
+                  <ThemedText style={styles.pathDetail}>{detail}</ThemedText>
+                </View>
+                <ThemedText accessible={false} style={styles.arrow}>
+                  →
+                </ThemedText>
+              </NavigationLink>
+            ))}
+            <View style={styles.tip}>
+              <ThemedText style={styles.tipTitle}>
+                A habit worth keeping
+              </ThemedText>
+              <ThemedText style={styles.pathDetail}>
+                Try using a word you’ve learned in a sentence of your own.
+              </ThemedText>
+            </View>
+          </View>
+        </View>
       </View>
     </AppScreen>
   );
@@ -68,21 +228,193 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   content: {
     width: '100%',
-    maxWidth: 600,
+    maxWidth: 1120,
     alignSelf: 'center',
-    paddingHorizontal: 22,
-    paddingTop: 12,
-    paddingBottom: 36,
+    padding: 20,
+    paddingTop: 28,
+    paddingBottom: 40,
+    gap: 24,
   },
-  status: { color: colors.secondary, marginTop: 28, textAlign: 'center' },
-  errorState: { gap: 16 },
+  wideContent: { padding: 32, paddingTop: 40, gap: 28 },
+  intro: { gap: 8 },
+  eyebrow: {
+    color: colors.primary,
+    fontSize: 12,
+    lineHeight: 18,
+    letterSpacing: 1.5,
+    fontWeight: '700',
+  },
+  title: {
+    color: colors.text,
+    fontSize: 32,
+    lineHeight: 40,
+    fontWeight: '800',
+    letterSpacing: -0.8,
+  },
+  description: { color: colors.secondary, fontSize: 16, lineHeight: 24 },
+  hero: {
+    padding: 24,
+    borderRadius: 24,
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 32,
+  },
+  heroWide: { flexDirection: 'row', padding: 36 },
+  heroCopy: { flex: 1, gap: 14 },
+  heroTitle: {
+    color: colors.text,
+    fontSize: 28,
+    lineHeight: 36,
+    fontWeight: '700',
+    maxWidth: 460,
+    letterSpacing: -0.5,
+  },
+  primaryAction: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    minHeight: 52,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 24,
+    marginTop: 6,
+  },
+  primaryText: {
+    color: colors.surface,
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '600',
+  },
+  heroAside: {
+    width: 240,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    borderLeftWidth: 1,
+    borderLeftColor: colors.border,
+    paddingLeft: 32,
+  },
+  heroIcon: { width: 48, height: 48 },
+  asideTitle: { color: colors.text, fontWeight: '700', textAlign: 'center' },
+  asideDetail: {
+    color: colors.secondary,
+    fontSize: 14,
+    lineHeight: 22,
+    textAlign: 'center',
+  },
+  sectionHeading: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  sectionTitle: {
+    color: colors.text,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '700',
+  },
+  sectionDetail: { color: colors.secondary, fontSize: 14, lineHeight: 22 },
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  metric: {
+    flex: 1,
+    minWidth: 150,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 20,
+    gap: 6,
+  },
+  metricLabel: { color: colors.secondary, fontSize: 14, lineHeight: 22 },
+  metricValue: {
+    color: colors.text,
+    fontSize: 36,
+    lineHeight: 44,
+    fontWeight: '700',
+    letterSpacing: -1,
+  },
+  metricDetail: { color: colors.secondary, fontSize: 13, lineHeight: 20 },
+  learningGrid: { gap: 24 },
+  learningGridWide: { flexDirection: 'row', alignItems: 'flex-start' },
+  chartPanel: {
+    flex: 1,
+    minWidth: 0,
+    alignSelf: 'stretch',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 20,
+    padding: 24,
+  },
+  paths: { flex: 1, gap: 16, minWidth: 0 },
+  path: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    padding: 18,
+    minHeight: 104,
+  },
+  pathIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primarySoft,
+  },
+  icon: { width: 24, height: 24 },
+  pathCopy: { flex: 1, gap: 4 },
+  pathTitle: {
+    color: colors.text,
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '600',
+  },
+  pathDetail: { color: colors.secondary, fontSize: 14, lineHeight: 22 },
+  arrow: { color: colors.primary, fontSize: 20 },
+  tip: {
+    padding: 20,
+    borderRadius: 16,
+    backgroundColor: colors.successBackground,
+    gap: 6,
+  },
+  tipTitle: {
+    color: colors.success,
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: '700',
+  },
+  progressPlaceholder: { minHeight: 300, gap: 16 },
+  loading: {
+    padding: 24,
+    minHeight: 140,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  status: { color: colors.secondary, textAlign: 'center' },
+  errorState: {
+    gap: 16,
+    padding: 24,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
   retry: {
     minHeight: 48,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

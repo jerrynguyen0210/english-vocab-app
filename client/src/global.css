@@ -20,3 +20,40 @@ input::placeholder {
   color: #64758e;
   opacity: 1;
 }
+
+:where(a, button, [role='button']) {
+  touch-action: manipulation;
+}
+
+:where(a, [role='button']):not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  a:hover {
+    filter: brightness(0.94);
+  }
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  z-index: 100;
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #4058d9;
+  font:
+    600 16px/24px system-ui,
+    sans-serif;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+#main-content {
+  scroll-margin-block: 24px;
+}

@@ -27,7 +27,10 @@ import {
 import { AppScreen } from '@/components/app-screen';
 import { NavigationLink } from '@/components/navigation-link';
 import { ThemedText } from '@/components/themed-text';
-import { WordwellColors as colors } from '@/constants/wordwell-theme';
+import {
+  WordwellColors as colors,
+  LearningStyles,
+} from '@/constants/wordwell-theme';
 import { AuthError, authenticatedFetch } from '@/services/auth';
 import { useSession } from '@/context/session';
 
@@ -396,7 +399,7 @@ export default function ReviewScreen() {
                 ? 'You have completed this review.'
                 : 'This review session has ended.'
               : 'Add a word or choose another review.'
-            : 'Fill the blank with the missing word.'}
+            : 'Read the sentence. Choose or type the missing word, then check the answer.'}
         </ThemedText>
         <ThemedText
           accessibilityLiveRegion="polite"
@@ -425,13 +428,27 @@ export default function ReviewScreen() {
                 {progressPercent}% complete
               </ThemedText>
             </View>
-            <View accessible={false} style={styles.progressTrack}>
+            <View
+              accessibilityRole="progressbar"
+              accessibilityLabel="Review progress"
+              accessibilityValue={{
+                min: 0,
+                max: total,
+                now: Math.min(position, total),
+                text: progressLabel,
+              }}
+              style={styles.progressTrack}
+            >
               <View
                 style={[styles.progressFill, { width: `${progressPercent}%` }]}
               />
             </View>
             {!result && (
-              <View style={styles.modeRow}>
+              <View
+                accessibilityRole="radiogroup"
+                accessibilityLabel="Answer mode"
+                style={styles.modeRow}
+              >
                 {(['choice', 'typing'] as const).map((value) => (
                   <Pressable
                     key={value}
@@ -540,7 +557,11 @@ export default function ReviewScreen() {
               <>
                 <ThemedText style={styles.question}>Your answer</ThemedText>
                 {mode === 'choice' && !!choiceAvailable ? (
-                  <View style={styles.choices}>
+                  <View
+                    accessibilityRole="radiogroup"
+                    accessibilityLabel="Choose the missing word"
+                    style={styles.choices}
+                  >
                     {serverChoices!.map((option, index) => (
                       <Pressable
                         key={option}
@@ -725,8 +746,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     paddingHorizontal: 16,
     paddingVertical: 6,
-    fontSize: 11,
-    fontWeight: '700',
+    ...LearningStyles.label,
   },
   finishedCard: {
     marginTop: 24,
@@ -752,41 +772,24 @@ const styles = StyleSheet.create({
   comparison: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   comparisonColumn: { flex: 1, minWidth: 120, gap: 8 },
   content: {
-    width: '100%',
-    maxWidth: 600,
-    alignSelf: 'center',
-    paddingHorizontal: 22,
-    paddingTop: 25,
-    paddingBottom: 36,
     gap: 20,
+    ...LearningStyles.page,
   },
   title: {
-    color: colors.text,
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: '800',
+    ...LearningStyles.title,
   },
-  subtitle: { color: colors.secondary, fontSize: 13, lineHeight: 20 },
+  subtitle: {
+    ...LearningStyles.body,
+  },
   question: {
-    color: colors.text,
-    fontSize: 17,
-    lineHeight: 24,
-    fontWeight: '700',
+    ...LearningStyles.heading,
   },
   card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 19,
     gap: 16,
+    ...LearningStyles.panel,
   },
   label: {
-    color: colors.placeholder,
-    fontSize: 11,
-    lineHeight: 17,
-    fontWeight: '700',
-    letterSpacing: 0.8,
+    ...LearningStyles.eyebrow,
   },
   explanation: {
     color: colors.text,
@@ -799,20 +802,20 @@ const styles = StyleSheet.create({
     color: colors.text,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: 10,
-    minHeight: 54,
     padding: 14,
-    fontSize: 16,
+    ...LearningStyles.input,
   },
   button: {
     backgroundColor: colors.primary,
-    borderRadius: 13,
-    minHeight: 53,
     padding: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    ...LearningStyles.button,
   },
-  buttonText: { color: colors.surface, fontSize: 15, fontWeight: '600' },
+  buttonText: {
+    color: colors.surface,
+    ...LearningStyles.buttonText,
+  },
   disabled: { opacity: 0.5 },
   error: { color: colors.error, fontSize: 14 },
 });

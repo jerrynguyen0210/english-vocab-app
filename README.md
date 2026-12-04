@@ -4,7 +4,10 @@ Save English words, learn vocabulary and PTE academic collocations, and practise
 recall with server-graded answers. The backend owns account preferences, learned
 content, question generation and spaced-repetition schedules.
 
-Home displays a two-column chart: **Learned today** and **Total**. Today's count
+Home provides a review shortcut, vocabulary and due-word counts, and links to
+Add Word and PTE learning. The responsive web layout uses header navigation on
+desktop and persistent bottom navigation on smaller screens. Home displays a
+two-column chart: **Learned today** and **Total**. Today's count
 uses the account's timezone and includes Common learning, PTE word learning,
 PTE collocations and first successful saved-word reviews. Repeated answers do not
 increase it. Total includes saved words and learned vocabulary across these modes.

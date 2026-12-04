@@ -11,7 +11,10 @@ import { WordForm } from '@/components/word-form';
 import { AppScreen } from '@/components/app-screen';
 import { CommonWordPractice } from '@/components/common-word-practice';
 import { ThemedText } from '@/components/themed-text';
-import { WordwellColors as colors } from '@/constants/wordwell-theme';
+import {
+  WordwellColors as colors,
+  LearningStyles,
+} from '@/constants/wordwell-theme';
 import { authenticatedFetch } from '@/services/auth';
 import { connectionMessage } from '@/services/connectivity';
 
@@ -235,9 +238,13 @@ export default function AddWordScreen() {
           Add a word
         </ThemedText>
         <ThemedText style={styles.subtitle}>
-          Find a word. Make it part of your everyday.
+          Search for a word to save, or learn everyday and PTE vocabulary.
         </ThemedText>
-        <View accessibilityRole="tablist" style={styles.tabs}>
+        <View
+          accessibilityRole="tablist"
+          accessibilityLabel="Choose how to learn vocabulary"
+          style={styles.tabs}
+        >
           {(['Vocab', 'Common', 'PTE'] as const).map((label) => (
             <Pressable
               key={label}
@@ -284,6 +291,13 @@ export default function AddWordScreen() {
                   accessibilityLabelledBy="word-search-label"
                   aria-required
                   aria-invalid={!!error}
+                  {...(Platform.OS === 'web'
+                    ? {
+                        'aria-describedby': error
+                          ? 'word-search-error'
+                          : undefined,
+                      }
+                    : {})}
                   value={word}
                   placeholder="Enter a word, e.g. create"
                   placeholderTextColor={colors.placeholder}
@@ -312,10 +326,18 @@ export default function AddWordScreen() {
                 </View>
               </View>
               {!!error && (
-                <ThemedText accessibilityRole="alert" style={styles.error}>
+                <ThemedText
+                  nativeID="word-search-error"
+                  accessibilityRole="alert"
+                  style={styles.error}
+                >
                   {error}
                 </ThemedText>
               )}
+              <ThemedText style={styles.searchHelp}>
+                Word families include related nouns, verbs, adjectives, and
+                adverbs.
+              </ThemedText>
               <CheckFilter
                 plain
                 label="Include word family"
@@ -419,7 +441,7 @@ export default function AddWordScreen() {
               <ThemedText style={styles.emptyText}>
                 {searching
                   ? 'Fetching matching forms and definitions…'
-                  : 'Enter a word and select Search\nto find related word forms.'}
+                  : 'Try a word such as “create”. You’ll see meanings and words you can save.'}
               </ThemedText>
             </View>
           ) : (
@@ -538,6 +560,7 @@ const fontFamily = Platform.select({
   default: undefined,
 });
 const styles = StyleSheet.create({
+  searchHelp: { ...LearningStyles.body, marginTop: 12, marginBottom: 8 },
   hidden: { display: 'none' },
   tabs: {
     flexDirection: 'row',
@@ -558,57 +581,38 @@ const styles = StyleSheet.create({
   tabText: { color: colors.secondary, fontSize: 14, fontWeight: '600' },
   activeTabText: { color: colors.surface, fontWeight: '700' },
   content: {
-    width: '100%',
-    maxWidth: 600,
-    alignSelf: 'center',
-    paddingHorizontal: 22,
-    paddingTop: 25,
-    paddingBottom: 36,
+    ...LearningStyles.page,
   },
   title: {
     fontFamily,
-    color: colors.text,
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: '800',
+    ...LearningStyles.title,
   },
   subtitle: {
     fontFamily,
-    color: colors.secondary,
-    fontSize: 13,
-    lineHeight: 20,
     marginTop: 9,
+    ...LearningStyles.body,
   },
   card: {
     marginTop: 18,
-    padding: 17,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    backgroundColor: colors.surface,
+    ...LearningStyles.panel,
   },
   label: {
     fontFamily,
     color: colors.text,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '700',
     marginBottom: 8,
+    ...LearningStyles.label,
   },
   inputWrapper: { position: 'relative' },
   input: {
     fontFamily,
     color: colors.text,
-    fontSize: 16,
-    lineHeight: 20,
-    minHeight: 44,
     paddingLeft: 13,
     paddingRight: 42,
     paddingVertical: 11,
-    borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
+    ...LearningStyles.input,
   },
   focused: { borderColor: colors.primary },
   invalid: {
@@ -671,77 +675,56 @@ const styles = StyleSheet.create({
   },
   filterText: {
     fontFamily,
-    fontSize: 12,
-    lineHeight: 18,
     color: colors.text,
-    fontWeight: '600',
+    ...LearningStyles.label,
   },
   selectedText: { color: colors.primary },
   sectionLabel: {
     fontFamily,
-    fontSize: 11,
-    lineHeight: 16,
-    fontWeight: '800',
-    letterSpacing: 0.7,
-    color: colors.secondary,
     marginTop: 16,
     marginBottom: 7,
+    ...LearningStyles.eyebrow,
   },
   error: {
     fontFamily,
     color: colors.error,
-    fontSize: 11,
-    lineHeight: 17,
     marginTop: 6,
+    ...LearningStyles.label,
   },
   message: {
     fontFamily,
-    color: colors.text,
-    fontSize: 13,
-    lineHeight: 19,
     marginTop: 16,
+    ...LearningStyles.body,
   },
   button: {
-    minHeight: 44,
-    borderRadius: 10,
     backgroundColor: colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 12,
+    ...LearningStyles.button,
   },
   searchButton: { marginTop: 13 },
   buttonText: {
     fontFamily,
     color: colors.surface,
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: '700',
+    ...LearningStyles.buttonText,
   },
   pressed: { opacity: 0.75 },
   disabled: { opacity: 0.4 },
   emptyCard: {
     marginTop: 20,
-    padding: 24,
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
     alignItems: 'center',
     gap: 8,
+    ...LearningStyles.panel,
   },
   emptyTitle: {
     fontFamily,
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: '800',
-    color: colors.text,
+    ...LearningStyles.heading,
   },
   emptyText: {
     fontFamily,
-    fontSize: 12,
-    lineHeight: 19,
-    color: colors.secondary,
     textAlign: 'center',
+    ...LearningStyles.body,
   },
   results: { marginTop: 20, gap: 8 },
   resultsHeader: {
@@ -763,16 +746,12 @@ const styles = StyleSheet.create({
   resultBody: { flex: 1 },
   resultType: {
     fontFamily,
-    fontSize: 11,
-    lineHeight: 17,
     color: colors.primary,
     textTransform: 'capitalize',
-    fontWeight: '600',
+    ...LearningStyles.label,
   },
   definition: {
     fontFamily,
-    fontSize: 12,
-    lineHeight: 18,
-    color: colors.secondary,
+    ...LearningStyles.body,
   },
 });

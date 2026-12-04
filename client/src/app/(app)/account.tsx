@@ -12,7 +12,10 @@ import {
 import { AppScreen } from '@/components/app-screen';
 import { ThemedText } from '@/components/themed-text';
 import { TeacherSelection } from '@/components/teacher-selection';
-import { WordwellColors as colors } from '@/constants/wordwell-theme';
+import {
+  WordwellColors as colors,
+  LearningStyles,
+} from '@/constants/wordwell-theme';
 import { useSession } from '@/context/session';
 import { AuthError } from '@/services/auth';
 
@@ -72,7 +75,7 @@ export default function AccountScreen() {
           Your account
         </ThemedText>
         <ThemedText style={styles.subtitle}>
-          Manage your learning profile.
+          Manage your profile and choose a teacher voice for pronunciation.
         </ThemedText>
         <View style={styles.profileCard}>
           <View style={styles.profileRow}>
@@ -83,12 +86,7 @@ export default function AccountScreen() {
               <ThemedText style={styles.profileTitle}>
                 {profile?.name || 'Your profile'}
               </ThemedText>
-              <ThemedText
-                style={styles.email}
-                numberOfLines={2}
-                ellipsizeMode="middle"
-                selectable
-              >
+              <ThemedText style={styles.email} selectable>
                 {profile?.email || 'Email unavailable'}
               </ThemedText>
             </View>
@@ -110,6 +108,9 @@ export default function AccountScreen() {
           </ThemedText>
         ) : null}
         <View style={styles.actions}>
+          <ThemedText accessibilityRole="header" style={styles.sectionHeading}>
+            Account settings
+          </ThemedText>
           <Pressable
             accessibilityRole="button"
             disabled={!!pending}
@@ -131,6 +132,14 @@ export default function AccountScreen() {
               {pending === 'logout' ? 'Signing out…' : 'Sign out'}
             </ThemedText>
           </Pressable>
+          <View style={styles.deleteNotice}>
+            <ThemedText style={styles.profileTitle}>
+              Delete your account
+            </ThemedText>
+            <ThemedText style={styles.subtitle}>
+              This removes your account and saved words permanently.
+            </ThemedText>
+          </View>
           <Pressable
             ref={deleteButton}
             accessibilityRole="button"
@@ -257,37 +266,29 @@ const fontFamily = Platform.select({
   default: undefined,
 });
 const styles = StyleSheet.create({
+  sectionHeading: { ...LearningStyles.heading },
+  deleteNotice: {
+    marginTop: 20,
+    paddingTop: 24,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
   content: {
-    width: '100%',
-    maxWidth: 600,
-    alignSelf: 'center',
-    paddingHorizontal: 22,
-    paddingTop: 25,
-    paddingBottom: 36,
+    ...LearningStyles.page,
   },
   title: {
     fontFamily,
-    color: colors.text,
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: '800',
+    ...LearningStyles.title,
   },
   subtitle: {
     fontFamily,
-    color: colors.secondary,
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: '400',
     marginTop: 9,
+    ...LearningStyles.body,
   },
   profileCard: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 18,
     minHeight: 209,
-    marginTop: 42,
+    marginTop: 24,
+    ...LearningStyles.panel,
   },
   profileRow: { flexDirection: 'row', gap: 17, alignItems: 'center' },
   avatar: {
@@ -308,17 +309,11 @@ const styles = StyleSheet.create({
   profileDetails: { flex: 1, minWidth: 0, gap: 10 },
   profileTitle: {
     fontFamily,
-    color: colors.text,
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: '700',
+    ...LearningStyles.heading,
   },
   email: {
     fontFamily,
-    color: colors.secondary,
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: '400',
+    ...LearningStyles.body,
   },
   divider: {
     height: 1,
@@ -347,20 +342,16 @@ const styles = StyleSheet.create({
   statusText: {
     fontFamily,
     color: colors.success,
-    fontSize: 10,
-    lineHeight: 16,
     fontWeight: '800',
+    ...LearningStyles.caption,
   },
   actions: { gap: 15, marginTop: 30 },
   button: {
-    minHeight: 54,
-    borderRadius: 13,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 10,
+    ...LearningStyles.button,
   },
   secondaryButton: {
     backgroundColor: colors.surface,
@@ -371,9 +362,7 @@ const styles = StyleSheet.create({
   buttonText: {
     fontFamily,
     color: colors.text,
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: '600',
+    ...LearningStyles.buttonText,
   },
   dangerText: { color: colors.surface },
   dimmed: { opacity: 0.7 },
@@ -383,9 +372,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.errorBackground,
     borderRadius: 10,
     padding: 12,
-    fontSize: 13,
-    lineHeight: 20,
     marginTop: 16,
+    ...LearningStyles.label,
   },
   backdrop: { flex: 1, backgroundColor: colors.overlay },
   dialogScroll: {
@@ -427,11 +415,8 @@ const styles = StyleSheet.create({
   },
   description: {
     fontFamily,
-    color: colors.secondary,
-    fontSize: 14,
-    lineHeight: 22,
-    fontWeight: '400',
     marginTop: 22,
+    ...LearningStyles.body,
   },
   dialogActions: { gap: 15, marginTop: 32 },
   dialogButton: { minHeight: 45, paddingVertical: 11 },
