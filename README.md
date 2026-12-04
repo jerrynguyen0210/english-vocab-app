@@ -579,6 +579,20 @@ The CSV's numeric IDs are source row numbers; database IDs are stable UUIDs base
 on normalized phrases. Collocations are stored separately from `pte_words` and
 are not yet used by the word-practice endpoints. No LLM configuration is needed.
 
+For an interactive PTE database manager, run from the repository root:
+
+```bash
+./devops/manage_pte_database.sh
+```
+
+The manager shows word/collocation counts, validates or seeds a selected CSV from
+`docs/pte`, and opens the existing PTE word management menu. Choose option 3,
+then the source file number to import its collocations. The file list is refreshed
+each time; unsupported CSV schemas are rejected before writing. Imports skip
+existing phrases. Apply `python -m app.migrate --pte` from `backend` first.
+You can also run `python -m app.manage_pte_database` from `backend`; `--docs-dir`
+selects another source folder, such as a mounted folder inside Docker.
+
 For Docker, after starting the stack:
 
 ```bash
