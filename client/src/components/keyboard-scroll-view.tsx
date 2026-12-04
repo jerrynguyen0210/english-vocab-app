@@ -13,11 +13,15 @@ import {
 } from 'react-native';
 
 type ScrollHandle = ComponentRef<typeof ScrollView>;
+type ScrollProps = ScrollViewProps & { bottomInset?: number };
 
 // The surrounding screen handles keyboard resizing. This also handles switching
 // fields while the keyboard is already open, when no new show event is emitted.
-export const KeyboardScrollView = forwardRef<ScrollHandle, ScrollViewProps>(
-  function KeyboardScrollView({ onFocus, onLayout, onScroll, ...props }, ref) {
+export const KeyboardScrollView = forwardRef<ScrollHandle, ScrollProps>(
+  function KeyboardScrollView(
+    { onFocus, onLayout, onScroll, bottomInset = 0, ...props },
+    ref,
+  ) {
     const scroll = useRef<ScrollHandle | null>(null);
     const offset = useRef(0);
     const ownedInput =
@@ -40,7 +44,8 @@ export const KeyboardScrollView = forwardRef<ScrollHandle, ScrollViewProps>(
               )
                 return;
               const keyboardTop = Keyboard.metrics()?.screenY ?? Infinity;
-              const bottom = Math.min(top + height, keyboardTop) - 16;
+              const bottom =
+                Math.min(top + height - bottomInset, keyboardTop) - 16;
               const delta =
                 inputTop + inputHeight > bottom
                   ? inputTop + inputHeight - bottom
@@ -56,7 +61,7 @@ export const KeyboardScrollView = forwardRef<ScrollHandle, ScrollViewProps>(
           );
         });
       });
-    }, []);
+    }, [bottomInset]);
 
     useEffect(() => {
       const show = Keyboard.addListener('keyboardDidShow', revealInput);

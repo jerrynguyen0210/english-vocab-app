@@ -59,13 +59,15 @@ afterEach(() => {
 
 test('keeps the focused field above the scroll boundary, including the navigation footer', async () => {
   const ref = React.createRef<React.ComponentRef<typeof KeyboardScrollView>>();
-  await render(<KeyboardScrollView ref={ref} testID="scroll" />);
+  await render(
+    <KeyboardScrollView ref={ref} testID="scroll" bottomInset={69} />,
+  );
   await fireEvent.scroll(screen.getByTestId('scroll'), {
     nativeEvent: { contentOffset: { y: 100 } },
   });
   await focus();
   expect(mockScroll.scrollTo).toHaveBeenLastCalledWith({
-    y: 236,
+    y: 305,
     animated: true,
   });
   expect(ref.current).toBe(mockScroll);

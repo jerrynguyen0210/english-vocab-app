@@ -10,10 +10,11 @@ import {
 import { ScrollView, type ScrollViewProps } from 'react-native';
 
 type ScrollHandle = ComponentRef<typeof ScrollView>;
+type ScrollProps = ScrollViewProps & { bottomInset?: number };
 
-export const KeyboardScrollView = forwardRef<ScrollHandle, ScrollViewProps>(
+export const KeyboardScrollView = forwardRef<ScrollHandle, ScrollProps>(
   function KeyboardScrollView(
-    { style, onFocusCapture, onLayout, ...props },
+    { style, onFocusCapture, onLayout, bottomInset = 0, ...props },
     ref,
   ) {
     const scroll = useRef<ScrollHandle | null>(null);
@@ -46,7 +47,8 @@ export const KeyboardScrollView = forwardRef<ScrollHandle, ScrollViewProps>(
             : undefined,
         );
         const inputBounds = input.getBoundingClientRect();
-        const bottom = Math.min(bounds.bottom, viewportBottom) - 16;
+        const bottom =
+          Math.min(bounds.bottom - bottomInset, viewportBottom) - 16;
         const top = Math.max(bounds.top, viewport?.offsetTop ?? 0) + 16;
         const delta =
           inputBounds.bottom > bottom
@@ -56,7 +58,7 @@ export const KeyboardScrollView = forwardRef<ScrollHandle, ScrollViewProps>(
               : 0;
         if (delta !== 0) container.scrollTop += delta;
       });
-    }, []);
+    }, [bottomInset]);
 
     // Retry after the container shrinks so the browser can scroll through the
     // newly available content instead of clamping to its previous scroll range.

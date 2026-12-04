@@ -1,6 +1,7 @@
 import { KeyboardScrollView } from '@/components/keyboard-scroll-view';
 import { Image } from 'expo-image';
 import {
+  Animated,
   KeyboardAvoidingView,
   Platform,
   type ScrollView,
@@ -9,7 +10,14 @@ import {
   type ScrollViewProps,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { type ComponentRef, type PropsWithChildren, type Ref } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type PropsWithChildren,
+  type Ref,
+} from 'react';
 import { NavigationLink } from '@/components/navigation-link';
 import { ThemedText } from '@/components/themed-text';
 import { WordwellColors as colors } from '@/constants/wordwell-theme';
@@ -54,6 +62,45 @@ export function AppScreen({
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   onContentSizeChange?: ScrollViewProps['onContentSizeChange'];
 }>) {
+  const [visibility] = useState(() => new Animated.Value(0));
+  const [navigationHidden, setNavigationHidden] = useState(false);
+  const [footerHeight, setFooterHeight] = useState(69);
+  const scrollPosition = useRef({ previous: 0, travel: 0 });
+
+  useEffect(() => {
+    const animation = Animated.timing(visibility, {
+      toValue: navigationHidden ? 1 : 0,
+      duration: 180,
+      useNativeDriver: Platform.OS !== 'web',
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [navigationHidden, visibility]);
+
+  const handleScroll: NonNullable<ScrollViewProps['onScroll']> = ({
+    nativeEvent: { contentOffset, contentSize, layoutMeasurement },
+  }) => {
+    // Clamp bounce offsets so reaching either edge cannot reverse direction.
+    const maximum = Math.max(0, contentSize.height - layoutMeasurement.height);
+    const offset = Math.max(0, Math.min(contentOffset.y, maximum));
+    const position = scrollPosition.current;
+    const delta = offset - position.previous;
+    position.previous = offset;
+    if (delta === 0) return;
+    position.travel =
+      Math.sign(delta) === Math.sign(position.travel)
+        ? position.travel + delta
+        : delta;
+
+    if (offset <= 16) {
+      setNavigationHidden(false);
+      position.travel = 0;
+    } else if (Math.abs(position.travel) >= 12) {
+      setNavigationHidden(position.travel > 0);
+      position.travel = 0;
+    }
+  };
+
   return (
     <KeyboardAvoidingView
       style={styles.page}
@@ -86,16 +133,27 @@ export function AppScreen({
           </View>
         </View>
         <KeyboardScrollView
+          testID="app-scroll"
           ref={scrollRef}
+          bottomInset={navigationHidden ? 0 : footerHeight}
           onContentSizeChange={onContentSizeChange}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+          scrollIndicatorInsets={{ bottom: footerHeight }}
           keyboardShouldPersistTaps="handled"
           style={styles.scroll}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: footerHeight },
+          ]}
         >
           {children}
         </KeyboardScrollView>
         {!!toast && (
-          <View pointerEvents="none" style={styles.toast}>
+          <View
+            pointerEvents="none"
+            style={[styles.toast, { marginBottom: footerHeight + 8 }]}
+          >
             <ThemedText
               accessibilityLiveRegion="polite"
               style={styles.toastText}
@@ -104,47 +162,70 @@ export function AppScreen({
             </ThemedText>
           </View>
         )}
-        <SafeAreaView edges={['bottom']} style={styles.footer}>
-          <View style={styles.navigation}>
-            {navigation.map(({ label, href, icon }) => (
-              <NavigationLink
-                key={label}
-                href={href}
-                replace={label === selected}
-                label={label === 'PTE' ? 'PTE Collocations' : label}
-                selected={label === selected}
-                style={[
-                  styles.navItem,
-                  label === selected && styles.navSelected,
-                ]}
-              >
-                <Image
-                  source={
-                    label === 'Home' && selected !== 'Home'
-                      ? require('@/assets/images/wordwell/home-muted.svg')
-                      : label === 'Add' && selected === 'Add'
-                        ? require('@/assets/images/wordwell/add-active.svg')
-                        : label === 'PTE' && selected === 'PTE'
-                          ? require('@/assets/images/wordwell/pte-active.svg')
-                          : label === 'Account' && selected === 'Account'
-                            ? require('@/assets/images/wordwell/account-active.svg')
-                            : icon
-                  }
-                  style={styles.icon}
-                  accessible={false}
-                />
-                <ThemedText
+        <Animated.View
+          testID="app-navigation"
+          pointerEvents={navigationHidden ? 'none' : 'auto'}
+          accessibilityElementsHidden={navigationHidden}
+          importantForAccessibility={
+            navigationHidden ? 'no-hide-descendants' : 'auto'
+          }
+          onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+          style={[
+            styles.footerOverlay,
+            {
+              transform: [
+                {
+                  translateY: visibility.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0, footerHeight],
+                  }),
+                },
+              ],
+            },
+          ]}
+        >
+          <SafeAreaView edges={['bottom']} style={styles.footer}>
+            <View style={styles.navigation}>
+              {navigation.map(({ label, href, icon }) => (
+                <NavigationLink
+                  key={label}
+                  href={href}
+                  replace={label === selected}
+                  label={label === 'PTE' ? 'PTE Collocations' : label}
+                  selected={label === selected}
                   style={[
-                    styles.navLabel,
-                    label === selected && styles.navLabelSelected,
+                    styles.navItem,
+                    label === selected && styles.navSelected,
                   ]}
                 >
-                  {label}
-                </ThemedText>
-              </NavigationLink>
-            ))}
-          </View>
-        </SafeAreaView>
+                  <Image
+                    source={
+                      label === 'Home' && selected !== 'Home'
+                        ? require('@/assets/images/wordwell/home-muted.svg')
+                        : label === 'Add' && selected === 'Add'
+                          ? require('@/assets/images/wordwell/add-active.svg')
+                          : label === 'PTE' && selected === 'PTE'
+                            ? require('@/assets/images/wordwell/pte-active.svg')
+                            : label === 'Account' && selected === 'Account'
+                              ? require('@/assets/images/wordwell/account-active.svg')
+                              : icon
+                    }
+                    style={styles.icon}
+                    accessible={false}
+                  />
+                  <ThemedText
+                    style={[
+                      styles.navLabel,
+                      label === selected && styles.navLabelSelected,
+                    ]}
+                  >
+                    {label}
+                  </ThemedText>
+                </NavigationLink>
+              ))}
+            </View>
+          </SafeAreaView>
+        </Animated.View>
       </SafeAreaView>
     </KeyboardAvoidingView>
   );
@@ -224,6 +305,7 @@ const styles = StyleSheet.create({
   },
   toastText: { color: colors.success, fontSize: 14, lineHeight: 20 },
   scrollContent: { flexGrow: 1 },
+  footerOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0 },
   footer: {
     backgroundColor: colors.surface,
     borderTopColor: colors.border,
