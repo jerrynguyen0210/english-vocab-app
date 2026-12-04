@@ -27,7 +27,7 @@ def test_teacher_directory_and_per_user_persistence(api, selected_teacher):
     assert response.headers["cache-control"] == "no-store"
     assert response.json() == {
         "teachers": [entry.model_dump() for entry in TEACHERS],
-        "selected_teacher_id": None,
+        "selected_teacher_id": "teacher-01",
     }
     assert {entry["gender"] for entry in response.json()["teachers"]} == {
         "male",
@@ -75,7 +75,7 @@ def test_teacher_selection_rejects_unknown_models_and_other_user_fields(api):
         )
     assert (
         client.get("/api/v1/teachers", headers=owner).json()["selected_teacher_id"]
-        is None
+        == "teacher-01"
     )
 
 

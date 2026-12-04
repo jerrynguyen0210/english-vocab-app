@@ -50,4 +50,9 @@ test('loads home statistics even when the saved bank is empty', async () => {
   await render(<HomeScreen />);
   await screen.findByLabelText(/Learned today: 3. Total: 30/);
   expect(authenticatedFetch).toHaveBeenCalledWith('/reviews/summary');
+  expect(screen.queryByText('Good morning')).toBeNull();
+  expect(screen.queryByText('Empty word bank')).toBeNull();
+  expect(screen.queryByText('What would you like to do?')).toBeNull();
+  expect(screen.queryByText('Your daily progress')).toBeNull();
+  expect(screen.queryByText('Add your first word')).toBeNull();
 });

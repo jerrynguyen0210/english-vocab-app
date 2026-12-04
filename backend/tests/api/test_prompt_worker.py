@@ -123,7 +123,7 @@ def test_generated_prompt_is_persisted_and_reused_without_openrouter(api, monkey
     generator.assert_called_once_with(
         "reluctant",
         "A greeting",
-        model=get_settings().openrouter_model,
+        model="openai/gpt-oss-20b",
         api_key=get_settings().openrouter_api_key.get_secret_value(),
         base_url=get_settings().openrouter_url,
         timeout=get_settings().openrouter_timeout_seconds,

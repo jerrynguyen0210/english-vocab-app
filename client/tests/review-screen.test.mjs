@@ -247,6 +247,7 @@ function harness(fetch, params = {}, screen = 'review', platform = 'web') {
     toggle: () => nodes().find((n) => n.type === 'Switch'),
     input: () => nodes().find((n) => n.type === 'Input'),
     text,
+    statistics: () => nodes().find((node) => node.type === 'Statistics'),
     progress: () =>
       nodes().find((node) =>
         node.props?.accessibilityLabel?.startsWith('Word '),
@@ -756,7 +757,7 @@ for (const screen of ['index', 'review-preparation']) {
       action: 'Add word',
     },
   ]) {
-    test(`${screen} distinguishes ${state.name} and links to Add word`, async () => {
+    test(`${screen} handles ${state.name} with its current page content`, async () => {
       const h = harness(async () => Response.json(state), {}, screen);
       assert.doesNotMatch(
         h.text(),
@@ -764,8 +765,18 @@ for (const screen of ['index', 'review-preparation']) {
       );
       if (screen === 'index') await h.flush();
       else await h.advance();
-      assert.ok(h.text().includes(state.title));
-      assert.equal(h.navigation(state.action).props.href, '/add-word');
+      if (screen === 'index') {
+        assert.ok(h.statistics());
+        assert.equal(
+          h.statistics().props.summary.saved_count,
+          state.saved_count,
+        );
+        assert.doesNotMatch(h.text(), /Empty word bank|You're all caught up/);
+        assert.equal(h.navigation(state.action), undefined);
+      } else {
+        assert.ok(h.text().includes(state.title));
+        assert.equal(h.navigation(state.action).props.href, '/add-word');
+      }
       assert.doesNotMatch(h.text(), /Sample data/);
     });
   }
@@ -808,13 +819,16 @@ for (const screen of ['index', 'review-preparation']) {
     );
     if (screen === 'index') await h.flush();
     else await h.advance();
-    assert.match(h.text(), /Empty word bank/);
+    if (screen === 'index')
+      assert.equal(h.statistics().props.summary.saved_count, 0);
+    else assert.match(h.text(), /Empty word bank/);
     saved = 1;
     h.refocus();
     if (screen === 'index') await h.flush();
     else await h.advance();
     assert.doesNotMatch(h.text(), /Empty word bank/);
-    if (screen === 'index') assert.match(h.text(), /1 saved words/);
+    if (screen === 'index')
+      assert.equal(h.statistics().props.summary.saved_count, 1);
     else assert.match(h.text(), /1 words ready/);
   });
 }
@@ -840,7 +854,8 @@ test('Home retries a network failure without displaying a false empty state', as
   h.button('Try again').props.onPress();
   await h.flush();
   await h.flush();
-  assert.match(h.text(), /Empty word bank/);
+  assert.ok(h.statistics());
+  assert.doesNotMatch(h.text(), /Empty word bank|You're all caught up/);
 });
 
 test('the final Next word finishes all twelve words with a count and Home link', async () => {
