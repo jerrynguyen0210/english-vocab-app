@@ -15,28 +15,36 @@ beforeEach(() => {
   jest.mocked(useLocalSearchParams).mockReturnValue({ count: '2' });
 });
 
-test('Practice opens the new route with the selected count and requires valid settings', async () => {
+test('Practice allows exactly one source and stays independent of Learn settings', async () => {
   await render(<PteScreen />);
   await fireEvent.changeText(
     screen.getByLabelText('Number of collocations'),
     '2',
   );
   await fireEvent.press(screen.getByRole('button', { name: 'Practice' }));
-  expect(router.push).toHaveBeenCalledWith({
-    pathname: '/pte-practice',
-    params: { count: '2' },
-  });
+  expect(router.push).toHaveBeenCalledWith('/pte-practice');
   await fireEvent.changeText(
     screen.getByLabelText('Number of collocations'),
     '0',
   );
-  expect(screen.getByRole('button', { name: 'Practice' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Practice' })).toBeEnabled();
   await fireEvent.changeText(
     screen.getByLabelText('Number of collocations'),
     '2',
   );
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Collocation' }));
-  expect(screen.getByRole('button', { name: 'Practice' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Practice' })).toBeEnabled();
+  expect(screen.getByRole('radio', { name: 'Yesterday' })).toBeChecked();
+  expect(screen.getByRole('radio', { name: 'SM-2 recall' })).not.toBeChecked();
+  await fireEvent.press(screen.getByRole('radio', { name: 'SM-2 recall' }));
+  expect(screen.getByRole('button', { name: 'Practice' })).toBeEnabled();
+  expect(screen.getByRole('radio', { name: 'Yesterday' })).not.toBeChecked();
+  expect(screen.getByRole('radio', { name: 'SM-2 recall' })).toBeChecked();
+  await fireEvent.press(screen.getByRole('radio', { name: 'SM-2 recall' }));
+  expect(screen.getByRole('radio', { name: 'SM-2 recall' })).toBeChecked();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Yesterday' }));
+  expect(screen.getByRole('radio', { name: 'Yesterday' })).toBeChecked();
+  expect(screen.getByRole('radio', { name: 'SM-2 recall' })).not.toBeChecked();
 });
 
 test('button and Enter submissions give feedback, prevent duplicate scoring, and complete the session', async () => {

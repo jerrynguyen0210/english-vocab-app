@@ -9,6 +9,7 @@ import { WordwellColors as colors } from '@/constants/wordwell-theme';
 export default function PteScreen() {
   const [collocation, setCollocation] = useState(true);
   const [count, setCount] = useState('10');
+  const [practiceSource, setPracticeSource] = useState('Yesterday');
   const validCount =
     /^[1-9]\d*$/.test(count) && Number.isSafeInteger(Number(count));
   const canStart = collocation && validCount;
@@ -65,36 +66,66 @@ export default function PteScreen() {
               Select Collocation to continue.
             </ThemedText>
           )}
-        </View>
-        {(['Learn', 'Practice'] as const).map((action) => (
           <Pressable
-            key={action}
             accessibilityRole="button"
-            accessibilityLabel={action}
+            accessibilityLabel="Learn"
             accessibilityState={{ disabled: !canStart }}
             disabled={!canStart}
             onPress={() => {
-              if (action === 'Learn') {
-                router.push({ pathname: '/pte-learn', params: { count } });
-              } else {
-                router.push({ pathname: '/pte-practice', params: { count } });
-              }
+              router.push({ pathname: '/pte-learn', params: { count } });
             }}
             style={({ pressed }) => [
               styles.button,
-              action === 'Learn'
-                ? styles.primaryButton
-                : styles.secondaryButton,
+              styles.primaryButton,
               (!canStart || pressed) && styles.dimmed,
             ]}
           >
-            <ThemedText
-              style={[styles.buttonText, action === 'Learn' && styles.white]}
-            >
-              {action}
+            <ThemedText style={[styles.buttonText, styles.white]}>
+              Learn
             </ThemedText>
           </Pressable>
-        ))}
+        </View>
+        <View style={styles.panel}>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Practice source"
+          >
+            {['Yesterday', 'SM-2 recall'].map((option) => (
+              <Pressable
+                key={option}
+                accessibilityRole="radio"
+                accessibilityLabel={option}
+                accessibilityState={{ checked: practiceSource === option }}
+                onPress={() => setPracticeSource(option)}
+                style={styles.checkboxRow}
+              >
+                <View
+                  style={[
+                    styles.radio,
+                    practiceSource === option && styles.radioSelected,
+                  ]}
+                >
+                  {practiceSource === option && (
+                    <View style={styles.radioDot} />
+                  )}
+                </View>
+                <ThemedText style={styles.label}>{option}</ThemedText>
+              </Pressable>
+            ))}
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Practice"
+            onPress={() => router.push('/pte-practice')}
+            style={({ pressed }) => [
+              styles.button,
+              styles.secondaryButton,
+              pressed && styles.dimmed,
+            ]}
+          >
+            <ThemedText style={styles.buttonText}>Practice</ThemedText>
+          </Pressable>
+        </View>
       </View>
     </AppScreen>
   );
@@ -141,6 +172,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checked: { backgroundColor: colors.primary, borderColor: colors.primary },
+  radio: {
+    width: 24,
+    height: 24,
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioSelected: { borderColor: colors.primary },
+  radioDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: colors.primary,
+  },
   checkmark: { color: colors.surface, fontSize: 17, lineHeight: 20 },
   label: { color: colors.text, fontSize: 16, fontWeight: '600' },
   input: {
