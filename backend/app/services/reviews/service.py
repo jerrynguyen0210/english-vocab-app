@@ -79,9 +79,10 @@ def next_reviews(db: Session, user: User, limit: int = 1) -> list[ReviewItem]:
 
 
 def review_summary(db: Session, user: User) -> dict[str, int]:
+    now = datetime.now(UTC)
     return {
-        **review_totals(db, user, datetime.now(UTC)),
-        **learning_totals(db, user),
+        **review_totals(db, user, now),
+        **learning_totals(db, user, now),
     }
 
 

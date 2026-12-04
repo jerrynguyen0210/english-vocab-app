@@ -7,9 +7,7 @@ const plotHeight = 180;
 
 export function LearningStatistics({ summary }: { summary: LearningSummary }) {
   const columns = [
-    { label: 'Words due today', value: summary.due_count },
-    { label: 'Saved', value: summary.saved_count },
-    { label: 'Learned', value: summary.learned_count },
+    { label: 'Learned today', value: summary.learned_today_count },
     { label: 'Total', value: summary.total_count },
   ];
   const maximum = Math.max(1, ...columns.map(({ value }) => value));
@@ -68,8 +66,8 @@ export function LearningStatistics({ summary }: { summary: LearningSummary }) {
         </View>
       </View>
       <ThemedText style={styles.note}>
-        Learned: correct answers in Common practice. Total: unique saved and
-        learned words.
+        Learned today: words and collocations first learned today. Total: saved
+        words and learned vocabulary across all learning modes.
       </ThemedText>
     </View>
   );
@@ -121,6 +119,7 @@ const styles = StyleSheet.create({
   },
   bar: {
     width: '100%',
+    maxWidth: 80,
     backgroundColor: colors.primary,
     borderTopLeftRadius: 12,
     borderTopRightRadius: 12,

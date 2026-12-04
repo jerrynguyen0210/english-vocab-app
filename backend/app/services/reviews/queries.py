@@ -6,8 +6,18 @@ from datetime import datetime
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
+from app.core.text import normalise_word
 from app.core.time import as_utc, local_day_bounds
-from app.models import CommonWord, ReviewState, User, UserCommonWordProgress, Word
+from app.models import (
+    CommonWord,
+    ReviewAttempt,
+    ReviewState,
+    User,
+    UserCommonWordProgress,
+    UserPteCollocationLearned,
+    UserPteWordProgress,
+    Word,
+)
 
 
 def due_today(user: User, now: datetime) -> Select[ReviewState]:
@@ -49,8 +59,8 @@ def review_totals(db: Session, user: User, now: datetime) -> dict[str, int]:
     }
 
 
-def learning_totals(db: Session, user: User) -> dict[str, int]:
-    """Count learned bank words and saved vocabulary without double counting."""
+def learning_totals(db: Session, user: User, now: datetime) -> dict[str, int]:
+    """Combine first learning across modes; preserve the legacy Common count."""
     learned = (
         select(CommonWord.normalised_word)
         .join(
@@ -63,11 +73,51 @@ def learning_totals(db: Session, user: User) -> dict[str, int]:
         )
     )
     saved = select(Word.normalised_word).where(Word.user_id == user.id)
+    first_learned: dict[tuple[str, str], datetime] = {}
+
+    def remember(key: tuple[str, str], learned_at: datetime) -> None:
+        previous = first_learned.get(key)
+        if previous is None or learned_at < previous:
+            first_learned[key] = learned_at
+
+    for text, learned_at in db.execute(
+        learned.add_columns(UserCommonWordProgress.learned_at)
+    ):
+        remember(("text", text), learned_at)
+    for text, learned_at in db.execute(
+        select(
+            UserPteCollocationLearned.word, UserPteCollocationLearned.learned_at
+        ).where(UserPteCollocationLearned.user_id == user.id)
+    ):
+        remember(("text", normalise_word(text)), learned_at)
+    for word_id, learned_at in db.execute(
+        select(UserPteWordProgress.pte_word_id, UserPteWordProgress.learned_at).where(
+            UserPteWordProgress.user_id == user.id,
+            UserPteWordProgress.learned_at.is_not(None),
+        )
+    ):
+        # PTE word identities live in a separate bank. Summary counts must remain
+        # available without connecting to that database.
+        if learned_at is not None:
+            remember(("pte-word", str(word_id)), learned_at)
+    for text, learned_at in db.execute(
+        select(Word.normalised_word, func.min(ReviewAttempt.reviewed_at))
+        .join(ReviewAttempt, ReviewAttempt.word_id == Word.id)
+        .where(
+            Word.user_id == user.id,
+            ReviewAttempt.user_id == user.id,
+            ReviewAttempt.result == "correct",
+        )
+        .group_by(Word.normalised_word)
+    ):
+        remember(("text", text), learned_at)
+    start, end = local_day_bounds(now, user.timezone)
+    all_entries = set(first_learned) | {("text", text) for text in db.scalars(saved)}
     return {
+        "learned_today_count": sum(
+            start <= learned_at < end for learned_at in first_learned.values()
+        ),
         "learned_count": db.scalar(select(func.count()).select_from(learned.subquery()))
         or 0,
-        "total_count": db.scalar(
-            select(func.count()).select_from(saved.union(learned).subquery())
-        )
-        or 0,
+        "total_count": len(all_entries),
     }

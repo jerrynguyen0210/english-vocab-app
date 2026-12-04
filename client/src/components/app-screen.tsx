@@ -31,6 +31,11 @@ const navigation = [
     icon: require('@/assets/images/wordwell/review.svg'),
   },
   {
+    label: 'PTE',
+    href: '/pte',
+    icon: require('@/assets/images/wordwell/pte.svg'),
+  },
+  {
     label: 'Account',
     href: '/account',
     icon: require('@/assets/images/wordwell/account.svg'),
@@ -44,7 +49,7 @@ export function AppScreen({
   scrollRef,
   onContentSizeChange,
 }: PropsWithChildren<{
-  selected: 'Home' | 'Add' | 'Review' | 'Account';
+  selected: (typeof navigation)[number]['label'];
   toast?: string;
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   onContentSizeChange?: ScrollViewProps['onContentSizeChange'];
@@ -106,7 +111,7 @@ export function AppScreen({
                 key={label}
                 href={href}
                 replace={label === selected}
-                label={label}
+                label={label === 'PTE' ? 'PTE Collocations' : label}
                 selected={label === selected}
                 style={[
                   styles.navItem,
@@ -119,9 +124,11 @@ export function AppScreen({
                       ? require('@/assets/images/wordwell/home-muted.svg')
                       : label === 'Add' && selected === 'Add'
                         ? require('@/assets/images/wordwell/add-active.svg')
-                        : label === 'Account' && selected === 'Account'
-                          ? require('@/assets/images/wordwell/account-active.svg')
-                          : icon
+                        : label === 'PTE' && selected === 'PTE'
+                          ? require('@/assets/images/wordwell/pte-active.svg')
+                          : label === 'Account' && selected === 'Account'
+                            ? require('@/assets/images/wordwell/account-active.svg')
+                            : icon
                   }
                   style={styles.icon}
                   accessible={false}
@@ -234,6 +241,7 @@ const styles = StyleSheet.create({
   },
   navItem: {
     flex: 1,
+    minWidth: 44,
     minHeight: 52,
     borderRadius: 14,
     alignItems: 'center',

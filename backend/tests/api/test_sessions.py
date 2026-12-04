@@ -389,6 +389,7 @@ def test_review_summary_distinguishes_empty_bank_and_nothing_due(api):
         "due_count": 0,
         "daily_remaining": 50,
         "learned_count": 0,
+        "learned_today_count": 0,
         "total_count": 0,
     }
     assert response.headers["cache-control"] == "no-store"
@@ -398,6 +399,7 @@ def test_review_summary_distinguishes_empty_bank_and_nothing_due(api):
         "due_count": 1,
         "daily_remaining": 50,
         "learned_count": 0,
+        "learned_today_count": 0,
         "total_count": 1,
     }
     assert (
@@ -413,6 +415,7 @@ def test_review_summary_distinguishes_empty_bank_and_nothing_due(api):
         "due_count": 0,
         "daily_remaining": 50,
         "learned_count": 0,
+        "learned_today_count": 1,
         "total_count": 1,
     }
     db.get(ReviewState, uuid.UUID(word_id)).due_at = datetime.now(UTC) - timedelta(

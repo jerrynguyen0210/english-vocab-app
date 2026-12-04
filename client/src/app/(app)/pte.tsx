@@ -19,7 +19,7 @@ export default function PteScreen() {
   const canStart = collocation && validCount;
 
   return (
-    <AppScreen selected="Home">
+    <AppScreen selected="PTE">
       <View style={styles.content}>
         <NavigationLink href="/" label="Back to Home" style={styles.back}>
           <ThemedText style={styles.backText}>← Back to Home</ThemedText>

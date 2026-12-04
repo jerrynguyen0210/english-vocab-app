@@ -8,19 +8,21 @@ const summary = {
   due_count: 19,
   saved_count: 24,
   learned_count: 8,
+  learned_today_count: 3,
   total_count: 30,
   daily_remaining: 50,
 };
 
 test('shows actual counts with proportional column heights', async () => {
   await render(<LearningStatistics summary={summary} />);
-  expect(
-    screen.getByLabelText(
-      /Words due today: 19. Saved: 24. Learned: 8. Total: 30/,
-    ),
-  ).toBeTruthy();
-  expect(screen.getByTestId('bar-Saved')).toHaveStyle({ height: 135 });
-  expect(screen.getByTestId('bar-Learned')).toHaveStyle({ height: 45 });
+  expect(screen.getByLabelText(/Learned today: 3. Total: 30/)).toBeTruthy();
+  expect(screen.getByTestId('bar-Learned today')).toHaveStyle({
+    height: 16.875,
+  });
+  expect(screen.getByTestId('bar-Total')).toHaveStyle({ height: 168.75 });
+  expect(screen.queryByTestId('bar-Saved')).toBeNull();
+  expect(screen.queryByTestId('bar-Learned')).toBeNull();
+  expect(screen.queryByTestId('bar-Words due today')).toBeNull();
 });
 
 test('keeps zero counts at zero height with a valid axis', async () => {
@@ -31,6 +33,7 @@ test('keeps zero counts at zero height with a valid axis', async () => {
         due_count: 0,
         saved_count: 0,
         learned_count: 0,
+        learned_today_count: 0,
         total_count: 0,
       }}
     />,
@@ -45,8 +48,6 @@ test('loads home statistics even when the saved bank is empty', async () => {
     json: async () => ({ ...summary, due_count: 0, saved_count: 0 }),
   } as Response);
   await render(<HomeScreen />);
-  await screen.findByLabelText(
-    /Words due today: 0. Saved: 0. Learned: 8. Total: 30/,
-  );
+  await screen.findByLabelText(/Learned today: 3. Total: 30/);
   expect(authenticatedFetch).toHaveBeenCalledWith('/reviews/summary');
 });

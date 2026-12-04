@@ -147,7 +147,7 @@ function PteLearnSession({
 
   if (loading || loadError) {
     return (
-      <AppScreen selected="Home">
+      <AppScreen selected="PTE">
         <View style={styles.content}>
           <ThemedText accessibilityLiveRegion="polite" style={styles.detail}>
             {loading ? 'Preparing your collocation questions…' : loadError}
@@ -170,7 +170,7 @@ function PteLearnSession({
   }
 
   return (
-    <AppScreen selected="Home">
+    <AppScreen selected="PTE">
       <View style={styles.content}>
         <View style={styles.header}>
           <ThemedText style={styles.brand}>PTE ENGLISH</ThemedText>

@@ -22,6 +22,7 @@ export type ReviewSummary = {
   daily_remaining: number;
 };
 export type LearningSummary = ReviewSummary & {
+  learned_today_count: number;
   learned_count: number;
   total_count: number;
 };
