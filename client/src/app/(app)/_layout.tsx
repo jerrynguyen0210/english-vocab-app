@@ -23,6 +23,10 @@ export default function AppLayout() {
           options={{ title: 'PTE Learn', headerShown: false }}
         />
         <Stack.Screen
+          name="pte-practice"
+          options={{ title: 'PTE Practice', headerShown: false }}
+        />
+        <Stack.Screen
           name="review-preparation"
           options={{ title: 'Review preparation', headerShown: false }}
         />

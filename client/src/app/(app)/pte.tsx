@@ -9,7 +9,6 @@ import { WordwellColors as colors } from '@/constants/wordwell-theme';
 export default function PteScreen() {
   const [collocation, setCollocation] = useState(true);
   const [count, setCount] = useState('10');
-  const [message, setMessage] = useState('');
   const validCount =
     /^[1-9]\d*$/.test(count) && Number.isSafeInteger(Number(count));
   const canStart = collocation && validCount;
@@ -30,7 +29,6 @@ export default function PteScreen() {
             accessibilityState={{ checked: collocation }}
             onPress={() => {
               setCollocation((value) => !value);
-              setMessage('');
             }}
             style={styles.checkboxRow}
           >
@@ -50,7 +48,6 @@ export default function PteScreen() {
             value={count}
             onChangeText={(value) => {
               setCount(value);
-              setMessage('');
             }}
             inputMode="numeric"
             keyboardType="number-pad"
@@ -80,7 +77,7 @@ export default function PteScreen() {
               if (action === 'Learn') {
                 router.push({ pathname: '/pte-learn', params: { count } });
               } else {
-                setMessage('PTE practice sessions are not available yet.');
+                router.push({ pathname: '/pte-practice', params: { count } });
               }
             }}
             style={({ pressed }) => [
@@ -98,11 +95,6 @@ export default function PteScreen() {
             </ThemedText>
           </Pressable>
         ))}
-        {!!message && (
-          <ThemedText accessibilityLiveRegion="polite" style={styles.detail}>
-            {message}
-          </ThemedText>
-        )}
       </View>
     </AppScreen>
   );
