@@ -1,0 +1,2470 @@
+id,collocation,component_1,component_1_pos,component_2,component_2_pos
+1,abstract concept,abstract,adj,concept,n
+2,academic achievement,academic,adj,achievement,n
+3,academic career,academic,adj,career,n
+4,academic circles,academic,adj,circles,n
+5,academic community,academic,adj,community,n
+6,academic debate,academic,adj,debate,n
+7,academic discipline,academic,adj,discipline,n
+8,academic discourse,academic,adj,discourse,n
+9,academic institution,academic,adj,institution,n
+10,academic journal,academic,adj,journal,n
+11,academic life,academic,adj,life,n
+12,academic performance,academic,adj,performance,n
+13,academic research,academic,adj,research,n
+14,academic skills,academic,adj,skills,n
+15,academic study,academic,adj,study,n
+16,academic success,academic,adj,success,n
+17,academic work,academic,adj,work,n
+18,academic world,academic,adj,world,n
+19,academic writing,academic,adj,writing,n
+20,academic year,academic,adj,year,n
+21,accept responsibility,accept,v,responsibility,n
+22,acceptable behaviour,acceptable,adj,behaviour,n
+23,accurate assessment,accurate,adj,assessment,n
+24,accurate description,accurate,adj,description,n
+25,accurate information,accurate,adj,information,n
+26,accurate measurement,accurate,adj,measurement,n
+27,accurate picture,accurate,adj,picture,n
+28,accurate record,accurate,adj,record,n
+29,achieve (a) goal,achieve (a),v,goal,n
+30,achieve (an) objective,achieve (an),v,objective,n
+31,achieve (an) outcome,achieve (an),v,outcome,n
+32,acquire knowledge,acquire,v,knowledge,n
+33,active involvement,active,adj,involvement,n
+34,active participant,active,adj,participant,n
+35,active participation,active,adj,participation,n
+36,active role,active,adj,role,n
+37,actively involved,actively,adv,involved,vpp
+38,acutely aware,acutely,adv,aware,adj
+39,add information,add,v,information,n
+40,additional cost,additional,adj,cost,n
+41,additional information,additional,adj,information,n
+42,additional problem,additional,adj,problem,n
+43,additional resources,additional,adj,resources,n
+44,additional support,additional,adj,support,n
+45,address (an) issue,address (an),v,issue,n
+46,administrative practices,administrative,adj,practices,n
+47,adopt (a) procedure,adopt (a),v,procedure,n
+48,adopt (an) approach,adopt (an),v,approach,n
+49,advanced economy,advanced,adj,economy,n
+50,advanced technology,advanced,adj,technology,n
+51,adverse effect,adverse,adj,effect,n
+52,adverse reaction,adverse,adj,reaction,n
+53,adversely affect,adversely,adv,affect,v
+54,affect (the) outcome,affect (the),v,outcome,n
+55,affect (the) development (of),affect (the),v,development (of),n
+56,allocate resources,allocate,v,resources,n
+57,allow access (to),allow,v,access (to),n
+58,almost identical,almost,adv,identical,adj
+59,alternative approach,alternative,adj,approach,n
+60,alternative explanation,alternative,adj,explanation,n
+61,alternative form,alternative,adj,form,n
+62,alternative interpretation,alternative,adj,interpretation,n
+63,alternative means,alternative,adj,means,n
+64,alternative method,alternative,adj,method,n
+65,alternative model,alternative,adj,model,n
+66,alternative solution,alternative,adj,solution,n
+67,alternative source,alternative,adj,source,n
+68,alternative strategy,alternative,adj,strategy,n
+69,alternative view,alternative,adj,view,n
+70,alternative way,alternative,adj,way,n
+71,ample evidence,ample,adj,evidence,n
+72,analytical approach,analytical,adj,approach,n
+73,analytical tool,analytical,adj,tool,n
+74,anecdotal evidence,anecdotal,adj,evidence,n
+75,annual conference,annual,adj,conference,n
+76,annual meeting,annual,adj,meeting,n
+77,annual rate,annual,adj,rate,n
+78,annual report,annual,adj,report,n
+79,annual review,annual,adj,review,n
+80,apply equally,apply,v,equally,adv
+81,apply (a) method,apply (a),v,method,n
+82,apply (the) theory,apply (the),v,theory,n
+83,appropriate action,appropriate,adj,action,n
+84,appropriate behaviour,appropriate,adj,behaviour,n
+85,appropriate conditions,appropriate,adj,conditions,n
+86,appropriate data,appropriate,adj,data,n
+87,appropriate form,appropriate,adj,form,n
+88,appropriate language,appropriate,adj,language,n
+89,appropriate level,appropriate,adj,level,n
+90,appropriate point,appropriate,adj,point,n
+91,appropriate response,appropriate,adj,response,n
+92,appropriate skills,appropriate,adj,skills,n
+93,appropriate treatment,appropriate,adj,treatment,n
+94,appropriate way,appropriate,adj,way,n
+95,armed conflict,armed,adj,conflict,n
+96,artificial intelligence,artificial,adj,intelligence,n
+97,assess (the) impact (of),assess (the),v,impact (of),n
+98,assessment process,assessment,n,process,n
+99,associated factors,associated,adj,factors,n
+100,assume responsibility,assume,v,responsibility,n
+101,assume (the) role (of),assume (the),v,role (of),n
+102,atomic energy,atomic,adj,energy,n
+103,attend (a) conference,attend (a),v,conference,n
+104,available data,available,adj,data,n
+105,available evidence,available,adj,evidence,n
+106,available information,available,adj,information,n
+107,available resources,available,adj,resources,n
+108,average score,average,adj,score,n
+109,background knowledge,background,n,knowledge,n
+110,basic assumption,basic,adj,assumption,n
+111,basic component,basic,adj,component,n
+112,basic concept,basic,adj,concept,n
+113,basic element,basic,adj,element,n
+114,basic function,basic,adj,function,n
+115,basic information,basic,adj,information,n
+116,basic premise,basic,adj,premise,n
+117,basic principle,basic,adj,principle,n
+118,basic research,basic,adj,research,n
+119,basic structure,basic,adj,structure,n
+120,basic technique,basic,adj,technique,n
+121,bear resemblance (to),bear,v,resemblance (to),n
+122,become apparent,become,v,apparent,adj
+123,become available,become,v,available,adj
+124,become aware,become,v,aware,adj
+125,become blurred,become,v,blurred,adj
+126,become established,become,v,established,adj
+127,become evident,become,v,evident,adj
+128,become independent,become,v,independent,adj
+129,become involved (with/in),become,v,involved (with/in),adj
+130,become obvious,become,v,obvious,adj
+131,become visible,become,v,visible,adj
+132,become widespread,become,v,widespread,adj
+133,become (a) source (of),become (a),v,source (of),n
+134,become (the) focus (of),become (the),v,focus (of),n
+135,begin (a) process,begin (a),v,process,n
+136,behave differently,behave,v,differently,adv
+137,beneficial effect,beneficial,adj,effect,n
+138,"best described (as, in terms of)",best,adv,"described (as, in terms of)",vpp
+139,binary opposition,binary,adj,opposition,n
+140,binary system,binary,adj,system,n
+141,biological evolution,biological,adj,evolution,n
+142,biological science,biological,adj,science,n
+143,biological sex,biological,adj,sex,n
+144,brief account,brief,adj,account,n
+145,brief description,brief,adj,description,n
+146,brief discussion,brief,adj,discussion,n
+147,brief history,brief,adj,history,n
+148,brief introduction,brief,adj,introduction,n
+149,brief overview,brief,adj,overview,n
+150,brief period,brief,adj,period,n
+151,brief review,brief,adj,review,n
+152,brief summary,brief,adj,summary,n
+153,brief time,brief,adj,time,n
+154,briefly describe,briefly,adv,describe,v
+155,briefly discuss,briefly,adv,discuss,v
+156,broad agreement,broad,adj,agreement,n
+157,broad category,broad,adj,category,n
+158,broad definition,broad,adj,definition,n
+159,broad range (of),broad,adj,range (of),n
+160,broad spectrum,broad,adj,spectrum,n
+161,broader context,broader,adj,context,n
+162,broadly defined,broadly,adv,defined,vpp
+163,broadly similar,broadly,adv,similar,adj
+164,business sector,business,n,sector,n
+165,business transaction,business,n,transaction,n
+166,capitalist country,capitalist,adj,country,n
+167,capitalist economy,capitalist,adj,economy,n
+168,capitalist society,capitalist,adj,society,n
+169,capitalist system,capitalist,adj,system,n
+170,capitalist world,capitalist,adj,world,n
+171,career development,career,n,development,n
+172,career opportunity,career,n,opportunity,n
+173,careful analysis,careful,adj,analysis,n
+174,careful attention,careful,adj,attention,n
+175,careful consideration,careful,adj,consideration,n
+176,careful thought,careful,adj,thought,n
+177,carefully controlled,carefully,adv,controlled,vpp
+178,carefully selected,carefully,adv,selected,vpp
+179,carry information,carry,v,information,n
+180,carry out research (of),carry out,v,research (of),n
+181,carry out (the) task,carry out (the),v,task,n
+182,cast doubt (on),cast,v,doubt (on),n
+183,causal link,causal,adj,link,n
+184,causal relation,causal,adj,relation,n
+185,causal relationship,causal,adj,relationship,n
+186,cause consequences,cause,v,consequences,n
+187,cause stress,cause,v,stress,n
+188,central authority,central,adj,authority,n
+189,central concept,central,adj,concept,n
+190,central concern,central,adj,concern,n
+191,central control,central,adj,control,n
+192,central core,central,adj,core,n
+193,central feature,central,adj,feature,n
+194,central focus,central,adj,focus,n
+195,central government,central,adj,government,n
+196,central importance,central,adj,importance,n
+197,central issue,central,adj,issue,n
+198,central part,central,adj,part,n
+199,central point,central,adj,point,n
+200,central position,central,adj,position,n
+201,central problem,central,adj,problem,n
+202,central question,central,adj,question,n
+203,central role,central,adj,role,n
+204,central tenet,central,adj,tenet,n
+205,central theme,central,adj,theme,n
+206,central aspect,central,adj,aspect,n
+207,central assumptions,central,adj,assumptions,n
+208,central characteristics,central,adj,characteristics,n
+209,central circumstances,central,adj,circumstances,n
+210,change constantly,change,v,constantly,adv
+211,change dramatically,change,v,dramatically,adv
+212,change rapidly,change,v,rapidly,adv
+213,change (an) attitude,change (an),v,attitude,n
+214,changing attitudes,changing,adj,attitudes,n
+215,changing circumstances,changing,adj,circumstances,n
+216,changing nature,changing,adj,nature,n
+217,changing needs,changing,adj,needs,n
+218,changing pattern,changing,adj,pattern,n
+219,changing world,changing,adj,world,n
+220,characteristic feature,characteristic,adj,feature,n
+221,chemical reaction,chemical,adj,reaction,n
+222,civil case,civil,adj,case,n
+223,civil society,civil,adj,society,n
+224,class consciousness,class,n,consciousness,n
+225,classic example,classic,adj,example,n
+226,classic study,classic,adj,study,n
+227,classic text,classic,adj,text,n
+228,classic work,classic,adj,work,n
+229,classical theory,classical,adj,theory,n
+230,clear boundary,clear,adj,boundary,n
+231,clear distinction,clear,adj,distinction,n
+232,clear evidence,clear,adj,evidence,n
+233,clear focus,clear,adj,focus,n
+234,clear indication,clear,adj,indication,n
+235,clear relationship,clear,adj,relationship,n
+236,clear statement,clear,adj,statement,n
+237,clear structure,clear,adj,structure,n
+238,clearly defined,clearly,adv,defined,vpp
+239,clearly demonstrated,clearly,adv,demonstrated,vpp
+240,clearly established,clearly,adv,established,vpp
+241,clearly evident,clearly,adv,evident,adj
+242,clearly identified,clearly,adv,identified,vpp
+243,clearly important,clearly,adv,important,adj
+244,clearly related (to),clearly,adv,related (to),vpp
+245,clearly understand,clearly,adv,understand,v
+246,clearly visible,clearly,adv,visible,adj
+247,climate change,climate,n,change,n
+248,climatic conditions,climatic,adj,conditions,n
+249,close contact,close,adj,contact,n
+250,close proximity,close,adj,proximity,n
+251,close relationship,close,adj,relationship,n
+252,close scrutiny,close,adj,scrutiny,n
+253,"closely allied (to, with)",closely,adv,"allied (to, with)",vpp
+254,closely associated (with),closely,adv,associated (with),vpp
+255,"closely connected (to, with)",closely,adv,"connected (to, with)",vpp
+256,"closely linked (to, with)",closely,adv,"linked (to, with)",vpp
+257,closely related (to),closely,adv,related (to),vpp
+258,closely resemble,closely,adv,resemble,v
+259,closely tied,closely,adv,tied,vpp
+260,closer examination,closer,adj,examination,n
+261,closer inspection,closer,adj,inspection,n
+262,closer look,closer,adj,look,n
+263,cognitive ability,cognitive,adj,ability,n
+264,cognitive development,cognitive,adj,development,n
+265,cognitive skills,cognitive,adj,skills,n
+266,collaborative learning,collaborative,adj,learning,n
+267,collect data,collect,v,data,n
+268,collect information,collect,v,information,n
+269,collective action,collective,adj,action,n
+270,collective identity,collective,adj,identity,n
+271,collective memory,collective,adj,memory,n
+272,combined effect,combined,adj,effect,n
+273,come into conflict (with),come into,v,conflict (with),n
+274,come into contact (with),come into,v,contact (with),n
+275,commercial activity,commercial,adj,activity,n
+276,commercial transaction,commercial,adj,transaction,n
+277,commit (a) crime,commit (a),v,crime,n
+278,commit (an) offence,commit (an),v,offence,n
+279,common ancestor,common,adj,ancestor,n
+280,common approach,common,adj,approach,n
+281,common assumption,common,adj,assumption,n
+282,common characteristic,common,adj,characteristic,n
+283,common culture,common,adj,culture,n
+284,common error,common,adj,error,n
+285,common feature,common,adj,feature,n
+286,common goal,common,adj,goal,n
+287,common method,common,adj,method,n
+288,common source,common,adj,source,n
+289,common theme,common,adj,theme,n
+290,common usage,common,adj,usage,n
+291,commonly accepted,commonly,adv,accepted,vpp
+292,commonly associated (with),commonly,adv,associated (with),vpp
+293,commonly called,commonly,adv,called,vpp
+294,commonly encountered,commonly,adv,encountered,vpp
+295,commonly found (in),commonly,adv,found (in),vpp
+296,commonly known (as),commonly,adv,known (as),vpp
+297,commonly referred (to) (as),commonly,adv,referred (to) (as),vpp
+298,commonly used,commonly,adv,used,vpp
+299,communicate effectively,communicate,v,effectively,adv
+300,comparative analysis,comparative,adj,analysis,n
+301,comparative research,comparative,adj,research,n
+302,comparative study,comparative,adj,study,n
+303,compelling argument,compelling,adj,argument,n
+304,compelling evidence,compelling,adj,evidence,n
+305,compelling reason,compelling,adj,reason,n
+306,competitive market,competitive,adj,market,n
+307,competitive pressure,competitive,adj,pressure,n
+308,complete (a) task,complete (a),v,task,n
+309,complex area,complex,adj,area,n
+310,complex interaction,complex,adj,interaction,n
+311,complex issue,complex,adj,issue,n
+312,complex pattern,complex,adj,pattern,n
+313,complex problem,complex,adj,problem,n
+314,complex process,complex,adj,process,n
+315,complex question,complex,adj,question,n
+316,complex relationship,complex,adj,relationship,n
+317,complex set,complex,adj,set,n
+318,complex situation,complex,adj,situation,n
+319,complex structure,complex,adj,structure,n
+320,complex system,complex,adj,system,n
+321,comprehensive account,comprehensive,adj,account,n
+322,comprehensive approach,comprehensive,adj,approach,n
+323,comprehensive overview,comprehensive,adj,overview,n
+324,comprehensive review,comprehensive,adj,review,n
+325,comprehensive system,comprehensive,adj,system,n
+326,conceptual framework,conceptual,adj,framework,n
+327,concerted effort,concerted,adj,effort,n
+328,concluding remarks,concluding,adj,remarks,n
+329,concluding section,concluding,adj,section,n
+330,concluding probability,concluding,adj,probability,n
+331,conduct research,conduct,v,research,n
+332,conduct (a) study,conduct (a),v,study,n
+333,conduct (a) survey,conduct (a),v,survey,n
+334,conduct (an) analysis,conduct (an),v,analysis,n
+335,conduct (an) interview,conduct (an),v,interview,n
+336,conflict resolution,conflict,n,resolution,n
+337,conflicting interests,conflicting,adj,interests,n
+338,consider appropriate,consider,v,appropriate,adj
+339,consider relevant,consider,v,relevant,adj
+340,consider (a) possibility,consider (a),v,possibility,n
+341,consider (an) aspect,consider (an),v,aspect,n
+342,consider (an) issue,consider (an),v,issue,n
+343,consider (the) impact (of),consider (the),v,impact (of),n
+344,consider (the) implications,consider (the),v,implications,n
+345,consider (the) role (of),consider (the),v,role (of),n
+346,considerable amount (of),considerable,adj,amount (of),n
+347,considerable attention,considerable,adj,attention,n
+348,considerable debate,considerable,adj,debate,n
+349,considerable degree (of),considerable,adj,degree (of),n
+350,considerable detail,considerable,adj,detail,n
+351,considerable effort,considerable,adj,effort,n
+352,considerable evidence,considerable,adj,evidence,n
+353,considerable extent,considerable,adj,extent,n
+354,considerable importance,considerable,adj,importance,n
+355,considerable influence,considerable,adj,influence,n
+356,considerable interest,considerable,adj,interest,n
+357,considerable research,considerable,adj,research,n
+358,considerable support,considerable,adj,support,n
+359,considerable variation,considerable,adj,variation,n
+360,consistent pattern,consistent,adj,pattern,n
+361,consistent results,consistent,adj,results,n
+362,constant rate,constant,adj,rate,n
+363,constituent elements,constituent,adj,elements,n
+364,constituent parts,constituent,adj,parts,n
+365,contain information,contain,v,information,n
+366,contain (an) element,contain (an),v,element,n
+367,contemporary debate,contemporary,adj,debate,n
+368,contemporary issue,contemporary,adj,issue,n
+369,contemporary life,contemporary,adj,life,n
+370,contemporary society,contemporary,adj,society,n
+371,contemporary world,contemporary,adj,world,n
+372,contextual factors,contextual,adj,factors,n
+373,continued existence,continued,adj,existence,n
+374,continued growth,continued,adj,growth,n
+375,continued use,continued,adj,use,n
+376,continuous process,continuous,adj,process,n
+377,contribute significantly,contribute,v,significantly,adv
+378,contribute to (the) development (of),contribute to (the),v,development (of),n
+379,controversial issue,controversial,adj,issue,n
+380,conventional view,conventional,adj,view,n
+381,conventional wisdom,conventional,adj,wisdom,n
+382,convey information,convey,v,information,n
+383,convey meaning,convey,v,meaning,n
+384,convey (a) message,convey (a),v,message,n
+385,convincing evidence,convincing,adj,evidence,n
+386,coping strategy,coping,adj,strategy,n
+387,core area,core,adj,area,n
+388,core element,core,adj,element,n
+389,core issue,core,adj,issue,n
+390,core skills,core,adj,skills,n
+391,core value,core,adj,value,n
+392,correct interpretation,correct,adj,interpretation,n
+393,correct (an) error,correct (an),v,error,n
+394,counter argument,counter,adj,argument,n
+395,cover (a) range (of),cover (a),v,range (of),n
+396,cover (a) topic,cover (a),v,topic,n
+397,cover (an) area,cover (an),v,area,n
+398,create conditions,create,v,conditions,n
+399,create opportunities,create,v,opportunities,n
+400,create problems,create,v,problems,n
+401,create (an) environment,create (an),v,environment,n
+402,create (an) impression,create (an),v,impression,n
+403,create (an) opportunity,create (an),v,opportunity,n
+404,creative process,creative,adj,process,n
+405,creative thinking,creative,adj,thinking,n
+406,creative work,creative,adj,work,n
+407,criminal offence,criminal,adj,offence,n
+408,critical analysis,critical,adj,analysis,n
+409,critical approach,critical,adj,approach,n
+410,critical attention,critical,adj,attention,n
+411,critical essay,critical,adj,essay,n
+412,critical evaluation,critical,adj,evaluation,n
+413,critical examination,critical,adj,examination,n
+414,critical factor,critical,adj,factor,n
+415,critical importance,critical,adj,importance,n
+416,critical inquiry,critical,adj,inquiry,n
+417,critical introduction,critical,adj,introduction,n
+418,critical issue,critical,adj,issue,n
+419,critical perspective,critical,adj,perspective,n
+420,critical point,critical,adj,point,n
+421,critical reflection,critical,adj,reflection,n
+422,critical review,critical,adj,review,n
+423,critical role,critical,adj,role,n
+424,critical scrutiny,critical,adj,scrutiny,n
+425,critical theory,critical,adj,theory,n
+426,critical thinking,critical,adj,thinking,n
+427,critical writing,critical,adj,writing,n
+428,critically evaluate,critically,adv,evaluate,v
+429,crucial difference,crucial,adj,difference,n
+430,crucial factor,crucial,adj,factor,n
+431,crucial importance,crucial,adj,importance,n
+432,crucial part,crucial,adj,part,n
+433,crucial point,crucial,adj,point,n
+434,crucial question,crucial,adj,question,n
+435,crucial role,crucial,adj,role,n
+436,cultural activity,cultural,adj,activity,n
+437,cultural aspect,cultural,adj,aspect,n
+438,cultural attitudes,cultural,adj,attitudes,n
+439,cultural background,cultural,adj,background,n
+440,cultural boundary,cultural,adj,boundary,n
+441,cultural change,cultural,adj,change,n
+442,cultural context,cultural,adj,context,n
+443,cultural differences,cultural,adj,differences,n
+444,cultural dimension,cultural,adj,dimension,n
+445,cultural diversity,cultural,adj,diversity,n
+446,cultural factors,cultural,adj,factors,n
+447,cultural heritage,cultural,adj,heritage,n
+448,cultural history,cultural,adj,history,n
+449,cultural identity,cultural,adj,identity,n
+450,cultural influence,cultural,adj,influence,n
+451,cultural institution,cultural,adj,institution,n
+452,cultural issue,cultural,adj,issue,n
+453,cultural life,cultural,adj,life,n
+454,cultural norm,cultural,adj,norm,n
+455,cultural perspective,cultural,adj,perspective,n
+456,cultural phenomenon,cultural,adj,phenomenon,n
+457,cultural practice,cultural,adj,practice,n
+458,cultural significance,cultural,adj,significance,n
+459,cultural theory,cultural,adj,theory,n
+460,cultural tradition,cultural,adj,tradition,n
+461,cultural values,cultural,adj,values,n
+462,culturally specific,culturally,adv,specific,adj
+463,current climate,current,adj,climate,n
+464,current issue,current,adj,issue,n
+465,current policy,current,adj,policy,n
+466,current research,current,adj,research,n
+467,current status,current,adj,status,n
+468,current technology,current,adj,technology,n
+469,current trend,current,adj,trend,n
+470,currently available,currently,adv,available,adj
+471,daily living,daily,adj,living,n
+472,data gathering,data,n,gathering,n
+473,data set,data,n,set,n
+474,deal (with an) issue,deal (with an),v,issue,n
+475,deem appropriate,deem,v,appropriate,adj
+476,deem necessary,deem,v,necessary,adj
+477,deep understanding (of),deep,adj,understanding (of),n
+478,deeper level,deeper,adj,level,n
+479,deeply embedded,deeply,adv,embedded,vpp
+480,deeply rooted,deeply,adv,rooted,vpp
+481,defining characteristic,defining,adj,characteristic,n
+482,defining concept,defining,adj,concept,n
+483,defining feature,defining,adj,feature,n
+484,deliberate attempt,deliberate,adj,attempt,n
+485,democratic institution,democratic,adj,institution,n
+486,democratic process,democratic,adj,process,n
+487,democratic society,democratic,adj,society,n
+488,democratic state,democratic,adj,state,n
+489,demographic change,demographic,adj,change,n
+490,demographic characteristics,demographic,adj,characteristics,n
+491,demographic factor,demographic,adj,factor,n
+492,demonstrate competence,demonstrate,v,competence,n
+493,densely populated,densely,adv,populated,vpp
+494,deny access (to),deny,v,access (to),n
+495,dependent variable,dependent,adj,variable,n
+496,describe (a) method,describe (a),v,method,n
+497,describe (a) process,describe (a),v,process,n
+498,describe (a) procedure,describe (a),v,procedure,n
+499,descriptive statistics,descriptive,adj,statistics,n
+500,desired outcome,desired,adj,outcome,n
+501,detailed analysis,detailed,adj,analysis,n
+502,detailed examination,detailed,adj,examination,n
+503,detailed information,detailed,adj,information,n
+504,detailed study,detailed,adj,study,n
+505,develop (a) method,develop (a),v,method,n
+506,develop (a) strategy,develop (a),v,strategy,n
+507,develop (a) technique,develop (a),v,technique,n
+508,develop (a) theory,develop (a),v,theory,n
+509,develop (an) approach,develop (an),v,approach,n
+510,develop (an) argument,develop (an),v,argument,n
+511,developmental process,developmental,adj,process,n
+512,developmental stage,developmental,adj,stage,n
+513,diagnostic test,diagnostic,adj,test,n
+514,differ considerably,differ,v,considerably,adv
+515,differ significantly,differ,v,significantly,adv
+516,differ widely,differ,v,widely,adv
+517,digital information,digital,adj,information,n
+518,digital media,digital,adj,media,n
+519,digital technology,digital,adj,technology,n
+520,direct access,direct,adj,access,n
+521,direct communication,direct,adj,communication,n
+522,direct consequences,direct,adj,consequences,n
+523,direct contact,direct,adj,contact,n
+524,direct evidence,direct,adj,evidence,n
+525,direct impact,direct,adj,impact,n
+526,direct involvement,direct,adj,involvement,n
+527,direct link,direct,adj,link,n
+528,direct observation,direct,adj,observation,n
+529,direct relationship,direct,adj,relationship,n
+530,direct role,direct,adj,role,n
+531,directly affect,directly,adv,affect,v
+532,directly affected,directly,adv,affected,vpp
+533,"directly connected (to, with)",directly,adv,"connected (to, with)",vpp
+534,directly involved (in),directly,adv,involved (in),vpp
+535,"directly linked (to, with)",directly,adv,"linked (to, with)",vpp
+536,directly proportional (to),directly,adv,proportional (to),adj
+537,directly related (to),directly,adv,related (to),vpp
+538,directly relevant (to),directly,adv,relevant (to),adj
+539,directly responsible (for),directly,adv,responsible (for),adj
+540,disclose information,disclose,v,information,n
+541,discuss (a) topic,discuss (a),v,topic,n
+542,discuss (an) issue,discuss (an),v,issue,n
+543,disposable income,disposable,adj,income,n
+544,distinct group,distinct,adj,group,n
+545,distinct type,distinct,adj,type,n
+546,distinctive feature,distinctive,adj,feature,n
+547,distinguishing feature,distinguishing,adj,feature,n
+548,diverse background,diverse,adj,background,n
+549,diverse group,diverse,adj,group,n
+550,diverse range (of),diverse,adj,range (of),n
+551,dividing line,dividing,adj,line,n
+552,documentary evidence,documentary,adj,evidence,n
+553,domestic market,domestic,adj,market,n
+554,domestic sphere,domestic,adj,sphere,n
+555,domestic violence,domestic,adj,violence,n
+556,dominant culture,dominant,adj,culture,n
+557,dominant discourse,dominant,adj,discourse,n
+558,dominant form,dominant,adj,form,n
+559,dominant group,dominant,adj,group,n
+560,dominant ideology,dominant,adj,ideology,n
+561,dominant paradigm,dominant,adj,paradigm,n
+562,dominant position,dominant,adj,position,n
+563,dominant role,dominant,adj,role,n
+564,dramatic change,dramatic,adj,change,n
+565,dramatic effect,dramatic,adj,effect,n
+566,dramatic increase,dramatic,adj,increase,n
+567,draw attention (to),draw,v,attention (to),n
+568,draw (a) conclusion,draw (a),v,conclusion,n
+569,draw (a) distinction,draw (a),v,distinction,n
+570,draw (a) line,draw (a),v,line,n
+571,driving force,driving,adj,force,n
+572,due process,due,adj,process,n
+573,dynamic equilibrium,dynamic,adj,equilibrium,n
+574,dynamic nature,dynamic,adj,nature,n
+575,dynamic process,dynamic,adj,process,n
+576,dynamic system,dynamic,adj,system,n
+577,earlier discussion,earlier,adj,discussion,n
+578,earlier period,earlier,adj,period,n
+579,earlier research,earlier,adj,research,n
+580,earlier stage,earlier,adj,stage,n
+581,earlier study,earlier,adj,study,n
+582,earlier times,earlier,adj,times,n
+583,earlier version,earlier,adj,version,n
+584,earlier work,earlier,adj,work,n
+585,early decades,early,adj,decades,n
+586,early study,early,adj,study,n
+587,easily accessible,easily,adv,accessible,adj
+588,easily identified,easily,adv,identified,vpp
+589,easily understood,easily,adv,understood,vpp
+590,easy access,easy,adj,access,n
+591,economic activity,economic,adj,activity,n
+592,economic affairs,economic,adj,affairs,n
+593,economic analysis,economic,adj,analysis,n
+594,economic benefits,economic,adj,benefits,n
+595,economic change,economic,adj,change,n
+596,economic conditions,economic,adj,conditions,n
+597,economic consequences,economic,adj,consequences,n
+598,economic context,economic,adj,context,n
+599,economic crisis,economic,adj,crisis,n
+600,economic exploitation,economic,adj,exploitation,n
+601,economic factors,economic,adj,factors,n
+602,economic forces,economic,adj,forces,n
+603,economic goal,economic,adj,goal,n
+604,economic growth,economic,adj,growth,n
+605,economic inequality,economic,adj,inequality,n
+606,economic integration,economic,adj,integration,n
+607,economic interests,economic,adj,interests,n
+608,economic policy,economic,adj,policy,n
+609,economic power,economic,adj,power,n
+610,economic prosperity,economic,adj,prosperity,n
+611,economic reform,economic,adj,reform,n
+612,economic relations,economic,adj,relations,n
+613,economic relationships,economic,adj,relationships,n
+614,economic resources,economic,adj,resources,n
+615,economic sector,economic,adj,sector,n
+616,economic stability,economic,adj,stability,n
+617,economic status,economic,adj,status,n
+618,economic structure,economic,adj,structure,n
+619,economic success,economic,adj,success,n
+620,economic system,economic,adj,system,n
+621,economic theory,economic,adj,theory,n
+622,economic value,economic,adj,value,n
+623,economic welfare,economic,adj,welfare,n
+624,educational institution,educational,adj,institution,n
+625,educational opportunity,educational,adj,opportunity,n
+626,educational policy,educational,adj,policy,n
+627,educational programme,educational,adj,programme,n
+628,educational provision,educational,adj,provision,n
+629,educational qualification,educational,adj,qualification,n
+630,educational research,educational,adj,research,n
+631,educational setting,educational,adj,setting,n
+632,educational system,educational,adj,system,n
+633,effective communication,effective,adj,communication,n
+634,effective implementation,effective,adj,implementation,n
+635,effective intervention,effective,adj,intervention,n
+636,effective management,effective,adj,management,n
+637,effective method,effective,adj,method,n
+638,effective participation,effective,adj,participation,n
+639,effective policy,effective,adj,policy,n
+640,effective treatment,effective,adj,treatment,n
+641,electronic access,electronic,adj,access,n
+642,electronic communication,electronic,adj,communication,n
+643,electronic media,electronic,adj,media,n
+644,electronic resources,electronic,adj,resources,n
+645,electronic version,electronic,adj,version,n
+646,emotional impact,emotional,adj,impact,n
+647,emotional intelligence,emotional,adj,intelligence,n
+648,emotional reaction,emotional,adj,reaction,n
+649,emotional response,emotional,adj,response,n
+650,emotional support,emotional,adj,support,n
+651,empirical data,empirical,adj,data,n
+652,empirical evidence,empirical,adj,evidence,n
+653,empirical investigation,empirical,adj,investigation,n
+654,empirical research,empirical,adj,research,n
+655,empirical study,empirical,adj,study,n
+656,empirical support,empirical,adj,support,n
+657,empirical work,empirical,adj,work,n
+658,employ (a) method,employ (a),v,method,n
+659,employ (a) technique,employ (a),v,technique,n
+660,employment opportunities,employment,n,opportunities,n
+661,encounter difficulties,encounter,v,difficulties,n
+662,encounter problems,encounter,v,problems,n
+663,encourage (the) development (of),encourage (the),v,development (of),n
+664,engage in (an) activity,engage in (an),v,activity,n
+665,enhance learning,enhance,v,learning,n
+666,enhance performance,enhance,v,performance,n
+667,enormous amount (of),enormous,adj,amount (of),n
+668,enormous impact,enormous,adj,impact,n
+669,entire period,entire,adj,period,n
+670,entire range (of),entire,adj,range (of),n
+671,entirely clear,entirely,adv,clear,adj
+672,entirely different,entirely,adv,different,adj
+673,entirely new,entirely,adv,new,adj
+674,environmental changes,environmental,adj,changes,n
+675,environmental concern,environmental,adj,concern,n
+676,environmental consequences,environmental,adj,consequences,n
+677,environmental damage,environmental,adj,damage,n
+678,environmental degradation,environmental,adj,degradation,n
+679,environmental effects,environmental,adj,effects,n
+680,environmental factors,environmental,adj,factors,n
+681,environmental impact,environmental,adj,impact,n
+682,environmental issues,environmental,adj,issues,n
+683,environmental policy,environmental,adj,policy,n
+684,environmental pollution,environmental,adj,pollution,n
+685,environmental protection,environmental,adj,protection,n
+686,equal access,equal,adj,access,n
+687,equal opportunity,equal,adj,opportunity,n
+688,equal status,equal,adj,status,n
+689,equal treatment,equal,adj,treatment,n
+690,equally important,equally,adv,important,adj
+691,equally likely,equally,adv,likely,adj
+692,equally true,equally,adv,true,adj
+693,equally valid,equally,adv,valid,adj
+694,essential component,essential,adj,component,n
+695,essential element,essential,adj,element,n
+696,essential feature,essential,adj,feature,n
+697,essential function,essential,adj,function,n
+698,essential information,essential,adj,information,n
+699,essential role,essential,adj,role,n
+700,establish (a) relationship,establish (a),v,relationship,n
+701,established order,established,adj,order,n
+702,established practice,established,adj,practice,n
+703,established principle,established,adj,principle,n
+704,ethical consideration,ethical,adj,consideration,n
+705,ethical dilemma,ethical,adj,dilemma,n
+706,ethical issue,ethical,adj,issue,n
+707,ethical principle,ethical,adj,principle,n
+708,ethical problem,ethical,adj,problem,n
+709,ethical question,ethical,adj,question,n
+710,ethnic community,ethnic,adj,community,n
+711,ethnic differences,ethnic,adj,differences,n
+712,ethnic diversity,ethnic,adj,diversity,n
+713,ethnic group,ethnic,adj,group,n
+714,ethnic identity,ethnic,adj,identity,n
+715,ethnic minority,ethnic,adj,minority,n
+716,ethnic origin,ethnic,adj,origin,n
+717,ever changing,ever,adv,changing,adj
+718,ever increasing,ever,adv,increasing,adj
+719,evolutionary process,evolutionary,adj,process,n
+720,evolutionary theory,evolutionary,adj,theory,n
+721,examine (the) role (of),examine (the),v,role (of),n
+722,exceptional case,exceptional,adj,case,n
+723,exceptional circumstances,exceptional,adj,circumstances,n
+724,exercise authority,exercise,v,authority,n
+725,existing data,existing,adj,data,n
+726,existing research,existing,adj,research,n
+727,existing structure,existing,adj,structure,n
+728,expand rapidly,expand,v,rapidly,adv
+729,experience difficulties,experience,v,difficulties,n
+730,experience problems,experience,v,problems,n
+731,experiential learning,experiential,adj,learning,n
+732,experimental conditions,experimental,adj,conditions,n
+733,experimental data,experimental,adj,data,n
+734,experimental design,experimental,adj,design,n
+735,experimental evidence,experimental,adj,evidence,n
+736,experimental method,experimental,adj,method,n
+737,experimental research,experimental,adj,research,n
+738,experimental results,experimental,adj,results,n
+739,experimental study,experimental,adj,study,n
+740,experimental work,experimental,adj,work,n
+741,expert opinion,expert,n,opinion,n
+742,explanatory power,explanatory,adj,power,n
+743,explore further,explore,v,further,adv
+744,explore (an) issue,explore (an),v,issue,n
+745,extended period,extended,adj,period,n
+746,extensive research,extensive,adj,research,n
+747,extensively used,extensively,adv,used,vpp
+748,external environment,external,adj,environment,n
+749,external factors,external,adj,factors,n
+750,external forces,external,adj,forces,n
+751,external influences,external,adj,influences,n
+752,external source,external,adj,source,n
+753,external threat,external,adj,threat,n
+754,external world,external,adj,world,n
+755,extract data,extract,v,data,n
+756,extract information,extract,v,information,n
+757,extremely complex,extremely,adv,complex,adj
+758,extremely powerful,extremely,adv,powerful,adj
+759,extremely sensitive,extremely,adv,sensitive,adj
+760,extremely useful,extremely,adv,useful,adj
+761,extremely valuable,extremely,adv,valuable,adj
+762,face difficulties,face,v,difficulties,n
+763,face discrimination,face,v,discrimination,n
+764,face (a) challenge,face (a),v,challenge,n
+765,face (a) dilemma,face (a),v,dilemma,n
+766,face (a) problem,face (a),v,problem,n
+767,facial expression,facial,adj,expression,n
+768,facilitate (the) development (of),facilitate (the),v,development (of),n
+769,factual information,factual,adj,information,n
+770,fair treatment,fair,adj,treatment,n
+771,fairly clear,fairly,adv,clear,adj
+772,fairly common,fairly,adv,common,adj
+773,fairly obvious,fairly,adv,obvious,adj
+774,fairly straightforward,fairly,adv,straightforward,adj
+775,fall into (the) category (of),fall into (the),v,category (of),n
+776,far removed (from),far,adv,removed (from),vpp
+777,federal agency,federal,adj,agency,n
+778,federal government,federal,adj,government,n
+779,federal state,federal,adj,state,n
+780,feminist movement,feminist,adj,movement,n
+781,field research,field,n,research,n
+782,final analysis,final,adj,analysis,n
+783,final answer,final,adj,answer,n
+784,final chapter,final,adj,chapter,n
+785,final decision,final,adj,decision,n
+786,final outcome,final,adj,outcome,n
+787,final phase,final,adj,phase,n
+788,final point,final,adj,point,n
+789,final position,final,adj,position,n
+790,final product,final,adj,product,n
+791,final result,final,adj,result,n
+792,final section,final,adj,section,n
+793,final stage,final,adj,stage,n
+794,final step,final,adj,step,n
+795,final version,final,adj,version,n
+796,financial affairs,financial,adj,affairs,n
+797,financial assistance,financial,adj,assistance,n
+798,financial institution,financial,adj,institution,n
+799,financial management,financial,adj,management,n
+800,financial market,financial,adj,market,n
+801,financial problem,financial,adj,problem,n
+802,financial resources,financial,adj,resources,n
+803,financial support,financial,adj,support,n
+804,find evidence,find,v,evidence,n
+805,find information,find,v,information,n
+806,finite number,finite,adj,number,n
+807,firmly established,firmly,adv,established,vpp
+808,first author,first,adj,author,n
+809,first contact,first,adj,contact,n
+810,first draft,first,adj,draft,n
+811,first encounter,first,adj,encounter,n
+812,first generation,first,adj,generation,n
+813,first impression,first,adj,impression,n
+814,first phase,first,adj,phase,n
+815,first priority,first,adj,priority,n
+816,flexible approach,flexible,adj,approach,n
+817,focal point,focal,adj,point,n
+818,focus attention (on),focus,v,attention (on),n
+819,focus on (an) aspect,focus on (an),v,aspect,n
+820,follow (a) format,follow (a),v,format,n
+821,follow (a) procedure,follow (a),v,procedure,n
+822,follow instructions,follow,v,instructions,n
+823,following chapter,following,adj,chapter,n
+824,foreign currency,foreign,adj,currency,n
+825,foreign investment,foreign,adj,investment,n
+826,foreign investor,foreign,adj,investor,n
+827,foreign policy,foreign,adj,policy,n
+828,formal structure,formal,adj,structure,n
+829,free access,free,adj,access,n
+830,free movement,free,adj,movement,n
+831,freely available,freely,adv,available,adj
+832,frequently cited,frequently,adv,cited,vpp
+833,frequently found,frequently,adv,found,vpp
+834,frequently referred (to),frequently,adv,referred (to),vpp
+835,frequently used,frequently,adv,used,vpp
+836,fulfil (an) obligation,fulfil (an),v,obligation,n
+837,full analysis,full,adj,analysis,n
+838,full employment,full,adj,employment,n
+839,full information,full,adj,information,n
+840,full participation,full,adj,participation,n
+841,full potential,full,adj,potential,n
+842,full range (of),full,adj,range (of),n
+843,fuller discussion,fuller,adj,discussion,n
+844,fully aware,fully,adv,aware,adj
+845,fully developed,fully,adv,developed,vpp
+846,fully informed,fully,adv,informed,vpp
+847,fully integrated,fully,adv,integrated,vpp
+848,fully realized,fully,adv,realized,vpp
+849,fully understand,fully,adv,understand,v
+850,functional requirement,functional,adj,requirement,n
+851,fundamental aspect,fundamental,adj,aspect,n
+852,fundamental assumption,fundamental,adj,assumption,n
+853,fundamental change,fundamental,adj,change,n
+854,fundamental component,fundamental,adj,component,n
+855,fundamental difference,fundamental,adj,difference,n
+856,fundamental importance,fundamental,adj,importance,n
+857,fundamental principle,fundamental,adj,principle,n
+858,fundamental problem,fundamental,adj,problem,n
+859,fundamental question,fundamental,adj,question,n
+860,fundamentally different,fundamentally,adv,different,adj
+861,further analysis,further,adj,analysis,n
+862,further consideration,further,adj,consideration,n
+863,further development,further,adj,development,n
+864,further divided (into),further,adv,divided (into),vpp
+865,further evidence,further,adj,evidence,n
+866,further explanation,further,adj,explanation,n
+867,further information,further,adj,information,n
+868,further investigation,further,adj,investigation,n
+869,further research,further,adj,research,n
+870,further study,further,adj,study,n
+871,future development,future,adj,development,n
+872,future prospects,future,adj,prospects,n
+873,future research,future,adj,research,n
+874,future study,future,adj,study,n
+875,gain access (to),gain,v,access (to),n
+876,gain information,gain,v,information,n
+877,gain insight (into),gain,v,insight (into),n
+878,gather data,gather,v,data,n
+879,gather information,gather,v,information,n
+880,gender equality,gender,n,equality,n
+881,gender stereotype,gender,n,stereotype,n
+882,general agreement,general,adj,agreement,n
+883,general approach,general,adj,approach,n
+884,general argument,general,adj,argument,n
+885,general aspect,general,adj,aspect,n
+886,general category,general,adj,category,n
+887,general conclusion,general,adj,conclusion,n
+888,general consensus,general,adj,consensus,n
+889,general definition,general,adj,definition,n
+890,general feature,general,adj,feature,n
+891,general formula,general,adj,formula,n
+892,general overview,general,adj,overview,n
+893,general principle,general,adj,principle,n
+894,general statement,general,adj,statement,n
+895,general tendency,general,adj,tendency,n
+896,general theory,general,adj,theory,n
+897,general trend,general,adj,trend,n
+898,generally accepted,generally,adv,accepted,vpp
+899,generally agree,generally,adv,agree,v
+900,generally assumed,generally,adv,assumed,vpp
+901,generally considered,generally,adv,considered,vpp
+902,generally found,generally,adv,found,vpp
+903,"generally known (as, by)",generally,adv,"known (as, by)",vpp
+904,genetic variation,genetic,adj,variation,n
+905,geographic(al) area,geographic(al),adj,area,n
+906,geographic(al) distribution,geographic(al),adj,distribution,n
+907,geographic(al) location,geographic(al),adj,location,n
+908,get involved (with/in),get,v,involved (with/in),adj
+909,give access (to),give,v,access (to),n
+910,give consent,give,v,consent,n
+911,give consideration,give,v,consideration,n
+912,give emphasis,give,v,emphasis,n
+913,give evidence,give,v,evidence,n
+914,give feedback,give,v,feedback,n
+915,give priority (to),give,v,priority (to),n
+916,give guidance,give,v,guidance,n
+917,give information,give,v,information,n
+918,give insight (into),give,v,insight (into),n
+919,give (a) presentation,give (a),v,presentation,n
+920,give (an) explanation,give (an),v,explanation,n
+921,give (an) indication (of),give (an),v,indication (of),n
+922,give (an) overview (of),give (an),v,overview (of),n
+923,give (somebody an) impression,give (somebody an),v,impression,n
+924,give (somebody) treatment,give (somebody),v,treatment,n
+925,given information,given,adj,information,n
+926,given period,given,adj,period,n
+927,global capitalism,global,adj,capitalism,n
+928,global context,global,adj,context,n
+929,global culture,global,adj,culture,n
+930,global economy,global,adj,economy,n
+931,global issue,global,adj,issue,n
+932,global market,global,adj,market,n
+933,global marketplace,global,adj,marketplace,n
+934,global media,global,adj,media,n
+935,global network,global,adj,network,n
+936,global perspective,global,adj,perspective,n
+937,global shift,global,adj,shift,n
+938,global structure,global,adj,structure,n
+939,global trade,global,adj,trade,n
+940,global village,global,adj,village,n
+941,government control,government,n,control,n
+942,government department,government,n,department,n
+943,government expenditure,government,n,expenditure,n
+944,government intervention,government,n,intervention,n
+945,government policy,government,n,policy,n
+946,graphical representation,graphical,adj,representation,n
+947,great accuracy,great,adj,accuracy,n
+948,great diversity,great,adj,diversity,n
+949,great impact,great,adj,impact,n
+950,great majority,great,adj,majority,n
+951,great potential,great,adj,potential,n
+952,great proportion (of),great,adj,proportion (of),n
+953,great range (of),great,adj,range (of),n
+954,great significance,great,adj,significance,n
+955,greater autonomy,greater,adj,autonomy,n
+956,greater awareness,greater,adj,awareness,n
+957,greater emphasis,greater,adj,emphasis,n
+958,greater equality,greater,adj,equality,n
+959,greater flexibility,greater,adj,flexibility,n
+960,greater likelihood,greater,adj,likelihood,n
+961,greatly enhance,greatly,adv,enhance,v
+962,greatly increase,greatly,adv,increase,v
+963,greatly influenced (by),greatly,adv,influenced (by),vpp
+964,greatly reduced,greatly,adv,reduced,vpp
+965,grow rapidly,grow,v,rapidly,adv
+966,growing awareness,growing,adj,awareness,n
+967,growing trend,growing,adj,trend,n
+968,guiding principle,guiding,adj,principle,n
+969,hardly surprising,hardly,adv,surprising,adj
+970,have access (to),have,v,access (to),n
+971,have consequences,have,v,consequences,n
+972,have limitations,have,v,limitations,n
+973,have potential,have,v,potential,n
+974,have (a) strategy,have (a),v,strategy,n
+975,have (a) tendency (to),have (a),v,tendency (to),n
+976,have (an) obligation,have (an),v,obligation,n
+977,heated debate,heated,adj,debate,n
+978,heavily influenced (by),heavily,adv,influenced (by),vpp
+979,hierarchical structure,hierarchical,adj,structure,n
+980,high concentration,high,adj,concentration,n
+981,high correlation,high,adj,correlation,n
+982,high expectations,high,adj,expectations,n
+983,high incidence,high,adj,incidence,n
+984,high intensity,high,adj,intensity,n
+985,high level,high,adj,level,n
+986,high order,high,adj,order,n
+987,high percentage,high,adj,percentage,n
+988,high priority,high,adj,priority,n
+989,high probability,high,adj,probability,n
+990,high profile,high,adj,profile,n
+991,high proportion (of),high,adj,proportion (of),n
+992,high quality,high,adj,quality,n
+993,high rate,high,adj,rate,n
+994,high score,high,adj,score,n
+995,high standard,high,adj,standard,n
+996,high status,high,adj,status,n
+997,high turnover,high,adj,turnover,n
+998,high unemployment,high,adj,unemployment,n
+999,high value,high,adj,value,n
+1000,high/er frequency,high/er,adj,frequency,n
+1001,higher degree (of),higher,adj,degree (of),n
+1002,higher education,higher,adj,education,n
+1003,highly charged,highly,adv,charged,vpp
+1004,highly competitive,highly,adv,competitive,adj
+1005,highly complex,highly,adv,complex,adj
+1006,highly controversial,highly,adv,controversial,adj
+1007,highly correlated (with),highly,adv,correlated (with),vpp
+1008,highly critical,highly,adv,critical,adj
+1009,highly dependent,highly,adv,dependent,adj
+1010,highly desirable,highly,adv,desirable,adj
+1011,highly developed,highly,adv,developed,vpp
+1012,highly educated,highly,adv,educated,vpp
+1013,highly effective,highly,adv,effective,adj
+1014,highly efficient,highly,adv,efficient,adj
+1015,highly influential,highly,adv,influential,adj
+1016,highly likely,highly,adv,likely,adj
+1017,highly problematic,highly,adv,problematic,adj
+1018,highly relevant,highly,adv,relevant,adj
+1019,highly selective,highly,adv,selective,adj
+1020,highly sensitive,highly,adv,sensitive,adj
+1021,highly significant,highly,adv,significant,adj
+1022,highly skilled,highly,adv,skilled,adj
+1023,highly sophisticated,highly,adv,sophisticated,adj
+1024,highly structured,highly,adv,structured,vpp
+1025,highly successful,highly,adv,successful,adj
+1026,highly unlikely,highly,adv,unlikely,adj
+1027,highly valued,highly,adv,valued,vpp
+1028,highly variable,highly,adv,variable,adj
+1029,historical account,historical,adj,account,n
+1030,historical analysis,historical,adj,analysis,n
+1031,historical background,historical,adj,background,n
+1032,historical change,historical,adj,change,n
+1033,historical circumstances,historical,adj,circumstances,n
+1034,historical context,historical,adj,context,n
+1035,historical data,historical,adj,data,n
+1036,historical development,historical,adj,development,n
+1037,historical event,historical,adj,event,n
+1038,historical evidence,historical,adj,evidence,n
+1039,historical factors,historical,adj,factors,n
+1040,historical interpretation,historical,adj,interpretation,n
+1041,historical knowledge,historical,adj,knowledge,n
+1042,historical period,historical,adj,period,n
+1043,historical perspective,historical,adj,perspective,n
+1044,historical reality,historical,adj,reality,n
+1045,historical record,historical,adj,record,n
+1046,historical roots,historical,adj,roots,n
+1047,historical study,historical,adj,study,n
+1048,historical writing,historical,adj,writing,n
+1049,historically specific,historically,adv,specific,adj
+1050,hold (a) conference,hold (a),v,conference,n
+1051,holistic approach,holistic,adj,approach,n
+1052,homogeneous group,homogeneous,adj,group,n
+1053,huge amount (of),huge,adj,amount (of),n
+1054,human activity,human,adj,activity,n
+1055,human behaviour,human,adj,behaviour,n
+1056,human interaction,human,adj,interaction,n
+1057,human society,human,adj,society,n
+1058,human species,human,adj,species,n
+1059,ideally suited,ideally,adv,suited,vpp
+1060,identify factors,identify,v,factors,n
+1061,identify features,identify,v,features,n
+1062,identify (a) problem,identify (a),v,problem,n
+1063,identify (a) way,identify (a),v,way,n
+1064,identify (an) area,identify (an),v,area,n
+1065,identify (an) issue,identify (an),v,issue,n
+1066,immediate environment,immediate,adj,environment,n
+1067,immediately apparent,immediately,adv,apparent,adj
+1068,immediately following,immediately,adv,following,adj
+1069,immediately obvious,immediately,adv,obvious,adj
+1070,immediately preceding,immediately,adv,preceding,adj
+1071,imported goods,imported,adj,goods,n
+1072,imported products,imported,adj,products,n
+1073,impose constraints,impose,v,constraints,n
+1074,impose limitations,impose,v,limitations,n
+1075,impose restrictions,impose,v,restrictions,n
+1076,improved performance,improved,adj,performance,n
+1077,increase awareness,increase,v,awareness,n
+1078,increase dramatically,increase,v,dramatically,adv
+1079,increase likelihood,increase,v,likelihood,n
+1080,increased awareness,increased,adj,awareness,n
+1081,increased competition,increased,adj,competition,n
+1082,increased demand,increased,adj,demand,n
+1083,increased importance,increased,adj,importance,n
+1084,increased interest,increased,adj,interest,n
+1085,increased level,increased,adj,level,n
+1086,increased number,increased,adj,number,n
+1087,increased pressure,increased,adj,pressure,n
+1088,increased production,increased,adj,production,n
+1089,increased productivity,increased,adj,productivity,n
+1090,increased risk,increased,adj,risk,n
+1091,increasing awareness,increasing,adj,awareness,n
+1092,increasing complexity,increasing,adj,complexity,n
+1093,increasing demand,increasing,adj,demand,n
+1094,increasing emphasis,increasing,adj,emphasis,n
+1095,increasing importance,increasing,adj,importance,n
+1096,increasing interest,increasing,adj,interest,n
+1097,increasing pressure,increasing,adj,pressure,n
+1098,increasing proportion (of),increasing,adj,proportion (of),n
+1099,increasing tendency,increasing,adj,tendency,n
+1100,increasing trend,increasing,adj,trend,n
+1101,increasingly aware,increasingly,adv,aware,adj
+1102,increasingly common,increasingly,adv,common,adj
+1103,increasingly complex,increasingly,adv,complex,adj
+1104,increasingly difficult,increasingly,adv,difficult,adj
+1105,increasingly important,increasingly,adv,important,adj
+1106,increasingly popular,increasingly,adv,popular,adj
+1107,increasingly sophisticated,increasingly,adv,sophisticated,adj
+1108,independent state,independent,adj,state,n
+1109,independent variable,independent,adj,variable,n
+1110,indigenous people,indigenous,adj,people,n
+1111,indigenous population,indigenous,adj,population,n
+1112,individual behaviour,individual,adj,behaviour,n
+1113,individual case,individual,adj,case,n
+1114,individual characteristics,individual,adj,characteristics,n
+1115,individual choice,individual,adj,choice,n
+1116,individual component,individual,adj,component,n
+1117,individual differences,individual,adj,differences,n
+1118,individual element,individual,adj,element,n
+1119,individual experience,individual,adj,experience,n
+1120,individual interests,individual,adj,interests,n
+1121,individual item,individual,adj,item,n
+1122,individual needs,individual,adj,needs,n
+1123,individual response,individual,adj,response,n
+1124,individual responsibility,individual,adj,responsibility,n
+1125,individual rights,individual,adj,rights,n
+1126,individual variable,individual,adj,variable,n
+1127,individual variation,individual,adj,variation,n
+1128,industrial capitalism,industrial,adj,capitalism,n
+1129,industrial country,industrial,adj,country,n
+1130,industrial development,industrial,adj,development,n
+1131,industrial production,industrial,adj,production,n
+1132,industrial society,industrial,adj,society,n
+1133,industrialized country,industrialized,adj,country,n
+1134,industrialized nation,industrialized,adj,nation,n
+1135,"increasingly linked (to, with)",increasingly,adv,"linked (to, with)",vpp
+1136,infinite number,infinite,adj,number,n
+1137,information flow,information,n,flow,n
+1138,information gathering,information,n,gathering,n
+1139,information processing,information,n,processing,n
+1140,information retrieval,information,n,retrieval,n
+1141,information sharing,information,n,sharing,n
+1142,informed consent,informed,adj,consent,n
+1143,initial period,initial,adj,period,n
+1144,initial phase,initial,adj,phase,n
+1145,initial position,initial,adj,position,n
+1146,initial research,initial,adj,research,n
+1147,initial stage,initial,adj,stage,n
+1148,institutional arrangement,institutional,adj,arrangement,n
+1149,institutional context,institutional,adj,context,n
+1150,institutional framework,institutional,adj,framework,n
+1151,institutional structure,institutional,adj,structure,n
+1152,institutional support,institutional,adj,support,n
+1153,integral part,integral,adj,part,n
+1154,integrated approach,integrated,adj,approach,n
+1155,integrated system,integrated,adj,system,n
+1156,intellectual property,intellectual,adj,property,n
+1157,intellectual work,intellectual,adj,work,n
+1158,intensive study,intensive,adj,study,n
+1159,interested party,interested,adj,party,n
+1160,internal affairs,internal,adj,affairs,n
+1161,internal conflict,internal,adj,conflict,n
+1162,internal control,internal,adj,control,n
+1163,internal market,internal,adj,market,n
+1164,internal organ,internal,adj,organ,n
+1165,internal structure,internal,adj,structure,n
+1166,international agreement,international,adj,agreement,n
+1167,international body,international,adj,body,n
+1168,international community,international,adj,community,n
+1169,international conference,international,adj,conference,n
+1170,international context,international,adj,context,n
+1171,international journal,international,adj,journal,n
+1172,international organization,international,adj,organization,n
+1173,international treaty,international,adj,treaty,n
+1174,internet access,internet,n,access,n
+1175,interpersonal relationships,interpersonal,adj,relationships,n
+1176,interpersonal skills,interpersonal,adj,skills,n
+1177,interpret data,interpret,v,data,n
+1178,intimate relationship,intimate,adj,relationship,n
+1179,"intimately connected (to, with)",intimately,adv,"connected (to, with)",vpp
+1180,intrinsic value,intrinsic,adj,value,n
+1181,introduce legislation,introduce,v,legislation,n
+1182,introductory chapter,introductory,adj,chapter,n
+1183,introductory section,introductory,adj,section,n
+1184,introductory text,introductory,adj,text,n
+1185,keenly aware,keenly,adv,aware,adj
+1186,key area,key,adj,area,n
+1187,key aspect,key,adj,aspect,n
+1188,key characteristic,key,adj,characteristic,n
+1189,key component,key,adj,component,n
+1190,key concept,key,adj,concept,n
+1191,key element,key,adj,element,n
+1192,key factor,key,adj,factor,n
+1193,key feature,key,adj,feature,n
+1194,key findings,key,adj,findings,n
+1195,key issue,key,adj,issue,n
+1196,key objective,key,adj,objective,n
+1197,key player,key,adj,player,n
+1198,key policy,key,adj,policy,n
+1199,key principle,key,adj,principle,n
+1200,key role,key,adj,role,n
+1201,key source,key,adj,source,n
+1202,key text,key,adj,text,n
+1203,key theme,key,adj,theme,n
+1204,key topic,key,adj,topic,n
+1205,large majority,large,adj,majority,n
+1206,large percentage,large,adj,percentage,n
+1207,large portion,large,adj,portion,n
+1208,large proportion (of),large,adj,proportion (of),n
+1209,large quantities (of),large,adj,quantities (of),n
+1210,large range (of),large,adj,range (of),n
+1211,largely based (on),largely,adv,based (on),vpp
+1212,largely confined (to),largely,adv,confined (to),vpp
+1213,largely determined (by),largely,adv,determined (by),vpp
+1214,largely ignored,largely,adv,ignored,vpp
+1215,largely responsible (for),largely,adv,responsible (for),adj
+1216,later work,later,adj,work,n
+1217,later writings,later,adj,writings,n
+1218,lead to (the) conclusion,lead to (the),v,conclusion,n
+1219,leading role,leading,adj,role,n
+1220,learning activity,learning,adj,activity,n
+1221,learning difficulties,learning,n,difficulties,n
+1222,learning environment,learning,n,environment,n
+1223,learning objective,learning,n,objective,n
+1224,learning outcome,learning,n,outcome,n
+1225,learning process,learning,n,process,n
+1226,learning resources,learning,n,resources,n
+1227,learning strategy,learning,n,strategy,n
+1228,legal action,legal,adj,action,n
+1229,legal basis,legal,adj,basis,n
+1230,legal framework,legal,adj,framework,n
+1231,legal issue,legal,adj,issue,n
+1232,legal obligation,legal,adj,obligation,n
+1233,legal position,legal,adj,position,n
+1234,legal proceedings,legal,adj,proceedings,n
+1235,legal protection,legal,adj,protection,n
+1236,legal requirement,legal,adj,requirement,n
+1237,legal right,legal,adj,right,n
+1238,legal rule,legal,adj,rule,n
+1239,legal status,legal,adj,status,n
+1240,legal system,legal,adj,system,n
+1241,legislative measures,legislative,adj,measures,n
+1242,legislative power,legislative,adj,power,n
+1243,liberal democracy,liberal,adj,democracy,n
+1244,lifelong learning,lifelong,adj,learning,n
+1245,likely impact,likely,adj,impact,n
+1246,likely outcome,likely,adj,outcome,n
+1247,limited access,limited,adj,access,n
+1248,limited capacity,limited,adj,capacity,n
+1249,limited information,limited,adj,information,n
+1250,limited opportunity,limited,adj,opportunity,n
+1251,limited range (of),limited,adj,range (of),n
+1252,limited resources,limited,adj,resources,n
+1253,linear relationship,linear,adj,relationship,n
+1254,literal interpretation,literal,adj,interpretation,n
+1255,literal meaning,literal,adj,meaning,n
+1256,literal sense,literal,adj,sense,n
+1257,literary text,literary,adj,text,n
+1258,literary tradition,literary,adj,tradition,n
+1259,little evidence,little,adj,evidence,n
+1260,little impact,little,adj,impact,n
+1261,little information,little,adj,information,n
+1262,little research,little,adj,research,n
+1263,little significance,little,adj,significance,n
+1264,living conditions,living,adj,conditions,n
+1265,living organism,living,adj,organism,n
+1266,living standard,living,adj,standard,n
+1267,local area,local,adj,area,n
+1268,local authority,local,adj,authority,n
+1269,local circumstances,local,adj,circumstances,n
+1270,local community,local,adj,community,n
+1271,local culture,local,adj,culture,n
+1272,local economy,local,adj,economy,n
+1273,local government,local,adj,government,n
+1274,logical approach,logical,adj,approach,n
+1275,logical argument,logical,adj,argument,n
+1276,logical conclusion,logical,adj,conclusion,n
+1277,long duration,long,adj,duration,n
+1278,long established,long,adv,established,adj
+1279,longitudinal study,longitudinal,adj,study,n
+1280,low income,low,adj,income,n
+1281,low intensity,low,adj,intensity,n
+1282,low level,low,adj,level,n
+1283,low percentage,low,adj,percentage,n
+1284,low priority,low,adj,priority,n
+1285,low probability,low,adj,probability,n
+1286,low profile,low,adj,profile,n
+1287,low quality,low,adj,quality,n
+1288,low status,low,adj,status,n
+1289,low turnover,low,adj,turnover,n
+1290,low unemployment,low,adj,unemployment,n
+1291,low/er frequency,low/er,adj,frequency,n
+1292,lower class,lower,adj,class,n
+1293,main area,main,adj,area,n
+1294,main argument,main,adj,argument,n
+1295,main category,main,adj,category,n
+1296,main characteristics,main,adj,characteristics,n
+1297,main component,main,adj,component,n
+1298,main element,main,adj,element,n
+1299,main factor,main,adj,factor,n
+1300,main feature,main,adj,feature,n
+1301,main findings,main,adj,findings,n
+1302,main focus,main,adj,focus,n
+1303,main function,main,adj,function,n
+1304,main issue,main,adj,issue,n
+1305,main principle,main,adj,principle,n
+1306,main source,main,adj,source,n
+1307,main task,main,adj,task,n
+1308,main theme,main,adj,theme,n
+1309,mainly concerned (with),mainly,adv,concerned (with),vpp
+1310,maintain contact,maintain,v,contact,n
+1311,major advantage,major,adj,advantage,n
+1312,major area,major,adj,area,n
+1313,major cause,major,adj,cause,n
+1314,major challenge,major,adj,challenge,n
+1315,major change,major,adj,change,n
+1316,major component,major,adj,component,n
+1317,major concern,major,adj,concern,n
+1318,major contribution,major,adj,contribution,n
+1319,major decision,major,adj,decision,n
+1320,major difference,major,adj,difference,n
+1321,major factor,major,adj,factor,n
+1322,major feature,major,adj,feature,n
+1323,major focus,major,adj,focus,n
+1324,major impact,major,adj,impact,n
+1325,major implications,major,adj,implications,n
+1326,major influence,major,adj,influence,n
+1327,major issue,major,adj,issue,n
+1328,major part,major,adj,part,n
+1329,major problem,major,adj,problem,n
+1330,major reason,major,adj,reason,n
+1331,major role,major,adj,role,n
+1332,major shift,major,adj,shift,n
+1333,major source,major,adj,source,n
+1334,major theme,major,adj,theme,n
+1335,make adjustments,make,v,adjustments,n
+1336,make arrangements,make,v,arrangements,n
+1337,make available,make,v,available,adj
+1338,make aware,make,v,aware,adj
+1339,make contact,make,v,contact,n
+1340,make (a) contribution,make (a),v,contribution,n
+1341,make explicit,make,v,explicit,adj
+1342,make policy,make,v,policy,n
+1343,make provision,make,v,provision,n
+1344,make visible,make,v,visible,adj
+1345,make (a) comment,make (a),v,comment,n
+1346,make (a) distinction,make (a),v,distinction,n
+1347,make (a) judgement,make (a),v,judgement,n
+1348,make (a) living,make (a),v,living,n
+1349,make (a) prediction,make (a),v,prediction,n
+1350,make (a) recommendation,make (a),v,recommendation,n
+1351,make (a) statement,make (a),v,statement,n
+1352,make (a) transition,make (a),v,transition,n
+1353,make (an) argument,make (an),v,argument,n
+1354,make (an) assessment,make (an),v,assessment,n
+1355,make (an) assumption,make (an),v,assumption,n
+1356,make (an) impact,make (an),v,impact,n
+1357,make (an) impression,make (an),v,impression,n
+1358,make (an) observation,make (an),v,observation,n
+1359,male dominance,male,adj,dominance,n
+1360,manual worker,manual,adj,worker,n
+1361,manufacturing sector,manufacturing,adj,sector,n
+1362,marked contrast,marked,adj,contrast,n
+1363,markedly different,markedly,adv,different,adj
+1364,maximum duration,maximum,adj,duration,n
+1365,mean score,mean,adj,score,n
+1366,meaningful way,meaningful,adj,way,n
+1367,media coverage,media,n,coverage,n
+1368,medical assistance,medical,adj,assistance,n
+1369,medical treatment,medical,adj,treatment,n
+1370,meet criteria,meet,v,criteria,n
+1371,meet expectations,meet,v,expectations,n
+1372,meet (a) requirement,meet (a),v,requirement,n
+1373,meet (a) target,meet (a),v,target,n
+1374,meet (an) objective,meet (an),v,objective,n
+1375,mental health,mental,adj,health,n
+1376,mental illness,mental,adj,illness,n
+1377,mental state,mental,adj,state,n
+1378,methodological approach,methodological,adj,approach,n
+1379,methodological issue,methodological,adj,issue,n
+1380,methodological problem,methodological,adj,problem,n
+1381,metropolitan area,metropolitan,adj,area,n
+1382,middle income,middle,adj,income,n
+1383,middle management,middle,adj,management,n
+1384,migrant worker,migrant,adj,worker,n
+1385,military action,military,adj,action,n
+1386,military force,military,adj,force,n
+1387,military power,military,adj,power,n
+1388,military service,military,adj,service,n
+1389,minimum level,minimum,adj,level,n
+1390,minimum requirement,minimum,adj,requirement,n
+1391,minimum standard,minimum,adj,standard,n
+1392,minimum value,minimum,adj,value,n
+1393,minimum wage,minimum,adj,wage,n
+1394,minor change,minor,adj,change,n
+1395,minor role,minor,adj,role,n
+1396,minority group,minority,n,group,n
+1397,missing data,missing,adj,data,n
+1398,modern culture,modern,adj,culture,n
+1399,modern method,modern,adj,method,n
+1400,modern society,modern,adj,society,n
+1401,modern technology,modern,adj,technology,n
+1402,modified form,modified,adj,form,n
+1403,modified version,modified,adj,version,n
+1404,moral dilemma,moral,adj,dilemma,n
+1405,moral philosophy,moral,adj,philosophy,n
+1406,moral principle,moral,adj,principle,n
+1407,multiple identities,multiple,adj,identities,n
+1408,multiple sources,multiple,adj,sources,n
+1409,municipal government,municipal,adj,government,n
+1410,mutual recognition,mutual,adj,recognition,n
+1411,mutual support,mutual,adj,support,n
+1412,mutual trust,mutual,adj,trust,n
+1413,mutual understanding,mutual,adj,understanding,n
+1414,mutually exclusive,mutually,adv,exclusive,adj
+1415,narrow definition,narrow,adj,definition,n
+1416,narrow range (of),narrow,adj,range (of),n
+1417,national average,national,adj,average,n
+1418,national boundary,national,adj,boundary,n
+1419,national conference,national,adj,conference,n
+1420,national culture,national,adj,culture,n
+1421,national economy,national,adj,economy,n
+1422,national government,national,adj,government,n
+1423,national identity,national,adj,identity,n
+1424,national income,national,adj,income,n
+1425,national institution,national,adj,institution,n
+1426,national interest,national,adj,interest,n
+1427,national language,national,adj,language,n
+1428,national legislation,national,adj,legislation,n
+1429,national market,national,adj,market,n
+1430,national media,national,adj,media,n
+1431,national movement,national,adj,movement,n
+1432,national policy,national,adj,policy,n
+1433,national press,national,adj,press,n
+1434,national security,national,adj,security,n
+1435,national survey,national,adj,survey,n
+1436,native speaker,native,adj,speaker,n
+1437,natural conditions,natural,adj,conditions,n
+1438,natural disaster,natural,adj,disaster,n
+1439,natural environment,natural,adj,environment,n
+1440,natural history,natural,adj,history,n
+1441,natural language,natural,adj,language,n
+1442,natural law,natural,adj,law,n
+1443,natural order,natural,adj,order,n
+1444,natural philosophy,natural,adj,philosophy,n
+1445,natural process,natural,adj,process,n
+1446,natural resources,natural,adj,resources,n
+1447,natural right,natural,adj,right,n
+1448,natural science,natural,adj,science,n
+1449,natural tendency,natural,adj,tendency,n
+1450,natural world,natural,adj,world,n
+1451,naturally occurring,naturally,adv,occurring,adj
+1452,necessary information,necessary,adj,information,n
+1453,negative aspect,negative,adj,aspect,n
+1454,negative attitude,negative,adj,attitude,n
+1455,negative connotation,negative,adj,connotation,n
+1456,negative consequences,negative,adj,consequences,n
+1457,negative correlation,negative,adj,correlation,n
+1458,negative effect,negative,adj,effect,n
+1459,negative feedback,negative,adj,feedback,n
+1460,negative impact,negative,adj,impact,n
+1461,negative outcome,negative,adj,outcome,n
+1462,negative side,negative,adj,side,n
+1463,negative stereotype,negative,adj,stereotype,n
+1464,negative value,negative,adj,value,n
+1465,negative view,negative,adj,view,n
+1466,negatively correlated (with),negatively,adv,correlated (with),vpp
+1467,new initiative,new,adj,initiative,n
+1468,new insight,new,adj,insight,n
+1469,new perspective,new,adj,perspective,n
+1470,newly acquired,newly,adv,acquired,vpp
+1471,newly created,newly,adv,created,vpp
+1472,newly discovered,newly,adv,discovered,vpp
+1473,newly emerging,newly,adv,emerging,adj
+1474,newly established,newly,adv,established,adj
+1475,newly formed,newly,adv,formed,vpp
+1476,next decade,next,adj,decade,n
+1477,next generation,next,adj,generation,n
+1478,next phase,next,adj,phase,n
+1479,normal conditions,normal,adj,conditions,n
+1480,normal development,normal,adj,development,n
+1481,normal distribution,normal,adj,distribution,n
+1482,normal practice,normal,adj,practice,n
+1483,notable exception,notable,adj,exception,n
+1484,nuclear energy,nuclear,adj,energy,n
+1485,nuclear family,nuclear,adj,family,n
+1486,nuclear power,nuclear,adj,power,n
+1487,nuclear war,nuclear,adj,war,n
+1488,nuclear weapon,nuclear,adj,weapon,n
+1489,numerical data,numerical,adj,data,n
+1490,numerical value,numerical,adj,value,n
+1491,numerous studies,numerous,adj,studies,n
+1492,objective criteria,objective,adj,criteria,n
+1493,objective reality,objective,adj,reality,n
+1494,obtain data,obtain,v,data,n
+1495,obtain information,obtain,v,information,n
+1496,obtain (a) result,obtain (a),v,result,n
+1497,obvious difference,obvious,adj,difference,n
+1498,obvious example,obvious,adj,example,n
+1499,obvious point,obvious,adj,point,n
+1500,obvious reason,obvious,adj,reason,n
+1501,occur frequently,occur,v,frequently,adv
+1502,occur naturally,occur,v,naturally,adv
+1503,offer insight (into),offer,v,insight (into),n
+1504,offer (an) opportunity,offer (an),v,opportunity,n
+1505,official statistics,official,adj,statistics,n
+1506,once established,once,adv,established,vpp
+1507,ongoing debate,ongoing,adj,debate,n
+1508,ongoing process,ongoing,adj,process,n
+1509,online access,online,adj,access,n
+1510,online database,online,adj,database,n
+1511,online journal,online,adj,journal,n
+1512,online version,online,adj,version,n
+1513,open access,open,adj,access,n
+1514,opening chapter,opening,adj,chapter,n
+1515,opening section,opening,adj,section,n
+1516,opinion leader,opinion,n,leader,n
+1517,optimal solution,optimal,adj,solution,n
+1518,oral history,oral,adj,history,n
+1519,oral presentation,oral,adj,presentation,n
+1520,organizing principle,organizing,adj,principle,n
+1521,organizational structure,organizational,adj,structure,n
+1522,original author,original,adj,author,n
+1523,original context,original,adj,context,n
+1524,original data,original,adj,data,n
+1525,original intent,original,adj,intent,n
+1526,original meaning,original,adj,meaning,n
+1527,original model,original,adj,model,n
+1528,original position,original,adj,position,n
+1529,original research,original,adj,research,n
+1530,original source,original,adj,source,n
+1531,original text,original,adj,text,n
+1532,original version,original,adj,version,n
+1533,original work,original,adj,work,n
+1534,originally developed,originally,adv,developed,vpp
+1535,originally intended,originally,adv,intended,vpp
+1536,overall aim,overall,adj,aim,n
+1537,overall effect,overall,adj,effect,n
+1538,overall level,overall,adj,level,n
+1539,overall performance,overall,adj,performance,n
+1540,overall picture,overall,adj,picture,n
+1541,overall rate,overall,adj,rate,n
+1542,overall structure,overall,adj,structure,n
+1543,overwhelming majority,overwhelming,adj,majority,n
+1544,paid employment,paid,adj,employment,n
+1545,paramount importance,paramount,adj,importance,n
+1546,particular area,particular,adj,area,n
+1547,particular aspect,particular,adj,aspect,n
+1548,particular emphasis,particular,adj,emphasis,n
+1549,particular feature,particular,adj,feature,n
+1550,particular focus,particular,adj,focus,n
+1551,particular individual,particular,adj,individual,n
+1552,particular meaning,particular,adj,meaning,n
+1553,particularly acute,particularly,adv,acute,adj
+1554,particularly apparent,particularly,adv,apparent,adj
+1555,particularly appropriate,particularly,adv,appropriate,adj
+1556,particularly concerned (with),particularly,adv,concerned (with),vpp
+1557,particularly effective,particularly,adv,effective,adj
+1558,particularly evident,particularly,adv,evident,adj
+1559,particularly influential,particularly,adv,influential,adj
+1560,particularly relevant,particularly,adv,relevant,adj
+1561,particularly sensitive,particularly,adv,sensitive,adj
+1562,particularly significant,particularly,adv,significant,adj
+1563,particularly striking,particularly,adv,striking,adj
+1564,particularly successful,particularly,adv,successful,adj
+1565,particularly suited (to),particularly,adv,suited (to),vpp
+1566,particularly useful,particularly,adv,useful,adj
+1567,particularly valuable,particularly,adv,valuable,adj
+1568,partly responsible (for),partly,adv,responsible (for),adj
+1569,party leader,party,n,leader,n
+1570,past research,past,adj,research,n
+1571,peace treaty,peace,n,treaty,n
+1572,perceived importance,perceived,adj,importance,n
+1573,perceived need,perceived,adj,need,n
+1574,perceived threat,perceived,adj,threat,n
+1575,perform (a) function,perform (a),v,function,n
+1576,perform (a) study,perform (a),v,study,n
+1577,perform (a) task,perform (a),v,task,n
+1578,personal choice,personal,adj,choice,n
+1579,personal circumstances,personal,adj,circumstances,n
+1580,personal communication,personal,adj,communication,n
+1581,personal contact,personal,adj,contact,n
+1582,personal control,personal,adj,control,n
+1583,personal experience,personal,adj,experience,n
+1584,personal information,personal,adj,information,n
+1585,personal interest,personal,adj,interest,n
+1586,personal knowledge,personal,adj,knowledge,n
+1587,personal quality,personal,adj,quality,n
+1588,personal relationship,personal,adj,relationship,n
+1589,personal responsibility,personal,adj,responsibility,n
+1590,personal safety,personal,adj,safety,n
+1591,personal space,personal,adj,space,n
+1592,physical activity,physical,adj,activity,n
+1593,physical appearance,physical,adj,appearance,n
+1594,physical characteristics,physical,adj,characteristics,n
+1595,physical contact,physical,adj,contact,n
+1596,physical development,physical,adj,development,n
+1597,physical environment,physical,adj,environment,n
+1598,physical features,physical,adj,features,n
+1599,physical health,physical,adj,health,n
+1600,physical needs,physical,adj,needs,n
+1601,physical presence,physical,adj,presence,n
+1602,physical properties,physical,adj,properties,n
+1603,physical proximity,physical,adj,proximity,n
+1604,physical science,physical,adj,science,n
+1605,physical space,physical,adj,space,n
+1606,physical symptom,physical,adj,symptom,n
+1607,physical world,physical,adj,world,n
+1608,pilot study,pilot,n,study,n
+1609,pioneering work,pioneering,adj,work,n
+1610,pivotal role,pivotal,adj,role,n
+1611,place emphasis,place,v,emphasis,n
+1612,planning stage,planning,n,stage,n
+1613,plausible explanation,plausible,adj,explanation,n
+1614,play (a) role (in),play (a),v,role (in),n
+1615,political activism,political,adj,activism,n
+1616,political activity,political,adj,activity,n
+1617,political agenda,political,adj,agenda,n
+1618,political arena,political,adj,arena,n
+1619,political authority,political,adj,authority,n
+1620,political circumstances,political,adj,circumstances,n
+1621,political climate,political,adj,climate,n
+1622,political conflict,political,adj,conflict,n
+1623,political consciousness,political,adj,consciousness,n
+1624,political consensus,political,adj,consensus,n
+1625,political consequences,political,adj,consequences,n
+1626,political consideration,political,adj,consideration,n
+1627,political context,political,adj,context,n
+1628,political culture,political,adj,culture,n
+1629,political debate,political,adj,debate,n
+1630,political dimension,political,adj,dimension,n
+1631,political economy,political,adj,economy,n
+1632,political environment,political,adj,environment,n
+1633,political factors,political,adj,factors,n
+1634,political identity,political,adj,identity,n
+1635,political ideology,political,adj,ideology,n
+1636,political implications,political,adj,implications,n
+1637,political instability,political,adj,instability,n
+1638,political institution,political,adj,institution,n
+1639,political leader,political,adj,leader,n
+1640,political mobilization,political,adj,mobilization,n
+1641,political movement,political,adj,movement,n
+1642,political organization,political,adj,organization,n
+1643,political participation,political,adj,participation,n
+1644,political party,political,adj,party,n
+1645,political philosophy,political,adj,philosophy,n
+1646,political reality,political,adj,reality,n
+1647,political reform,political,adj,reform,n
+1648,political representation,political,adj,representation,n
+1649,political significance,political,adj,significance,n
+1650,political spectrum,political,adj,spectrum,n
+1651,political stability,political,adj,stability,n
+1652,political status,political,adj,status,n
+1653,political structure,political,adj,structure,n
+1654,politically correct,politically,adv,correct,adj
+1655,politically motivated,politically,adv,motivated,vpp
+1656,poorly understood,poorly,adv,understood,vpp
+1657,popular culture,popular,adj,culture,n
+1658,popular media,popular,adj,media,n
+1659,pose (a) challenge,pose (a),v,challenge,n
+1660,pose (a) problem,pose (a),v,problem,n
+1661,pose (a) question,pose (a),v,question,n
+1662,pose (a) threat (to),pose (a),v,threat (to),n
+1663,positive action,positive,adj,action,n
+1664,positive aspect,positive,adj,aspect,n
+1665,positive attitude,positive,adj,attitude,n
+1666,positive connotation,positive,adj,connotation,n
+1667,positive correlation,positive,adj,correlation,n
+1668,positive discrimination,positive,adj,discrimination,n
+1669,positive effect,positive,adj,effect,n
+1670,positive feature,positive,adj,feature,n
+1671,positive feedback,positive,adj,feedback,n
+1672,positive image,positive,adj,image,n
+1673,positive impact,positive,adj,impact,n
+1674,positive influence,positive,adj,influence,n
+1675,positive outcome,positive,adj,outcome,n
+1676,positive relationship,positive,adj,relationship,n
+1677,positive result,positive,adj,result,n
+1678,positive value,positive,adj,value,n
+1679,positive view,positive,adj,view,n
+1680,positively associated (with),positively,adv,associated (with),vpp
+1681,positively correlated (with),positively,adv,correlated (with),vpp
+1682,possible consequences,possible,adj,consequences,n
+1683,possible explanation,possible,adj,explanation,n
+1684,possible outcome,possible,adj,outcome,n
+1685,possible source,possible,adj,source,n
+1686,potential benefits,potential,adj,benefits,n
+1687,potential conflict,potential,adj,conflict,n
+1688,potential customer,potential,adj,customer,n
+1689,potential harm,potential,adj,harm,n
+1690,potential impact,potential,adj,impact,n
+1691,potential problem,potential,adj,problem,n
+1692,potential risk,potential,adj,risk,n
+1693,potential source,potential,adj,source,n
+1694,potential value,potential,adj,value,n
+1695,potentially dangerous,potentially,adv,dangerous,adj
+1696,powerful force,powerful,adj,force,n
+1697,powerful group,powerful,adj,group,n
+1698,powerful influence,powerful,adj,influence,n
+1699,powerful tool,powerful,adj,tool,n
+1700,practical consideration,practical,adj,consideration,n
+1701,practical difficulties,practical,adj,difficulties,n
+1702,practical issue,practical,adj,issue,n
+1703,practical significance,practical,adj,significance,n
+1704,preceding chapter,preceding,adj,chapter,n
+1705,preceding discussion,preceding,adj,discussion,n
+1706,preceding section,preceding,adj,section,n
+1707,precise definition,precise,adj,definition,n
+1708,precise nature,precise,adj,nature,n
+1709,predictive power,predictive,adj,power,n
+1710,preferential treatment,preferential,adj,treatment,n
+1711,preliminary data,preliminary,adj,data,n
+1712,preliminary findings,preliminary,adj,findings,n
+1713,preliminary result,preliminary,adj,result,n
+1714,premature death,premature,adj,death,n
+1715,present context,present,adj,context,n
+1716,present data,present,v,data,n
+1717,present difficulties,present,v,difficulties,n
+1718,present evidence,present,v,evidence,n
+1719,present (a) challenge,present (a),v,challenge,n
+1720,present (a) summary,present (a),v,summary,n
+1721,present (an) argument,present (an),v,argument,n
+1722,presidential election,presidential,adj,election,n
+1723,previous chapter,previous,adj,chapter,n
+1724,previous decade,previous,adj,decade,n
+1725,previous discussion,previous,adj,discussion,n
+1726,previous experience,previous,adj,experience,n
+1727,previous generation,previous,adj,generation,n
+1728,previous knowledge,previous,adj,knowledge,n
+1729,previous paragraph,previous,adj,paragraph,n
+1730,previous part,previous,adj,part,n
+1731,previous research,previous,adj,research,n
+1732,previous section,previous,adj,section,n
+1733,previous study,previous,adj,study,n
+1734,previous work,previous,adj,work,n
+1735,previously described,previously,adv,described,vpp
+1736,previously discussed,previously,adv,discussed,vpp
+1737,previously known,previously,adv,known,vpp
+1738,previously mentioned,previously,adv,mentioned,vpp
+1739,previously thought,previously,adv,thought,vpp
+1740,primarily concerned (with),primarily,adv,concerned (with),vpp
+1741,primarily responsible (for),primarily,adv,responsible (for),adj
+1742,primary aim,primary,adj,aim,n
+1743,primary care,primary,adj,care,n
+1744,primary concern,primary,adj,concern,n
+1745,primary data,primary,adj,data,n
+1746,primary education,primary,adj,education,n
+1747,primary focus,primary,adj,focus,n
+1748,primary function,primary,adj,function,n
+1749,primary objective,primary,adj,objective,n
+1750,primary purpose,primary,adj,purpose,n
+1751,primary reason,primary,adj,reason,n
+1752,primary research,primary,adj,research,n
+1753,primary responsibility,primary,adj,responsibility,n
+1754,primary source,primary,adj,source,n
+1755,primary task,primary,adj,task,n
+1756,prime example,prime,adj,example,n
+1757,prime time,prime,adj,time,n
+1758,principal source,principal,adj,source,n
+1759,prior experience,prior,adj,experience,n
+1760,prior knowledge,prior,adj,knowledge,n
+1761,private individual,private,adj,individual,n
+1762,private investment,private,adj,investment,n
+1763,private sector,private,adj,sector,n
+1764,private sphere,private,adj,sphere,n
+1765,privileged position,privileged,adj,position,n
+1766,problem area,problem,n,area,n
+1767,process data,process,v,data,n
+1768,process information,process,v,information,n
+1769,professional activity,professional,adj,activity,n
+1770,professional body,professional,adj,body,n
+1771,professional colleague,professional,adj,colleague,n
+1772,professional development,professional,adj,development,n
+1773,professional experience,professional,adj,experience,n
+1774,professional knowledge,professional,adj,knowledge,n
+1775,professional practice,professional,adj,practice,n
+1776,professional qualification,professional,adj,qualification,n
+1777,professional staff,professional,adj,staff,n
+1778,professional standard,professional,adj,standard,n
+1779,professional status,professional,adj,status,n
+1780,professional support,professional,adj,support,n
+1781,professional training,professional,adj,training,n
+1782,professional work,professional,adj,work,n
+1783,profound effect,profound,adj,effect,n
+1784,profound impact,profound,adj,impact,n
+1785,prominent feature,prominent,adj,feature,n
+1786,prominent member,prominent,adj,member,n
+1787,prominent role,prominent,adj,role,n
+1788,promote equality,promote,v,equality,n
+1789,promote (the) development (of),promote (the),v,development (of),n
+1790,properly understood,properly,adv,understood,vpp
+1791,proposed legislation,proposed,adj,legislation,n
+1792,prove successful,prove,v,successful,adj
+1793,prove useful,prove,v,useful,adj
+1794,provide access (to),provide,v,access (to),n
+1795,provide assistance,provide,v,assistance,n
+1796,provide care,provide,v,care,n
+1797,provide context,provide,v,context,n
+1798,provide coverage,provide,v,coverage,n
+1799,provide data,provide,v,data,n
+1800,provide details,provide,v,details,n
+1801,provide evidence,provide,v,evidence,n
+1802,provide feedback,provide,v,feedback,n
+1803,provide guidance,provide,v,guidance,n
+1804,provide information,provide,v,information,n
+1805,provide insight (into),provide,v,insight (into),n
+1806,provide material,provide,v,material,n
+1807,provide resources,provide,v,resources,n
+1808,provide support,provide,v,support,n
+1809,provide (a) benefit,provide (a),v,benefit,n
+1810,provide (a) clue,provide (a),v,clue,n
+1811,provide (a) focus,provide (a),v,focus,n
+1812,provide (a) foundation (for),provide (a),v,foundation (for),n
+1813,provide (a) service,provide (a),v,service,n
+1814,provide (a) source,provide (a),v,source,n
+1815,provide (a) summary,provide (a),v,summary,n
+1816,provide (an) alternative,provide (an),v,alternative,n
+1817,provide (an) example,provide (an),v,example,n
+1818,provide (an) explanation,provide (an),v,explanation,n
+1819,provide (an) illustration,provide (an),v,illustration,n
+1820,provide (an) indication (of),provide (an),v,indication (of),n
+1821,provide (an) opportunity,provide (an),v,opportunity,n
+1822,provide (an) overview (of),provide (an),v,overview (of),n
+1823,public access,public,adj,access,n
+1824,public administration,public,adj,administration,n
+1825,public attitudes,public,adj,attitudes,n
+1826,public authority,public,adj,authority,n
+1827,public awareness,public,adj,awareness,n
+1828,public debate,public,adj,debate,n
+1829,public discourse,public,adj,discourse,n
+1830,public display,public,adj,display,n
+1831,public domain,public,adj,domain,n
+1832,public expenditure,public,adj,expenditure,n
+1833,public funds,public,adj,funds,n
+1834,public image,public,adj,image,n
+1835,public institution,public,adj,institution,n
+1836,public perception,public,adj,perception,n
+1837,public policy,public,adj,policy,n
+1838,public sector,public,adj,sector,n
+1839,public sphere,public,adj,sphere,n
+1840,public transport,public,adj,transport,n
+1841,public welfare,public,adj,welfare,n
+1842,publicly available,publicly,adv,available,adj
+1843,publish research,publish,v,research,n
+1844,publish (a) journal,publish (a),v,journal,n
+1845,publish (a) report,publish (a),v,report,n
+1846,publish (an) article,publish (an),v,article,n
+1847,published literature,published,adj,literature,n
+1848,published material,published,adj,material,n
+1849,published research,published,adj,research,n
+1850,published work,published,adj,work,n
+1851,purchasing power,purchasing,adj,power,n
+1852,qualitative analysis,qualitative,adj,analysis,n
+1853,qualitative approach,qualitative,adj,approach,n
+1854,qualitative data,qualitative,adj,data,n
+1855,qualitative method,qualitative,adj,method,n
+1856,qualitative research,qualitative,adj,research,n
+1857,qualitative study,qualitative,adj,study,n
+1858,qualitatively different,qualitatively,adv,different,adj
+1859,quantitative analysis,quantitative,adj,analysis,n
+1860,quantitative approach,quantitative,adj,approach,n
+1861,quantitative data,quantitative,adj,data,n
+1862,quantitative method,quantitative,adj,method,n
+1863,quantitative research,quantitative,adj,research,n
+1864,quantitative result,quantitative,adj,result,n
+1865,quantitative study,quantitative,adj,study,n
+1866,racial differences,racial,adj,differences,n
+1867,racial discrimination,racial,adj,discrimination,n
+1868,racial equality,racial,adj,equality,n
+1869,racial group,racial,adj,group,n
+1870,racial stereotype,racial,adj,stereotype,n
+1871,radical change,radical,adj,change,n
+1872,radical critique,radical,adj,critique,n
+1873,radical differences,radical,adj,differences,n
+1874,radical transformation,radical,adj,transformation,n
+1875,radically different,radically,adv,different,adj
+1876,raise awareness,raise,v,awareness,n
+1877,raise (a) question,raise (a),v,question,n
+1878,raise (an) issue,raise (an),v,issue,n
+1879,random error,random,adj,error,n
+1880,random sample,random,adj,sample,n
+1881,random variable,random,adj,variable,n
+1882,randomly assigned (to),randomly,adv,assigned (to),vpp
+1883,randomly chosen,randomly,adv,chosen,vpp
+1884,randomly selected,randomly,adv,selected,vpp
+1885,rapid expansion,rapid,adj,expansion,n
+1886,rapidly changing,rapidly,adv,changing,adj
+1887,rapidly growing,rapidly,adv,growing,adj
+1888,raw data,raw,adj,data,n
+1889,reach (a) consensus,reach (a),v,consensus,n
+1890,reach (a) peak,reach (a),v,peak,n
+1891,reach (an) agreement,reach (an),v,agreement,n
+1892,readily accessible,readily,adv,accessible,adj
+1893,readily available,readily,adv,available,adj
+1894,readily understood,readily,adv,understood,vpp
+1895,ready access,ready,adj,access,n
+1896,real issue,real,adj,issue,n
+1897,receive feedback,receive,v,feedback,n
+1898,receive information,receive,v,information,n
+1899,receive treatment,receive,v,treatment,n
+1900,recent decades,recent,adj,decades,n
+1901,recent evidence,recent,adj,evidence,n
+1902,recent research,recent,adj,research,n
+1903,recent study,recent,adj,study,n
+1904,recent survey,recent,adj,survey,n
+1905,reciprocal relationship,reciprocal,adj,relationship,n
+1906,record data,record,v,data,n
+1907,recurrent theme,recurrent,adj,theme,n
+1908,reduce emissions,reduce,v,emissions,n
+1909,reduce stress,reduce,v,stress,n
+1910,reduce (the) likelihood,reduce (the),v,likelihood,n
+1911,reflective practice,reflective,adj,practice,n
+1912,reflective question,reflective,adj,question,n
+1913,regional development,regional,adj,development,n
+1914,regional differences,regional,adj,differences,n
+1915,regional variation,regional,adj,variation,n
+1916,regulatory agency,regulatory,adj,agency,n
+1917,regulatory framework,regulatory,adj,framework,n
+1918,related activity,related,adj,activity,n
+1919,related area,related,adj,area,n
+1920,related aspect,related,adj,aspect,n
+1921,related factor,related,adj,factor,n
+1922,related information,related,adj,information,n
+1923,related issue,related,adj,issue,n
+1924,related problem,related,adj,problem,n
+1925,related question,related,adj,question,n
+1926,related topic,related,adj,topic,n
+1927,relative autonomy,relative,adj,autonomy,n
+1928,relative merits,relative,adj,merits,n
+1929,relative status,relative,adj,status,n
+1930,relatively common,relatively,adv,common,adj
+1931,relatively constant,relatively,adv,constant,adj
+1932,relatively few,relatively,adv,few,adj
+1933,relatively high,relatively,adv,high,adj
+1934,relatively little,relatively,adv,little,adj
+1935,relatively low,relatively,adv,low,adj
+1936,relatively minor,relatively,adv,minor,adj
+1937,relatively rare,relatively,adv,rare,adj
+1938,relatively recent,relatively,adv,recent,adj
+1939,relatively simple,relatively,adv,simple,adj
+1940,relatively stable,relatively,adv,stable,adj
+1941,relatively straightforward,relatively,adv,straightforward,adj
+1942,relevant data,relevant,adj,data,n
+1943,relevant factors,relevant,adj,factors,n
+1944,relevant information,relevant,adj,information,n
+1945,relevant issue,relevant,adj,issue,n
+1946,relevant literature,relevant,adj,literature,n
+1947,relevant material,relevant,adj,material,n
+1948,reliable data,reliable,adj,data,n
+1949,reliable information,reliable,adj,information,n
+1950,religious belief,religious,adj,belief,n
+1951,religious faith,religious,adj,faith,n
+1952,religious freedom,religious,adj,freedom,n
+1953,religious group,religious,adj,group,n
+1954,religious identity,religious,adj,identity,n
+1955,religious movement,religious,adj,movement,n
+1956,religious practice,religious,adj,practice,n
+1957,rely heavily (on),rely,v,heavily (on),adv
+1958,remain constant,remain,v,constant,adj
+1959,remain stable,remain,v,stable,adj
+1960,remain unchanged,remain,v,unchanged,adj
+1961,remain unclear,remain,v,unclear,adj
+1962,remarkably similar,remarkably,adv,similar,adj
+1963,renewable energy,renewable,adj,energy,n
+1964,renewed interest,renewed,adj,interest,n
+1965,report data,report,v,data,n
+1966,report findings,report,v,findings,n
+1967,representative government,representative,adj,government,n
+1968,require consideration,require,v,consideration,n
+1969,require knowledge,require,v,knowledge,n
+1970,require resources,require,v,resources,n
+1971,research effort,research,n,effort,n
+1972,research evidence,research,n,evidence,n
+1973,research findings,research,n,findings,n
+1974,research methodology,research,n,methodology,n
+1975,research purposes,research,n,purposes,n
+1976,research topic,research,n,topic,n
+1977,resolve (a) conflict,resolve (a),v,conflict,n
+1978,resolve (a) dispute,resolve (a),v,dispute,n
+1979,respond appropriately,respond,v,appropriately,adv
+1980,review (a) study,review (a),v,study,n
+1981,revised edition,revised,adj,edition,n
+1982,revised version,revised,adj,version,n
+1983,rich source,rich,adj,source,n
+1984,rising cost,rising,adj,cost,n
+1985,risk assessment,risk,n,assessment,n
+1986,roughly equal,roughly,adv,equal,adj
+1987,roughly equivalent,roughly,adj,equivalent,n
+1988,ruling class,ruling,adj,class,n
+1989,ruling party,ruling,adj,party,n
+1990,rural area,rural,adj,area,n
+1991,rural community,rural,adj,community,n
+1992,rural economy,rural,adj,economy,n
+1993,rural population,rural,adj,population,n
+1994,rural society,rural,adj,society,n
+1995,safe sex,safe,adj,sex,n
+1996,salient characteristic,salient,adj,characteristic,n
+1997,salient feature,salient,adj,feature,n
+1998,scarce resources,scarce,adj,resources,n
+1999,schematic representation,schematic,adj,representation,n
+2000,scholarly journal,scholarly,adj,journal,n
+2001,scholarly literature,scholarly,adj,literature,n
+2002,scholarly research,scholarly,adj,research,n
+2003,scholarly work,scholarly,adj,work,n
+2004,scientific community,scientific,adj,community,n
+2005,scientific discourse,scientific,adj,discourse,n
+2006,scientific evidence,scientific,adj,evidence,n
+2007,scientific investigation,scientific,adj,investigation,n
+2008,scientific method,scientific,adj,method,n
+2009,scientific objectivity,scientific,adj,objectivity,n
+2010,scientific research,scientific,adj,research,n
+2011,scientific theory,scientific,adj,theory,n
+2012,secondary data,secondary,adj,data,n
+2013,secondary education,secondary,adj,education,n
+2014,secondary source,secondary,adj,source,n
+2015,security policy,security,n,policy,n
+2016,seek help,seek,v,help,n
+2017,seek information,seek,v,information,n
+2018,seem appropriate,seem,v,appropriate,adj
+2019,seem obvious,seem,v,obvious,adj
+2020,seem plausible,seem,v,plausible,adj
+2021,seem unlikely,seem,v,unlikely,adj
+2022,seminal study,seminal,adj,study,n
+2023,seminal work,seminal,adj,work,n
+2024,senior management,senior,adj,management,n
+2025,separate entity,separate,adj,entity,n
+2026,serious challenge,serious,adj,challenge,n
+2027,serious consequences,serious,adj,consequences,n
+2028,serious offence,serious,adj,offence,n
+2029,serve (a) function,serve (a),v,function,n
+2030,service sector,service,n,sector,n
+2031,set (a) goal,set (a),v,goal,n
+2032,set (a) target,set (a),v,target,n
+2033,set (an) objective,set (an),v,objective,n
+2034,set (the) agenda,set (the),v,agenda,n
+2035,set (the) parameters,set (the),v,parameters,n
+2036,severely affect,severely,adv,affect,v
+2037,sexual abuse,sexual,adj,abuse,n
+2038,sexual act,sexual,adj,act,n
+2039,sexual behaviour,sexual,adj,behaviour,n
+2040,sexual contact,sexual,adj,contact,n
+2041,sexual difference,sexual,adj,difference,n
+2042,sexual exploitation,sexual,adj,exploitation,n
+2043,sexual identity,sexual,adj,identity,n
+2044,sexual intercourse,sexual,adj,intercourse,n
+2045,sexual orientation,sexual,adj,orientation,n
+2046,sexual violence,sexual,adj,violence,n
+2047,share information,share,v,information,n
+2048,shared experience,shared,adj,experience,n
+2049,shared meaning,shared,adj,meaning,n
+2050,shared values,shared,adj,values,n
+2051,sharp contrast,sharp,adj,contrast,n
+2052,sharp distinction,sharp,adj,distinction,n
+2053,shift emphasis,shift,v,emphasis,n
+2054,short duration,short,adj,duration,n
+2055,short period,short,adj,period,n
+2056,show evidence,show,v,evidence,n
+2057,show variation,show,v,variation,n
+2058,show (a) tendency,show (a),v,tendency,n
+2059,show (a) trend,show (a),v,trend,n
+2060,sign (a) treaty,sign (a),v,treaty,n
+2061,significant amount (of),significant,adj,amount (of),n
+2062,significant change,significant,adj,change,n
+2063,significant contribution,significant,adj,contribution,n
+2064,significant correlation,significant,adj,correlation,n
+2065,significant correlation,significant,adj,correlation,n
+2066,significant degree (of),significant,adj,degree (of),n
+2067,significant development,significant,adj,development,n
+2068,significant difference,significant,adj,difference,n
+2069,significant effect,significant,adj,effect,n
+2070,significant factor,significant,adj,factor,n
+2071,significant feature,significant,adj,feature,n
+2072,significant figures,significant,adj,figures,n
+2073,significant growth,significant,adj,growth,n
+2074,significant impact,significant,adj,impact,n
+2075,significant improvement,significant,adj,improvement,n
+2076,significant increase,significant,adj,increase,n
+2077,significant influence,significant,adj,influence,n
+2078,significant interaction,significant,adj,interaction,n
+2079,significant number,significant,adj,number,n
+2080,significant part,significant,adj,part,n
+2081,significant portion,significant,adj,portion,n
+2082,significant proportion (of),significant,adj,proportion (of),n
+2083,significant reduction,significant,adj,reduction,n
+2084,significant relationship,significant,adj,relationship,n
+2085,significant role,significant,adj,role,n
+2086,significant shift,significant,adj,shift,n
+2087,significant variation,significant,adj,variation,n
+2088,significantly affect,significantly,adv,affect,v
+2089,significantly correlated (with),significantly,adv,correlated (with),vpp
+2090,significantly higher,significantly,adv,higher,adj
+2091,significantly increase,significantly,adv,increase,v
+2092,significantly reduced,significantly,adv,reduced,vpp
+2093,similar approach,similar,adj,approach,n
+2094,similar argument,similar,adj,argument,n
+2095,similar characteristics,similar,adj,characteristics,n
+2096,similar effect,similar,adj,effect,n
+2097,similar issue,similar,adj,issue,n
+2098,similar pattern,similar,adj,pattern,n
+2099,similar properties,similar,adj,properties,n
+2100,similar result,similar,adj,result,n
+2101,similar situation,similar,adj,situation,n
+2102,simple majority,simple,adj,majority,n
+2103,simplified version,simplified,adj,version,n
+2104,single currency,single,adj,currency,n
+2105,single element,single,adj,element,n
+2106,single entity,single,adj,entity,n
+2107,single individual,single,adj,individual,n
+2108,single issue,single,adj,issue,n
+2109,single source,single,adj,source,n
+2110,single variable,single,adj,variable,n
+2111,skilled worker,skilled,adj,worker,n
+2112,slightly different,slightly,adv,different,adj
+2113,slightly higher,slightly,adv,higher,adj
+2114,slow process,slow,adj,process,n
+2115,small fraction,small,adj,fraction,n
+2116,small minority,small,adj,minority,n
+2117,small percentage,small,adj,percentage,n
+2118,small portion,small,adj,portion,n
+2119,small proportion (of),small,adj,proportion (of),n
+2120,small quantities (of),small,adj,quantities (of),n
+2121,social activity,social,adj,activity,n
+2122,social aspect,social,adj,aspect,n
+2123,social attitudes,social,adj,attitudes,n
+2124,social background,social,adj,background,n
+2125,social behaviour,social,adj,behaviour,n
+2126,social circumstances,social,adj,circumstances,n
+2127,social conflict,social,adj,conflict,n
+2128,social consequences,social,adj,consequences,n
+2129,social construct,social,adj,construct,n
+2130,social contact,social,adj,contact,n
+2131,social context,social,adj,context,n
+2132,social democracy,social,adj,democracy,n
+2133,social dimension,social,adj,dimension,n
+2134,social environment,social,adj,environment,n
+2135,social equality,social,adj,equality,n
+2136,social exclusion,social,adj,exclusion,n
+2137,social expectations,social,adj,expectations,n
+2138,social factors,social,adj,factors,n
+2139,social function,social,adj,function,n
+2140,social identity,social,adj,identity,n
+2141,social implications,social,adj,implications,n
+2142,social inequality,social,adj,inequality,n
+2143,social institution,social,adj,institution,n
+2144,social integration,social,adj,integration,n
+2145,social interaction,social,adj,interaction,n
+2146,social isolation,social,adj,isolation,n
+2147,social mobility,social,adj,mobility,n
+2148,social movement,social,adj,movement,n
+2149,social norm,social,adj,norm,n
+2150,social organization,social,adj,organization,n
+2151,social phenomenon,social,adj,phenomenon,n
+2152,social policy,social,adj,policy,n
+2153,social reform,social,adj,reform,n
+2154,social relationship,social,adj,relationship,n
+2155,social responsibility,social,adj,responsibility,n
+2156,social setting,social,adj,setting,n
+2157,social significance,social,adj,significance,n
+2158,social status,social,adj,status,n
+2159,social structure,social,adj,structure,n
+2160,social theory,social,adj,theory,n
+2161,social transformation,social,adj,transformation,n
+2162,social trend,social,adj,trend,n
+2163,social welfare,social,adj,welfare,n
+2164,socially acceptable,socially,adv,acceptable,adj
+2165,socially constructed,socially,adv,constructed,vpp
+2166,socially desirable,socially,adv,desirable,adj
+2167,socially responsible,socially,adv,responsible,adj
+2168,socioeconomic status,socioeconomic,adj,status,n
+2169,solar energy,solar,adj,energy,n
+2170,solar panel,solar,adj,panel,n
+2171,solar power,solar,adj,power,n
+2172,solar system,solar,adj,system,n
+2173,source material,source,n,material,n
+2174,sovereign state,sovereign,adj,state,n
+2175,sparsely populated,sparsely,adv,populated,vpp
+2176,special circumstances,special,adj,circumstances,n
+2177,special emphasis,special,adj,emphasis,n
+2178,special issue,special,adj,issue,n
+2179,special relationship,special,adj,relationship,n
+2180,special status,special,adj,status,n
+2181,specific area,specific,adj,area,n
+2182,specific aspect,specific,adj,aspect,n
+2183,specific case,specific,adj,case,n
+2184,specific characteristic,specific,adj,characteristic,n
+2185,specific context,specific,adj,context,n
+2186,specific example,specific,adj,example,n
+2187,specific factor,specific,adj,factor,n
+2188,specific feature,specific,adj,feature,n
+2189,specific focus,specific,adj,focus,n
+2190,specific form,specific,adj,form,n
+2191,specific function,specific,adj,function,n
+2192,specific information,specific,adj,information,n
+2193,specific issue,specific,adj,issue,n
+2194,specific knowledge,specific,adj,knowledge,n
+2195,specific meaning,specific,adj,meaning,n
+2196,specific needs,specific,adj,needs,n
+2197,specific problem,specific,adj,problem,n
+2198,specific purpose,specific,adj,purpose,n
+2199,specific question,specific,adj,question,n
+2200,specific reference,specific,adj,reference,n
+2201,specific sense,specific,adj,sense,n
+2202,specific type,specific,adj,type,n
+2203,"specifically designed (to, for)",specifically,adv,"designed (to, for)",vpp
+2204,standard approach,standard,adj,approach,n
+2205,standard error,standard,adj,error,n
+2206,standard format,standard,adj,format,n
+2207,standard method,standard,adj,method,n
+2208,stark contrast,stark,adj,contrast,n
+2209,start (a) process,start (a),v,process,n
+2210,state explicitly,state,v,explicitly,adv
+2211,state sector,state,n,sector,n
+2212,statistical analysis,statistical,adj,analysis,n
+2213,statistical data,statistical,adj,data,n
+2214,statistical information,statistical,adj,information,n
+2215,statistical method,statistical,adj,method,n
+2216,statistical significance,statistical,adj,significance,n
+2217,statistical technique,statistical,adj,technique,n
+2218,statistical test,statistical,adj,test,n
+2219,statistically significant,statistically,adv,significant,adj
+2220,store data,store,v,data,n
+2221,store information,store,v,information,n
+2222,strategic decision,strategic,adj,decision,n
+2223,strategic importance,strategic,adj,importance,n
+2224,strategic management,strategic,adj,management,n
+2225,strategic objective,strategic,adj,objective,n
+2226,strategic planning,strategic,adj,planning,n
+2227,stress level,stress,n,level,n
+2228,striking contrast,striking,adj,contrast,n
+2229,striking example,striking,adj,example,n
+2230,striking feature,striking,adj,feature,n
+2231,strong bond,strong,adj,bond,n
+2232,strong correlation,strong,adj,correlation,n
+2233,strong emphasis,strong,adj,emphasis,n
+2234,strong evidence,strong,adj,evidence,n
+2235,strong link,strong,adj,link,n
+2236,strong reaction,strong,adj,reaction,n
+2237,strong relationship,strong,adj,relationship,n
+2238,strong tendency,strong,adj,tendency,n
+2239,strongly agree,strongly,adv,agree,v
+2240,strongly associated (with),strongly,adv,associated (with),vpp
+2241,strongly correlated (with),strongly,adv,correlated (with),vpp
+2242,strongly disagree,strongly,adv,disagree,v
+2243,strongly influenced (by),strongly,adv,influenced (by),vpp
+2244,strongly linked,strongly,adv,linked,vpp
+2245,strongly opposed,strongly,adv,opposed,vpp
+2246,strongly related (to),strongly,adv,related (to),vpp
+2247,strongly suggest,strongly,adv,suggest,v
+2248,structural adjustment,structural,adj,adjustment,n
+2249,structural change,structural,adj,change,n
+2250,structural element,structural,adj,element,n
+2251,structural feature,structural,adj,feature,n
+2252,structural properties,structural,adj,properties,n
+2253,subject area,subject,adj,area,n
+2254,subsequent analysis,subsequent,adj,analysis,n
+2255,subsequent chapter,subsequent,adj,chapter,n
+2256,subsequent development,subsequent,adj,development,n
+2257,subsequent study,subsequent,adj,study,n
+2258,subsequent work,subsequent,adj,work,n
+2259,substantial amount (of),substantial,adj,amount (of),n
+2260,substantial difference,substantial,adj,difference,n
+2261,substantial evidence,substantial,adj,evidence,n
+2262,substantial number,substantial,adj,number,n
+2263,substantial part,substantial,adj,part,n
+2264,substantially different,substantially,adv,different,adj
+2265,successful implementation,successful,adj,implementation,n
+2266,sufficient condition,sufficient,adj,condition,n
+2267,sufficient detail,sufficient,adj,detail,n
+2268,sufficient evidence,sufficient,adj,evidence,n
+2269,sufficient information,sufficient,adj,information,n
+2270,sufficient resources,sufficient,adj,resources,n
+2271,superior performance,superior,adj,performance,n
+2272,support (an) argument,support (an),v,argument,n
+2273,supporting evidence,supporting,adj,evidence,n
+2274,survey data,survey,n,data,n
+2275,symbiotic relationship,symbiotic,adj,relationship,n
+2276,systematic analysis,systematic,adj,analysis,n
+2277,systematic approach,systematic,adj,approach,n
+2278,systematic study,systematic,adj,study,n
+2279,tacit knowledge,tacit,adj,knowledge,n
+2280,take initiative,take,v,initiative,n
+2281,take precedence (over),take,v,precedence (over),n
+2282,take responsibility,take,v,responsibility,n
+2283,take (a) role (in),take (a),v,role (in),n
+2284,take (an) approach,take (an),v,approach,n
+2285,take into consideration,take into,v,consideration,n
+2286,"take on (the) role role (of, as)",take on (the) role,v,"role (of, as)",n
+2287,"take up (the) role (of, as)",take up (the),v,"role (of, as)",n
+2288,target audience,target,n,audience,n
+2289,teaching strategy,teaching,n,strategy,n
+2290,technical aspect,technical,adj,aspect,n
+2291,technical assistance,technical,adj,assistance,n
+2292,technical detail,technical,adj,detail,n
+2293,technical expertise,technical,adj,expertise,n
+2294,technical issue,technical,adj,issue,n
+2295,technical knowledge,technical,adj,knowledge,n
+2296,technical problem,technical,adj,problem,n
+2297,technical skill,technical,adj,skill,n
+2298,technical support,technical,adj,support,n
+2299,technical term,technical,adj,term,n
+2300,technological advances,technological,adj,advances,n
+2301,technological change,technological,adj,change,n
+2302,technological development,technological,adj,development,n
+2303,technological innovation,technological,adj,innovation,n
+2304,technological progress,technological,adj,progress,n
+2305,test score,test,n,score,n
+2306,test (a) theory,test (a),v,theory,n
+2307,textual analysis,textual,adj,analysis,n
+2308,thematic analysis,thematic,adj,analysis,n
+2309,theoretical analysis,theoretical,adj,analysis,n
+2310,theoretical approach,theoretical,adj,approach,n
+2311,theoretical basis,theoretical,adj,basis,n
+2312,theoretical concept,theoretical,adj,concept,n
+2313,theoretical debate,theoretical,adj,debate,n
+2314,theoretical framework,theoretical,adj,framework,n
+2315,theoretical issue,theoretical,adj,issue,n
+2316,theoretical model,theoretical,adj,model,n
+2317,theoretical perspective,theoretical,adj,perspective,n
+2318,theoretical study,theoretical,adj,study,n
+2319,theoretical understanding,theoretical,adj,understanding,n
+2320,theoretical work,theoretical,adj,work,n
+2321,think differently,think,v,differently,adv
+2322,thinking process,thinking,n,process,n
+2323,third party,third,adj,party,n
+2324,thought process,thought,n,process,n
+2325,tightly controlled,tightly,adv,controlled,vpp
+2326,top management,top,adj,management,n
+2327,total income,total,adj,income,n
+2328,totally different,totally,adv,different,adj
+2329,traditional approach,traditional,adj,approach,n
+2330,traditional culture,traditional,adj,culture,n
+2331,traditional form,traditional,adj,form,n
+2332,traditional method,traditional,adj,method,n
+2333,traditional practice,traditional,adj,practice,n
+2334,traditional research,traditional,adj,research,n
+2335,traditional society,traditional,adj,society,n
+2336,traditional value,traditional,adj,value,n
+2337,traditional view,traditional,adj,view,n
+2338,transferable skill,transferable,adj,skill,n
+2339,transmit data,transmit,v,data,n
+2340,transmit information,transmit,v,information,n
+2341,transport system,transport,n,system,n
+2342,treat differently,treat,v,differently,adv
+2343,treat equally,treat,v,equally,adv
+2344,typical example,typical,adj,example,n
+2345,ultimate goal,ultimate,adj,goal,n
+2346,undergo transformation,undergo,adj,transformation,n
+2347,underlying assumption,underlying,adj,assumption,n
+2348,underlying cause,underlying,adj,cause,n
+2349,underlying principle,underlying,adj,principle,n
+2350,underlying process,underlying,adj,process,n
+2351,underlying reason,underlying,adj,reason,n
+2352,underlying structure,underlying,adj,structure,n
+2353,undertake research,undertake,v,research,n
+2354,undertake work,undertake,v,work,n
+2355,undertake (an) activity,undertake (an),v,activity,n
+2356,unequal power,unequal,adj,power,n
+2357,unfair treatment,unfair,adj,treatment,n
+2358,unintended consequences,unintended,adj,consequences,n
+2359,unique individual,unique,adj,individual,n
+2360,unique opportunity,unique,adj,opportunity,n
+2361,unique position,unique,adj,position,n
+2362,universally accepted,universally,adv,accepted,vpp
+2363,unlimited access,unlimited,adj,access,n
+2364,unskilled worker,unskilled,adj,worker,n
+2365,urban area,urban,adj,area,n
+2366,urban center,urban,adj,center,n
+2367,urban design,urban,adj,design,n
+2368,urban development,urban,adj,development,n
+2369,urban environment,urban,adj,environment,n
+2370,use criteria,use,v,criteria,n
+2371,use effectively,use,v,effectively,adv
+2372,use resources,use,v,resources,n
+2373,use sparingly,use,v,sparingly,adv
+2374,use statistics,use,v,statistics,n
+2375,use (a) format,use (a),v,format,n
+2376,use (a) method,use (a),v,method,n
+2377,use (a) methodology,use (a),v,methodology,n
+2378,use (a) procedure,use (a),v,procedure,n
+2379,use (a) source,use (a),v,source,n
+2380,use (a) strategy,use (a),v,strategy,n
+2381,use (a) technique,use (a),v,technique,n
+2382,use (a) theory,use (a),v,theory,n
+2383,use (an) analysis,use (an),v,analysis,n
+2384,use (an) approach,use (an),v,approach,n
+2385,use (an) definition,use (an),v,definition,n
+2386,use (the) concept concept,use (the) concept,v,concept,n
+2387,use (the) data data,use (the) data,v,data,n
+2388,useful information,useful,adj,information,n
+2389,useful material,useful,adj,material,n
+2390,useful means,useful,adj,means,n
+2391,useful source,useful,adj,source,n
+2392,useful summary,useful,adj,summary,n
+2393,useful tool,useful,adj,tool,n
+2394,valid argument,valid,adj,argument,n
+2395,valuable information,valuable,adj,information,n
+2396,valuable resources,valuable,adj,resources,n
+2397,various aspects,various,adj,aspects,n
+2398,vary considerably,vary,v,considerably,adv
+2399,vary greatly,vary,v,greatly,adv
+2400,vary significantly,vary,v,significantly,adv
+2401,vary widely,vary,v,widely,adv
+2402,varying degree,varying,adj,degree,n
+2403,vast amount (of),vast,adj,amount (of),n
+2404,vast area,vast,adj,area,n
+2405,vast array (of),vast,adj,array (of),n
+2406,vast majority,vast,adj,majority,n
+2407,vast number,vast,adj,number,n
+2408,vast quantities (of),vast,adj,quantities (of),n
+2409,vast range (of),vast,adj,range (of),n
+2410,verbal communication,verbal,adj,communication,n
+2411,verbal language,verbal,adj,language,n
+2412,vested interest,vested,adj,interest,n
+2413,virtual community,virtual,adj,community,n
+2414,virtually impossible,virtually,adv,impossible,adj
+2415,visual image,visual,adj,image,n
+2416,visual media,visual,adj,media,n
+2417,visual perception,visual,adj,perception,n
+2418,visual representation,visual,adj,representation,n
+2419,vital importance,vital,adj,importance,n
+2420,vital part,vital,adj,part,n
+2421,vital role,vital,adj,role,n
+2422,vulnerable group,vulnerable,adj,group,n
+2423,welfare reform,welfare,n,reform,n
+2424,well aware,well,adv,aware,adj
+2425,well designed,well,adv,designed,vpp
+2426,well documented,well,adv,documented,vpp
+2427,well educated,well,adv,educated,vpp
+2428,well established,well,adv,established,vpp
+2429,well received,well,adv,received,vpp
+2430,western democracy,western,adj,democracy,n
+2431,western society,western,adj,society,n
+2432,western tradition,western,adj,tradition,n
+2433,whole area,whole,adj,area,n
+2434,whole period,whole,adj,period,n
+2435,whole range (of),whole,adj,range (of),n
+2436,wide area,wide,adj,area,n
+2437,wide array (of),wide,adj,array (of),n
+2438,wide range (of),wide,adj,range (of),n
+2439,wide variation,wide,adj,variation,n
+2440,widely accepted,widely,adv,accepted,vpp
+2441,widely adopted,widely,adv,adopted,vpp
+2442,widely available,widely,adv,available,adj
+2443,widely believed,widely,adv,believed,vpp
+2444,widely different,widely,adv,different,adj
+2445,widely discussed,widely,adv,discussed,vpp
+2446,widely dispersed,widely,adv,dispersed,vpp
+2447,widely distributed,widely,adv,distributed,vpp
+2448,widely known,widely,adv,known,vpp
+2449,widely read,widely,adv,read,vpp
+2450,widely recognized,widely,adv,recognized,vpp
+2451,widely regarded (as),widely,adv,regarded (as),vpp
+2452,widely shared,widely,adv,shared,vpp
+2453,widely used,widely,adv,used,vpp
+2454,wider audience,wider,adj,audience,n
+2455,wider community,wider,adj,community,n
+2456,wider context,wider,adj,context,n
+2457,wider implications,wider,adj,implications,n
+2458,wider issue,wider,adj,issue,n
+2459,wider public,wider,adj,public,n
+2460,wider society,wider,adj,society,n
+2461,widespread acceptance,widespread,adj,acceptance,n
+2462,widespread belief,widespread,adj,belief,n
+2463,widespread support,widespread,adj,support,n
+2464,widespread use,widespread,adj,use,n
+2465,work effectively,work,v,effectively,adv
+2466,written comment,written,adj,comment,n
+2467,written communication,written,adj,communication,n
+2468,written statement,written,adj,statement,n
+2469,younger generation,younger,adj,generation,n

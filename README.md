@@ -560,6 +560,25 @@ PTE Academic vocabulary expert, selecting academic/formal vocabulary with origin
 examples, clear meanings, parts of speech and British IPA. The bank is generated
 learning material, not an official Pearson word list.
 
+Seed the academic collocation CSV into the separate `pte_collocations` table:
+
+```bash
+cd backend # from the repository root
+.venv/bin/python -m app.migrate --pte
+.venv/bin/python -m app.seed_pte_collocations --dry-run
+.venv/bin/python -m app.seed_pte_collocations
+```
+
+The default source is `docs/pte/pte_academic_collocations.csv`, resolved relative
+to the repository; use `--csv /path/to/file.csv` for another source (including
+inside Docker, where the file must be mounted or copied into the container).
+The importer preserves both components and their part-of-speech labels, validates
+the whole file before writing, and commits the import in one transaction.
+Repeated runs skip existing normalized phrases without overwriting them.
+The CSV's numeric IDs are source row numbers; database IDs are stable UUIDs based
+on normalized phrases. Collocations are stored separately from `pte_words` and
+are not yet used by the word-practice endpoints. No LLM configuration is needed.
+
 For Docker, after starting the stack:
 
 ```bash

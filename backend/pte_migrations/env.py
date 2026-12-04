@@ -2,6 +2,7 @@ from alembic import context
 
 from app.core.config import get_settings
 from app.core.pte_database import PteBankBase
+from app.models.pte_collocation import PteCollocation  # noqa: F401
 from app.models.pte_word import PteWord  # noqa: F401
 
 if get_settings().app_environment in {

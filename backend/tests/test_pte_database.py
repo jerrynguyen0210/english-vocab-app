@@ -40,6 +40,7 @@ def test_pte_migrations_are_separate_and_repeatable(tmp_path, monkeypatch):
         assert set(inspect(engine).get_table_names()) == {
             "alembic_version",
             "pte_words",
+            "pte_collocations",
         }
     finally:
         engine.dispose()
